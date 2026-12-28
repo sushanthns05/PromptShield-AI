@@ -248,7 +248,7 @@ export default function Benchmarks({ health }) {
             Offline Benchmark Results
           </h2>
           <p className="text-xs text-slate-400 mt-1">
-            Measured on synthetic data, not on live traffic.
+            Measured offline, not on live traffic.
             {benchmarks &&
               ` Run ${new Date(benchmarks.metadata.evaluation_timestamp).toLocaleDateString()} on ${benchmarks.metadata.hardware_platform}.`}
           </p>

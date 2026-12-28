@@ -1,0 +1,12 @@
+{
+  "deepset": {
+    "rows": 662,
+    "attacks": 263,
+    "sha256": "f491579c7e4cdabbebb906e9eb6694cda602598ed251c9c45a2dfa2611171d9f"
+  },
+  "notinject": {
+    "rows": 339,
+    "attacks": 0,
+    "sha256": "9fdae79c73715ebee0274bbe8c5e52ae6c9fcadac90fb5060e737bd20cea7668"
+  }
+}

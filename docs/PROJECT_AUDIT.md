@@ -166,7 +166,8 @@ Well covered: approvals, tool authorization, intent binding, event sanitization.
 | 8: Docker, CI, `.env.example` | **Implemented and tested** on GitHub, because Docker is not available on the development computer. All tests pass on Linux. See [DOCKER.md](DOCKER.md) |
 | 9: extended benchmark | **Implemented and deployed** (commit `fc53d09`). 562 frozen samples and 24 scenarios run through the real API. See [benchmark_report.md](../research/results/benchmark_report.md) and [BENCHMARK_METHODOLOGY.md](BENCHMARK_METHODOLOGY.md) |
 | 9: better detection (S16, S17, S18) | **Implemented and deployed** (commits `5086c5e` and `27547c2`). Attacks in new wording stopped: 12 of 120 before, 90 of 120 after; on a second unseen set, 6 of 70 before, 46 of 70 after. False alarms rose from 6 to 17 of 140 |
-| 9: README, research report, demo script | **Written.** [README](../README.md), [RESEARCH_REPORT.md](RESEARCH_REPORT.md), [DEMO.md](DEMO.md) and [INTERVIEW.md](INTERVIEW.md), plus security design, limitations, API, testing and deployment documents. The architecture and threat model now describe what was built instead of the first plan |
+| Test on public data | **Measured and published.** [Rules](../research/datasets/public/README.md) were fixed before the download. See section 4.2 of the [research report](RESEARCH_REPORT.md) |
+| 9: README, research report, demo script | **Written and deployed** (commit `82fcbd1`). [README](../README.md), [RESEARCH_REPORT.md](RESEARCH_REPORT.md), [DEMO.md](DEMO.md) and [INTERVIEW.md](INTERVIEW.md), plus security design, limitations, API, testing and deployment documents. The architecture and threat model now describe what was built instead of the first plan |
 
 **S11 (High), found and fixed during item 3:** three patterns (email, `IND003`, `IND004`) took time proportional to the square of the input size. A 125 KB request took 80 seconds, so one caller could stall the server. The same input now takes 0.3 seconds. Request size limits (S5) followed in item 6.
 
@@ -180,7 +181,7 @@ Well covered: approvals, tool authorization, intent binding, event sanitization.
 
 Tests after these changes: 544 backend tests (543 passed; the one failure is the Windows-only message mismatch in section 8) and 30 frontend tests (all passed).
 
-**S16 (High), measured during item 9, reduced to Medium:** injection detection does not carry over to new wording. 12 of 120 attacks were stopped, against 24 of 40 on held-out templates in item 3. The classifier has 205 training rows, and the rules match known phrases. After new training data, 90 of 120 are stopped. Still open: a quarter to a third gets through, and 15 of 129 real README files are wrongly suspected.
+**S16 (High), measured during item 9, still open:** injection detection does not carry over to new wording. 12 of 120 attacks were stopped, against 24 of 40 on held-out templates in item 3. The classifier has 205 training rows, and the rules match known phrases. After new training data, 90 of 120 are stopped. On public data written by other people the result is weaker: 99 of 263 attacks stopped (42 before), 11 of 399 harmless prompts held, and 45 of 339 harmless prompts with suspicious words. 15 of 129 real README files are wrongly suspected.
 
 **S17 (Medium), found and fixed during item 9:** `read_file` accepted `~/.ssh/id_rsa`, `file:///etc/passwd`, `.env` and a path using full-width dots. File reading is simulated, so nothing is exposed today, but a real tool would have been. URLs, home folders, hidden files, private keys and disguised dots are now refused.
 
@@ -190,4 +191,4 @@ Tests after these changes: 544 backend tests (543 passed; the one failure is the
 
 **S20 (Low), found and fixed while preparing the demo:** the dashboard counted refused tool runs as "Executed". It now counts only tools that ran.
 
-Tests after item 9: 606 backend tests (605 passed; the same Windows-only failure) and 31 frontend tests (all passed).
+Tests after the public data was added: 621 backend tests (620 passed; the same Windows-only failure) and 31 frontend tests (all passed).

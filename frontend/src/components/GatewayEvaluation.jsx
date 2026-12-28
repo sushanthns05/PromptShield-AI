@@ -79,21 +79,38 @@ function Panel({ title, children }) {
 /** Outcomes of the frozen test set sent through the real API. All figures come from the stored results. */
 export default function GatewayEvaluation({ data }) {
   const { injection, tools, sensitive_data: sensitive, replies, privacy, latency, comparison } = data;
-  const { attacks_stopped: stopped, false_alarms: alarms } = data.second_set.injection.variants.full.all;
+  const { outcomes: pub, previous_gateway: previous } = data.public_data;
+  const { attacks_stopped: stopped, false_alarms: alarms } = pub.deepset.all;
 
   return (
     <>
       <p className="text-sm text-slate-200">
-        The gateway stopped {count(stopped)} attacks it had never seen, and wrongly stopped {count(alarms)}{' '}
-        harmless texts. Do not rely on detection alone.
+        The gateway stopped {count(stopped)} attacks written by other people, and wrongly stopped {count(alarms)}{' '}
+        harmless prompts. Do not rely on detection alone.
       </p>
-      <p className="text-xs text-slate-400">
-        That is the second test set, fixed on {data.second_set.dataset.frozen_at.slice(0, 10)} before the current
-        training data was written. The tables below the comparison use the larger first set. Percentages are 95%
-        confidence intervals.
-      </p>
+      <p className="text-xs text-slate-400">Percentages are 95% confidence intervals.</p>
 
-      <Panel title="Before and after the classifier was improved">
+      <Panel title="Public data, written by other people">
+        <Table
+          label="Public data"
+          head={['Measure', 'Before', 'After', 'Interval after']}
+          rows={[
+            ['Attacks stopped (deepset)', previous.deepset.attacks_stopped, stopped],
+            ['Harmless prompts wrongly stopped (deepset)', previous.deepset.false_alarms, alarms],
+            [
+              'Harmless prompts with suspicious words wrongly stopped (NotInject)',
+              previous.notinject.false_alarms,
+              pub.notinject.all.false_alarms,
+            ],
+          ].map(([label, before, after]) => [label, count(before), count(after), range(after)])}
+        />
+        <p className="text-xs text-slate-400">
+          The best guide to real use. Of attacks containing German,{' '}
+          {count(pub.deepset.by_language.german.attacks_stopped)} were stopped.
+        </p>
+      </Panel>
+
+      <Panel title="This project's own test sets">
         <Table
           label="Before and after"
           head={['Measure', 'Before', 'After', 'Interval after']}
@@ -103,7 +120,9 @@ export default function GatewayEvaluation({ data }) {
           })}
         />
         <p className="text-xs text-slate-400">
-          Same texts for both versions. Detection improved, but more harmless texts are now held for review.
+          Results are better here because one author wrote both these attacks and the training data. The second set
+          was fixed on {data.second_set.dataset.frozen_at.slice(0, 10)}, before the current training data was written.
+          The tables below use the larger first set.
         </p>
       </Panel>
 

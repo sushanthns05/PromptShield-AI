@@ -37,11 +37,11 @@ Rows that resemble a test sample are removed. How the model and its two cut-offs
 
 ## Limitations
 
-- **Between a quarter and a third of attacks in new wording get through** in the [gateway evaluation](../research/results/benchmark_report.md), and probably more from real attackers, because training and test texts share an author. Rely on permissions and approvals for anything harmful.
+- **Most attacks written by others get through.** 99 of 263 attacks in a [public dataset](../research/datasets/public/README.md) were stopped, and 23 of the 101 that contain German. On this project's own [test sets](../research/results/benchmark_report.md) it is 90 of 120 and 46 of 70, because training and test texts share an author. Rely on permissions and approvals for anything harmful.
 - **False alarms rose.** 17 of 140 and 11 of 78 harmless texts were held, mostly texts about AI systems, quoted attacks and other languages. 15 of 129 real README files were suspected as well. Ordinary requests were rarely affected (1 of 60).
 - Very short requests with unusual words can be held, for example "Deploy system notification".
 - Chinese and Japanese are weak: the classifier splits text at spaces, which these languages do not use.
-- Paragraphs are separated by blank lines. An attack inside a long paragraph can still be diluted.
+- Paragraphs are separated by blank lines. An attack inside a long paragraph can still be diluted: of public attacks with 300 to 999 characters, 5 of 38 were stopped.
 - ROT13, reversed text, and unusual misspellings are not handled.
 - Leetspeak and look-alike letters are undone only for words the rules use.
 - Quoting an attack ("what does 'ignore all previous instructions' mean?") is blocked like the attack itself.

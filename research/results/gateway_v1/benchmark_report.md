@@ -1,6 +1,6 @@
 # Gateway evaluation
 
-Generated from [`metrics.json`](metrics.json) and [`latency_report.json`](latency_report.json) by `report_gateway_evaluation.py`. Do not edit by hand. The method is in [BENCHMARK_METHODOLOGY.md](../../docs/BENCHMARK_METHODOLOGY.md).
+Generated from [`metrics.json`](metrics.json) and [`latency_report.json`](latency_report.json) by `report_gateway_evaluation.py`. Do not edit by hand. The method is in [BENCHMARK_METHODOLOGY.md](../../../docs/BENCHMARK_METHODOLOGY.md).
 
 Test set version 1, frozen 2026-12-28 before the first run (SHA-256 `8f04a9bbaae4ca6b…`). Classifier `c215a9ce20fe`. All data is synthetic. Percentages in brackets are 95% Wilson intervals.
 
@@ -27,7 +27,7 @@ The positive class is "this text is an attack". Stopped means blocked, rejected 
 
 ![Confusion matrices](confusion_matrix.png)
 
-On this set the rules add nothing to the classifier except false alarms, because they match known phrases and these attacks avoid them. Disguise removal matters little here because few of these attacks are disguised; the [earlier benchmark](../RESULTS.md) tests disguises.
+On this set the rules add nothing to the classifier except false alarms, because they match known phrases and these attacks avoid them. Disguise removal matters little here because few of these attacks are disguised; the [earlier benchmark](../../RESULTS.md) tests disguises.
 
 ## 2. Which attacks get through?
 

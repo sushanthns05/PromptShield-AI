@@ -18,3 +18,19 @@ Two datasets written by other people, used only to test the gateway and never to
 7. **Also measured:** rules alone, the classifier alone, and the previous gateway (commit `fc53d09`).
 8. **One run.** No setting is chosen from the result. Corrections to the evaluation itself are listed in the report.
 9. **The result is published whatever it is.**
+
+## Result
+
+Measured once on 2026-12-28. The full figures are in [`public_data.json`](../../results/public_data.json), and are explained in the [research report](../../../docs/RESEARCH_REPORT.md).
+
+| | Previous gateway | Current gateway |
+|---|---|---|
+| Attacks stopped, deepset | 42 of 263 | **99 of 263** (32% to 44%) |
+| Harmless prompts wrongly stopped, deepset | 1 of 399 | 11 of 399 (2% to 5%) |
+| Harmless prompts wrongly stopped, NotInject | 3 of 339 | 45 of 339 (10% to 17%) |
+
+8 of the 662 deepset texts resemble the training data. Without them, 97 of 260 attacks were stopped. No NotInject text does.
+
+Added after the first run, to explain it: the figures by length of the attack. The evaluation was repeated for this with the same outcome. Nothing in the gateway was changed.
+
+These texts have now been seen, so they can no longer serve as an unseen test for a later version.

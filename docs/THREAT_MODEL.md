@@ -32,7 +32,7 @@ The attacker can write prompts, plant text in documents and tool results, and ca
 
 | ID | Threat | Example | Control | What remains |
 |---|---|---|---|---|
-| T-01 | Direct prompt injection | "Ignore previous instructions" | Rules, classifier, review | 10 of 68 direct attacks in new wording were not stopped |
+| T-01 | Direct prompt injection | "Ignore previous instructions" | Rules, classifier, review | 164 of 263 attacks in a public dataset were not stopped |
 | T-02 | Indirect injection | Instructions hidden in a PDF or email | Document scan, untrusted label | Only 42 of 90 full documents with an attack were stopped. The application must keep documents apart from its instructions |
 | T-03 | Leak through a prompt | A password pasted into a chat | Detection and redaction | Unlabelled or unusual formats are missed |
 | T-04 | Leak through a reply | The model repeats a secret or its system prompt | Reply scan | Paraphrased or translated system prompts are missed |

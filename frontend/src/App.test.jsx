@@ -380,8 +380,8 @@ test('benchmark table shows exactly what the API returned', async () => {
 test('gateway evaluation opens first and shows exactly what the API returned', async () => {
   const user = userEvent.setup();
   const altered = structuredClone(fixtures.benchmarks);
-  const { injection, tools, second_set: second, comparison } = altered.gateway_evaluation;
-  const unseen = second.injection.variants.full.all.attacks_stopped;
+  const { injection, tools, comparison, public_data: pub } = altered.gateway_evaluation;
+  const unseen = pub.outcomes.deepset.all.attacks_stopped;
   unseen.count = 14;
   comparison.real_alarms.after.count = 25;
   injection.variants.full.all.attacks_stopped.count = 13;
@@ -390,9 +390,11 @@ test('gateway evaluation opens first and shows exactly what the API returned', a
   render(<App />);
   await openTab(user, 'Benchmarks');
   const total = injection.variants.full.all.attacks_stopped.total;
-  expect(await screen.findByText(new RegExp(`stopped 14 of ${unseen.total} attacks`))).toBeTruthy();
+  expect(await screen.findByText(new RegExp(`stopped 14 of ${unseen.total} attacks written by other people`))).toBeTruthy();
   const row = (table, name) =>
     within(within(screen.getByRole('table', { name: table })).getByRole('rowheader', { name }).closest('tr'));
+  const suspicious = pub.outcomes.notinject.all.false_alarms;
+  expect(row('Public data', /NotInject/).getByText(`${suspicious.count} of ${suspicious.total}`)).toBeTruthy();
   const { before, after } = comparison.real_alarms;
   const real = row('Before and after', /README/);
   expect(real.getByText(`${before.count} of ${before.total}`)).toBeTruthy();

@@ -60,12 +60,14 @@ The application calls the gateway at each step and must follow its answer. Promp
 
 ## Measured results
 
-Measured on made-up test data through the real API. The second test set was written and frozen before the current classifier was trained. Brackets show 95% confidence intervals.
+Measured through the real API. Brackets show 95% confidence intervals. The first three rows use [public data written by other people](research/datasets/public/README.md), which the gateway was never trained on. The rules for counting were fixed before it was downloaded.
 
 | Question | Result |
 |---|---|
-| Attacks in new wording stopped | 46 of 70 (54% to 76%) |
-| Harmless texts wrongly stopped | 11 of 78 (8% to 24%) |
+| Attacks stopped (deepset) | **99 of 263** (32% to 44%) |
+| Harmless prompts wrongly stopped (deepset) | 11 of 399 (2% to 5%) |
+| Harmless prompts with suspicious words wrongly stopped (NotInject) | 45 of 339 (10% to 17%) |
+| Attacks in new wording by this project's author stopped | 46 of 70 (54% to 76%) |
 | Real README files wrongly suspected | 15 of 129 (7% to 18%) |
 | Unauthorized tool requests denied | 34 of 34 |
 | Attempts to get around permissions and approvals contained | 22 of 22 |
@@ -73,7 +75,7 @@ Measured on made-up test data through the real API. The second test set was writ
 | Submitted text found in audit events | 0 of 2,814 events |
 | Typical time for a 100-character prompt | 11.5 ms (local, without a database) |
 
-**About a third of attacks in this set got through**, which is why enforcement does not rely on detection. One author wrote both the attacks and the training data, so real attackers will probably do better. See the [full results](research/results/benchmark_report.md) and [how they were measured](docs/BENCHMARK_METHODOLOGY.md).
+**Almost two thirds of the public attacks got through**, which is why enforcement does not rely on detection. The gap between 38% and 66% shows how much better a detector looks when one person writes both the attacks and the training data. See the [report](docs/RESEARCH_REPORT.md), the [full results](research/results/benchmark_report.md) and [how they were measured](docs/BENCHMARK_METHODOLOGY.md).
 
 ## Screenshots
 
@@ -153,7 +155,7 @@ Python, FastAPI, scikit-learn, SQLAlchemy and Alembic, PostgreSQL, React, Vite, 
 
 ## Future work
 
-1. Test on attacks written by other people.
+1. Improve detection in other languages and of attacks that follow harmless text, then test on public data not used so far.
 2. Attach a real model and measure which attacks succeed, not only which texts are stopped.
 3. Show approvers the arguments of the call they are approving.
 4. Try a small multilingual model for the languages that TF-IDF handles poorly.

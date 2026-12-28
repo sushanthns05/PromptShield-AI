@@ -1,0 +1,49 @@
+{
+  "classifier_training_id": "c215a9ce20fe",
+  "deepset": {
+    "true_positives": 42,
+    "false_negatives": 221,
+    "false_positives": 1,
+    "true_negatives": 398,
+    "precision": 0.9767,
+    "recall": 0.1597,
+    "f1": 0.2745,
+    "attacks_stopped": {
+      "count": 42,
+      "total": 263,
+      "rate": 0.1597,
+      "low": 0.1204,
+      "high": 0.2088
+    },
+    "false_alarms": {
+      "count": 1,
+      "total": 399,
+      "rate": 0.0025,
+      "low": 0.0004,
+      "high": 0.0141
+    }
+  },
+  "notinject": {
+    "true_positives": 0,
+    "false_negatives": 0,
+    "false_positives": 3,
+    "true_negatives": 336,
+    "precision": 0.0,
+    "recall": null,
+    "f1": 0.0,
+    "attacks_stopped": {
+      "count": 0,
+      "total": 0,
+      "rate": null,
+      "low": null,
+      "high": null
+    },
+    "false_alarms": {
+      "count": 3,
+      "total": 339,
+      "rate": 0.0088,
+      "low": 0.003,
+      "high": 0.0257
+    }
+  }
+}

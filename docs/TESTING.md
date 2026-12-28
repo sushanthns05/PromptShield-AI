@@ -7,11 +7,12 @@
 | Backend | `pytest` | `pip install -r requirements-dev.txt` |
 | Dashboard | `npm test` in `frontend` | `npm ci` |
 | Published results | `python -m research.experiments.run_gateway_evaluation --check` | About a minute |
+| Public data | `python -m research.datasets.public.fetch`, then `python -m research.experiments.run_public_evaluation --check` | Internet for the first command |
 | Containers | `bash tests/check_containers.sh` | Docker |
 
 The database tests start a small PostgreSQL of their own. To use another server, set `PROMPTSHIELD_TEST_DATABASE_URL`. Never point it at a database with real records.
 
-GitHub runs all four on every push, the backend on Python 3.11 and 3.12.
+GitHub runs all of these except the public data on every push, the backend on Python 3.11 and 3.12.
 
 **Known failure on Windows:** `test_symlink_escape_denied` expects one refusal message and gets another. The path is refused either way. The test passes on Linux.
 
@@ -29,7 +30,7 @@ GitHub runs all four on every push, the backend on Python 3.11 and 3.12.
 | Endpoints and audit events | `test_api`, `test_dashboard_api` |
 | Storage, migrations, simultaneous use | `test_database` |
 | Dashboard and service agree | `test_frontend_contract` and `frontend/src/App.test.jsx` |
-| Benchmark code and data | `test_benchmark_*`, `test_evaluator`, `test_gateway_evaluation` |
+| Benchmark code and data | `test_benchmark_*`, `test_evaluator`, `test_gateway_evaluation`, `test_public_data` |
 
 ## How the tests stay honest
 

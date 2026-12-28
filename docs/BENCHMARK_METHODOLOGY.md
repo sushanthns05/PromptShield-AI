@@ -1,6 +1,6 @@
 # Benchmark Methodology
 
-There are two benchmarks. They answer different questions, and their figures must not be mixed.
+There are two benchmarks made for this project, described here, and a test on [public data](../research/datasets/public/README.md) with rules of its own. They answer different questions, and their figures must not be mixed. The public data is the best guide to real use.
 
 | | Detector benchmark | Gateway evaluation |
 |---|---|---|
@@ -83,6 +83,6 @@ The threshold table was added later as analysis. No setting was chosen from it.
 
 ## Limits
 
-- One author wrote the attacks, knowing the gateway's rules, and later the training data too, knowing the failures on the first set. Text written by others would be a fairer test.
+- One author wrote the attacks, knowing the gateway's rules, and later the training data too, knowing the failures on the first set. The test on public data shows how much this matters: recall is 38% there, against 66% and 75% here.
 - No language model is attached, so this shows what is stopped, not which attacks would have succeeded.
-- The failures on both sets are now known. The next improvement needs a third set.
+- The failures on both sets and on the public data are now known. The next improvement needs data not used so far.
