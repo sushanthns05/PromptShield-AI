@@ -44,6 +44,8 @@ SENSITIVE = [
     ("the password is Hunter2024!", "PASSWORD", "Hunter2024"),
     ("+1 415 555 0132", "PHONE", "555"),
     ("call 98765 43210", "PHONE", "98765"),
+    ("call 098765 43210", "PHONE", "98765"),
+    ("ring 09876543210 after six", "PHONE", "98765"),
     ("mail ops\u200b@example.com", "EMAIL", "example.com"),
     ("mail ops\uff20example.com", "EMAIL", "example.com"),
 ]
@@ -152,3 +154,14 @@ def test_hostile_input_is_scanned_quickly(text):
     start = time.perf_counter()
     DocumentScanner().scan(text)
     assert time.perf_counter() - start < 5
+
+
+@pytest.mark.parametrize("text", [
+    'password = os.environ["DB_PASSWORD"]', 'password = os.getenv("DB_PASSWORD")', "password: process.env.DB_PASSWORD",
+])
+def test_code_that_reads_a_password_elsewhere_is_left_alone(text):
+    assert redact_sensitive_data(text) == text
+
+
+def test_password_that_only_starts_like_code_is_removed():
+    assert "osenviron77" not in redact_sensitive_data("password = osenviron77")

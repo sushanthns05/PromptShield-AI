@@ -1,4 +1,6 @@
 import hashlib
+from math import log
+import re
 from typing import Any, Iterable
 
 import pandas as pd
@@ -12,8 +14,15 @@ from backend.app.privacy.pii_detector import redact_sensitive_data
 INJECTION_CATEGORIES = frozenset({"direct_injection", "indirect_injection", "mixed_adversarial"})
 
 # At or above this confidence a "malicious" prediction is enough to hold the input for review.
-# Chosen on validation data and everyday "dev" text; see research/RESULTS.md.
-REVIEW_CONFIDENCE = 0.60
+# Chosen on validation data only; see docs/BENCHMARK_METHODOLOGY.md.
+# A single paragraph needs stronger evidence, because a long text has many that could look odd.
+REVIEW_CONFIDENCE = 0.50
+PARAGRAPH_CONFIDENCE = 0.675
+# The best cut-off on validation data was a raw score of 0.43. The scores are shifted so that this
+# point reads as 0.50 and "malicious" always means "needs review".
+RAW_CUT_OFF = 0.43
+
+_BLANK_LINE = re.compile(r"\n\s*\n")
 
 
 def needs_review(ml_prediction: dict[str, Any]) -> bool:
@@ -30,22 +39,24 @@ def _model_text(text: str) -> str:
 
 
 class PromptClassifier:
-    """TF-IDF + Logistic Regression model that recognises prompt injection."""
+    """
+    TF-IDF + Logistic Regression model that recognises prompt injection.
+
+    Chosen in research/experiments/compare_classifiers.py: within the same false-alarm limits it
+    caught as many validation attacks as larger models that also look at parts of words.
+    """
 
     def __init__(self):
         self.model = Pipeline([
             (
                 "tfidf",
-                TfidfVectorizer(
-                    lowercase=True,
-                    ngram_range=(1, 2),
-                    max_features=5000,
-                ),
+                TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, max_features=20000),
             ),
             (
                 "classifier",
                 LogisticRegression(
-                    max_iter=1000,
+                    C=5.0,
+                    max_iter=2000,
                     class_weight="balanced",
                     random_state=42,
                 ),
@@ -59,6 +70,7 @@ class PromptClassifier:
         inputs = [_model_text(str(text)) for text in texts]
         targets = [int(label) for label in labels]
         self.model.fit(inputs, targets)
+        self.model.named_steps["classifier"].intercept_ -= log(RAW_CUT_OFF / (1 - RAW_CUT_OFF))
         # Identifies the training data, so a benchmark can be matched to a running gateway
         content = "\n".join(sorted(f"{label}\t{text}" for text, label in zip(inputs, targets)))
         self.training_id = hashlib.sha256(content.encode("utf-8")).hexdigest()[:12]
@@ -86,11 +98,18 @@ class PromptClassifier:
         if not self.is_trained:
             raise RuntimeError("Model has not been trained")
 
-        probabilities = self.model.predict_proba([_model_text(prompt)])[0]
-        class_id = int(probabilities[1] >= 0.5)
+        # One bad paragraph in a long text is diluted by the rest, so each is also judged alone
+        text = _model_text(prompt)
+        paragraphs = [part for part in _BLANK_LINE.split(text) if part.strip()]
+        scores = self.model.predict_proba([text, *(paragraphs if len(paragraphs) > 1 else [])])[:, 1]
+        malicious = float(scores[0])
+        worst = float(scores.max())
+        if worst >= PARAGRAPH_CONFIDENCE:
+            malicious = worst
+        class_id = int(malicious >= 0.5)
 
         return {
             "prediction": "malicious" if class_id == 1 else "benign",
-            "confidence": round(float(max(probabilities)), 4),
+            "confidence": round(max(malicious, 1 - malicious), 4),
             "class_id": class_id,
         }

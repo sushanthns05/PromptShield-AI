@@ -2,10 +2,11 @@
 *
 !requirements.txt
 !backend
-!research/datasets/benchmark/splits_grouped/train_grouped.csv
-!research/results/detection_v2
+!research/datasets/training/injection_train.csv
+!research/results/detection_v3
 !research/results/metrics.json
 !research/results/latency_report.json
+!research/results/comparison.json
 **/__pycache__
 **/*.pyc
 **/.env*

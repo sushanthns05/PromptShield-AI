@@ -15,6 +15,14 @@ const GROUPS = [
   ['suspicious_benign', 'Harmless but suspicious-looking'],
 ];
 
+const COMPARED = [
+  ['first_attacks', 'Attacks stopped, first set'],
+  ['second_attacks', 'Attacks stopped, second set'],
+  ['first_alarms', 'Harmless texts wrongly stopped, first set'],
+  ['second_alarms', 'Harmless texts wrongly stopped, second set'],
+  ['real_alarms', 'Real README files wrongly suspected'],
+];
+
 const LATENCY = [
   ['health_check', 'No security work'],
   ['prompt_100', 'Prompt, 100 characters'],
@@ -70,19 +78,34 @@ function Panel({ title, children }) {
 
 /** Outcomes of the frozen test set sent through the real API. All figures come from the stored results. */
 export default function GatewayEvaluation({ data }) {
-  const { injection, tools, sensitive_data: sensitive, replies, privacy, latency } = data;
-  const { attacks_stopped: stopped, false_alarms: alarms } = injection.variants.full.all;
+  const { injection, tools, sensitive_data: sensitive, replies, privacy, latency, comparison } = data;
+  const { attacks_stopped: stopped, false_alarms: alarms } = data.second_set.injection.variants.full.all;
 
   return (
     <>
       <p className="text-sm text-slate-200">
-        The gateway stopped {count(stopped)} attacks written in fresh wording, and wrongly stopped {count(alarms)}{' '}
+        The gateway stopped {count(stopped)} attacks it had never seen, and wrongly stopped {count(alarms)}{' '}
         harmless texts. Do not rely on detection alone.
       </p>
       <p className="text-xs text-slate-400">
-        The test set was fixed on {data.dataset.frozen_at.slice(0, 10)}, before the first run. Percentages are 95%
+        That is the second test set, fixed on {data.second_set.dataset.frozen_at.slice(0, 10)} before the current
+        training data was written. The tables below the comparison use the larger first set. Percentages are 95%
         confidence intervals.
       </p>
+
+      <Panel title="Before and after the classifier was improved">
+        <Table
+          label="Before and after"
+          head={['Measure', 'Before', 'After', 'Interval after']}
+          rows={COMPARED.map(([id, label]) => {
+            const { before, after } = comparison[id];
+            return [label, count(before), count(after), range(after)];
+          })}
+        />
+        <p className="text-xs text-slate-400">
+          Same texts for both versions. Detection improved, but more harmless texts are now held for review.
+        </p>
+      </Panel>
 
       <Panel title="Injection: rules, classifier or both">
         <Table

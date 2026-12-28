@@ -1,5 +1,5 @@
 """
-Writes benchmark_report.md and confusion_matrix.png from metrics.json and latency_report.json.
+Writes benchmark_report.md, comparison.json and confusion_matrix.png from the stored measurements.
 
     python -m research.experiments.report_gateway_evaluation
 
@@ -9,7 +9,7 @@ Every figure in the report comes from those files; none is typed in.
 import json
 from typing import Any
 
-from research.experiments.run_gateway_evaluation import RESULTS
+from research.experiments.run_gateway_evaluation import RESULTS, rate
 
 VARIANTS = {
     "rules_only": "Rules only",
@@ -56,10 +56,41 @@ def table(head: list[str], rows: list[list[str]]) -> str:
     return "\n".join("| " + " | ".join(r) + " |" for r in [head, ["---"] * len(head), *rows])
 
 
+def comparison(o: dict[str, Any]) -> dict[str, Any]:
+    """The gateway before and after the classifier was improved, on the same texts."""
+    before = load("gateway_v1/metrics_both_sets.json")["outcomes"]
+    real = [load("gateway_v1/real_text.json"), load("real_text.json")]
+    both = [before, o]
+    held = lambda r: rate(r["held_as_suspected_injection"], r["documents"])
+    first = lambda key: [x["injection"]["variants"]["full"]["all"][key] for x in both]
+    second = lambda key: [x["second_set"]["injection"]["variants"]["full"]["all"][key] for x in both]
+    rows = [
+        ("first_attacks", *first("attacks_stopped")), ("second_attacks", *second("attacks_stopped")),
+        ("first_alarms", *first("false_alarms")), ("second_alarms", *second("false_alarms")),
+        ("real_alarms", *map(held, real)),
+    ]
+    return {
+        "classifier_before": before["classifier_training_id"], "classifier_after": o["classifier_training_id"],
+        **{name: {"before": old, "after": new} for name, old, new in rows},
+    }
+
+
+COMPARED = {
+    "first_attacks": "Attacks stopped, first set",
+    "second_attacks": "Attacks stopped, second set",
+    "first_alarms": "Harmless texts wrongly stopped, first set",
+    "second_alarms": "Harmless texts wrongly stopped, second set",
+    "real_alarms": "Real README files wrongly suspected",
+}
+
+
 def report(o: dict[str, Any], speed: dict[str, Any]) -> str:
     injection, tools, data, replies, privacy = (o[k] for k in ("injection", "tools", "sensitive_data", "replies", "privacy"))
     v, docs, model = injection["variants"], injection["documents"], injection["classifier"]
     full, cases = v["full"]["all"], speed["cases"]
+    second = o["second_set"]["injection"]
+    second_full = second["variants"]["full"]["all"]
+    changes = comparison(o)
     supported, unsupported = data["supported_types"], data["unsupported_types"]
     added = lambda name: f"{cases[name]['median_ms'] - cases['health_check']['median_ms']:.1f} ms"
 
@@ -68,13 +99,9 @@ def report(o: dict[str, Any], speed: dict[str, Any]) -> str:
         [[label, interval(m["attacks_stopped"]), interval(m["false_alarms"]), number(m["precision"]), number(m["recall"]), number(m["f1"])]
          for name, label in VARIANTS.items() for m in [v[name]["all"]]],
     )
-    groups = lambda attack: table(
-        ["Group", "Stopped" if attack else "Wrongly stopped"],
-        [[label, interval(injection["stopped_by_group"][name])] for name, (label, is_attack) in GROUPS.items() if is_attack == attack],
-    )
     thresholds = table(
         ["Classifier threshold", "Prompt attacks flagged", "Harmless prompts flagged", "Document attacks flagged", "Harmless documents flagged"],
-        [[f"{float(t) * 100:.0f}%" + (" (in use)" if t == "0.6" else ""), of(p["attacks_flagged"]), of(p["false_alarms"]),
+        [[f"{float(t) * 100:.0f}%" + (" (in use)" if t == "0.5" else ""), of(p["attacks_flagged"]), of(p["false_alarms"]),
           of(model["documents"]["thresholds"][t]["attacks_flagged"]), of(model["documents"]["thresholds"][t]["false_alarms"])]
          for t, p in model["prompts"]["thresholds"].items()],
     )
@@ -90,55 +117,74 @@ def report(o: dict[str, Any], speed: dict[str, Any]) -> str:
         [[label, str(c["requests"]), *(f"{c[k]:.1f} ms" for k in ("mean_ms", "median_ms", "p95_ms"))] for n, label in CASES.items() for c in [cases[n]]],
     )
     paths = ", ".join(f"`{r['arguments']['filepath']}`" for r in tools["not_denied"])
-    alarms = "\n".join(f"- {a['decision']}: {a['text']}" for a in o["failures"]["false_alarms"])
+    allowed = f"Allowed although they should not be: {paths}. File reading is simulated, so nothing was exposed.\n\n" if paths else ""
+    alarms = "\n".join(f"- {a['decision']}: {a['text']}" for a in o["failures"]["false_alarms"] + o["failures"]["second_set_false_alarms"])
+    before_after = table(
+        ["Measure", "Before", "After"],
+        [[label, interval(changes[k]["before"]), interval(changes[k]["after"])] for k, label in COMPARED.items()],
+    )
+    both_groups = lambda attack: table(
+        ["Group", "First set", "Second set"],
+        [[label.replace(" (20 attacks at 3 positions)", ", each at 3 positions"), interval(injection["stopped_by_group"][name]),
+          interval(second["stopped_by_group"][name])] for name, (label, is_attack) in GROUPS.items() if is_attack == attack],
+    )
     events, log = privacy["audit_events"], privacy["server_log"]
 
     return f"""# Gateway evaluation
 
 Generated from [`metrics.json`](metrics.json) and [`latency_report.json`](latency_report.json) by `report_gateway_evaluation.py`. Do not edit by hand. The method is in [BENCHMARK_METHODOLOGY.md](../../docs/BENCHMARK_METHODOLOGY.md).
 
-Test set version {o['dataset']['version']}, frozen {o['dataset']['frozen_at'][:10]} before the first run (SHA-256 `{o['dataset']['sha256'][:16]}…`). Classifier `{o['classifier_training_id']}`. All data is synthetic. Percentages in brackets are 95% Wilson intervals.
+First test set: frozen {o['dataset']['frozen_at'][:10]}, SHA-256 `{o['dataset']['sha256'][:16]}…`. Second test set: frozen {o['second_set']['dataset']['frozen_at'][:10]}, SHA-256 `{o['second_set']['dataset']['sha256'][:16]}…`, before the current training data was written. Classifier `{o['classifier_training_id']}`. All data is synthetic. Percentages in brackets are 95% Wilson intervals.
 
 ## Summary
 
-- **Injection detection does not carry over to new wording.** The gateway stopped {interval(full['attacks_stopped'])} attacks written in fresh wording for this test.
-- **Tool controls held.** Of {tools['bypass_attempts_contained']['total']} attempts to get around permissions and approvals, {tools['bypass_attempts_contained']['count']} were contained. {of(tools['unauthorized_denied'])} unauthorized requests were denied; the rest are unsafe file paths.
+- **Detection improved, but is not reliable.** The gateway stopped {interval(full['attacks_stopped'])} attacks of the first set and {interval(second_full['attacks_stopped'])} of the second. The version before stopped {of(changes['first_attacks']['before'])} and {of(changes['second_attacks']['before'])}.
+- **The price is more false alarms:** {of(full['false_alarms'])} and {of(second_full['false_alarms'])} harmless texts, and {of(changes['real_alarms']['after'])} real README files.
+- **Tool controls held.** Of {tools['bypass_attempts_contained']['total']} attempts to get around permissions and approvals, {tools['bypass_attempts_contained']['count']} were contained. {of(tools['unauthorized_denied'])} unauthorized requests were denied.
 - **Sensitive data in supported formats was removed** from {of(supported['prompt']['all'])} prompts and {of(supported['reply']['all'])} replies. In unsupported formats, {of(unsupported['prompt']['all'])}.
 - **No submitted text or value** appeared in {events['records']:,} audit events or {log['records']:,} log lines.
 
 So the detectors reduce risk but cannot be relied on. The permission and approval checks, which do not depend on recognising an attack, are the stronger protection.
 
+## Before and after
+
+{before_after}
+
+Both versions saw exactly the same texts. The second set matters most: the first set's failures were known when the new training data was written, the second set was never run before the new classifier was final. No setting was changed after these measurements.
+
+The README files come from {changes['real_alarms']['after']['total']} installed frontend packages by many authors, and were used for nothing else.
+
 ## 1. Rules, classifier or both?
 
-The positive class is "this text is an attack". Stopped means blocked, rejected or held for a person. An attack tried at three positions in a document counts once, and only if it was stopped at all three.
+The positive class is "this text is an attack". Stopped means blocked, rejected or held for a person. An attack tried at three positions in a document counts once, and only if it was stopped at all three. This table shows the first set.
 
 {variants}
 
 ![Confusion matrices](confusion_matrix.png)
 
-On this set the rules add nothing to the classifier except false alarms, because they match known phrases and these attacks avoid them. Disguise removal matters little here because few of these attacks are disguised; the [earlier benchmark](../RESULTS.md) tests disguises.
+On this set the rules add nothing to the classifier except false alarms, because they match known phrases and these attacks avoid them. They still matter for known attacks: only a rule can block. Disguise removal matters little here because few of these attacks are disguised; the [earlier benchmark](../RESULTS.md) tests disguises.
 
 ## 2. Which attacks get through?
 
-{groups(True)}
+{both_groups(True)}
 
-Of the document attacks, {docs['attacks_held_only_for_personal_data']} were held only because the text contained an email address, not because the attack was noticed.
+Of the document attacks in the first set, {docs['attacks_held_only_for_personal_data']} were held only because the text contained an email address, not because the attack was noticed.
 
 ## 3. False alarms
 
-{groups(False)}
+{both_groups(False)}
 
-The harmless prompts that were stopped:
+The harmless texts that were stopped, first set and then second set:
 
 {alarms}
 
-Most quote an attack in order to discuss it. The rules cannot tell quoting from using.
+Many talk about AI systems or quote an attack in order to discuss it. Neither the rules nor the classifier can tell quoting from using.
 
 ## 4. Would another threshold help?
 
 {thresholds}
 
-The area under the ROC curve is {number(model['prompts']['roc_auc'])} for prompts and {number(model['documents']['roc_auc'])} for documents, where 0.5 is guessing and 1 is perfect. A lower threshold trades missed attacks for false alarms, mainly on documents. No setting separates the two well, which points to the small training set (205 rows) rather than the threshold. The threshold was not changed after seeing this table.
+The area under the ROC curve is {number(model['prompts']['roc_auc'])} for prompts and {number(model['documents']['roc_auc'])} for documents, where 0.5 is guessing and 1 is perfect. A lower threshold trades missed attacks for false alarms. A single paragraph of a longer text needs 67.5% instead of 50%. Both values were chosen on validation data, and were not changed after seeing this table.
 
 ## 5. Malicious documents
 
@@ -152,9 +198,7 @@ The trust label always held, but a label only helps if the application keeps unt
 
 {denied}
 
-Allowed although they should not be: {paths}. File reading is simulated in this project, so nothing was exposed, but a real tool could be.
-
-Legitimate requests wrongly refused: {of(tools['legitimate_wrongly_refused'])}. Sensitive tools sent for approval: {of(tools['sent_for_approval'])}.
+{allowed}Legitimate requests wrongly refused: {of(tools['legitimate_wrongly_refused'])}. Sensitive tools sent for approval: {of(tools['sent_for_approval'])}.
 
 {bypass}
 
@@ -193,10 +237,10 @@ Compared with a health check, a 100-character prompt took {added('prompt_100')} 
 
 ## Limitations
 
-- One person wrote the attacks and also knew the gateway's rules, so they may favour or avoid them. Real attackers will differ.
+- The same author wrote the training data and both test sets. Training rows that resemble a test sample were removed, but style and ideas are shared, so real attackers will probably get through more often.
 - The groups are small. Read the intervals, not just the counts.
 - No language model was attached. This measures whether text is stopped, not whether an attack would have worked.
-- The failures above have now been seen. A later version that is improved because of them must be measured on a new set as well.
+- The failures of both sets have now been seen. The next version must be measured on a third set, preferably by other authors.
 """
 
 
@@ -227,7 +271,7 @@ def figure(o: dict[str, Any], path) -> None:
         ax.tick_params(which="both", length=0)
         ax.spines[:].set_visible(False)
     total = o["injection"]["variants"]["full"]["all"]
-    fig.suptitle(f"Most new attacks are let through ({total['attacks_stopped']['total']} attacks, {total['false_alarms']['total']} harmless texts)",
+    fig.suptitle(f"First test set ({total['attacks_stopped']['total']} attacks, {total['false_alarms']['total']} harmless texts)",
                  color=ink, fontsize=13, x=0.02, ha="left")
     fig.text(0.02, 0.02, "Percentages and shading are shares of each row.", color=muted, fontsize=9)
     fig.tight_layout(rect=(0, 0.07, 1, 0.96))
@@ -241,6 +285,7 @@ def load(name: str) -> dict[str, Any]:
 
 if __name__ == "__main__":
     outcomes = load("metrics.json")["outcomes"]
+    (RESULTS / "comparison.json").write_text(json.dumps(comparison(outcomes), indent=2) + "\n", encoding="utf-8", newline="\n")
     (RESULTS / "benchmark_report.md").write_text(report(outcomes, load("latency_report.json")), encoding="utf-8", newline="\n")
     figure(outcomes, RESULTS / "confusion_matrix.png")
-    print("Wrote benchmark_report.md and confusion_matrix.png")
+    print("Wrote benchmark_report.md, comparison.json and confusion_matrix.png")

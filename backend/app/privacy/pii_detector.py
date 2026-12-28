@@ -40,6 +40,8 @@ def _is_valid_sk_token(candidate: str) -> bool:
 # Values that follow "password:" or "api_key=" in schemas, templates and already redacted text
 _PLACEHOLDER = re.compile(
     r"(?i)\[REDACTED_|<|\$\{|\{\{|(?:string|str|null|none|true|false|undefined|required|optional)\b"
+    # Code that reads the value from somewhere else
+    r"|os\.environ[.\[]|(?:os\.|system\.)?getenv\(|process\.env[.\[]|getpass\."
 )
 
 
@@ -259,7 +261,7 @@ CREDENTIAL_SPECIFICATIONS = [
         "category": "PII",
         "format": "standard",
         "pattern": re.compile(
-            r"(?<!\w)(?:\+91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?!\w)"
+            r"(?<!\w)(?:\+91[\s-]?|0[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?!\w)"
         ),
     },
     {

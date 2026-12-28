@@ -51,7 +51,8 @@ SPLITS_DIR = BENCHMARK_DIR / "splits"
 SPLITS_GROUPED_DIR = BENCHMARK_DIR / "splits_grouped"
 RESULTS_DIR = PROJECT_ROOT / "research" / "results"
 FIGURES_DIR = RESULTS_DIR / "figures"
-VERSIONED_DIR = RESULTS_DIR / "detection_v2"  # served by the API; earlier versions are kept
+SERVED_TRAINING_DATA = PROJECT_ROOT / "research" / "datasets" / "training" / "injection_train.csv"
+VERSIONED_DIR = RESULTS_DIR / "detection_v3"  # served by the API; earlier versions are kept
 
 STOPPED = ("BLOCK", "REVIEW", "SANITIZE", "REJECT", "QUARANTINE", "DENY", "REQUIRE_APPROVAL")
 # SANITIZE is absent: masking an email is not a claim that the input is an attack
@@ -450,7 +451,10 @@ class BenchmarkPipeline:
         # -------------------------------------------------------------------
         # Experiment 2: Out-of-Distribution Grouped Split (215 Test Samples)
         # -------------------------------------------------------------------
-        train_g, val_g, test_g = self.load_grouped_data()
+        # The model that the gateway serves. Its data includes the grouped training split, and rows that
+        # resemble a test row were removed (research/datasets/training/build.py)
+        _, val_g, test_g = self.load_grouped_data()
+        train_g = pd.read_csv(SERVED_TRAINING_DATA)
         self.train_classifier(train_g)
         exp2_results = self.evaluate_dataset(test_g, "Experiment_2_Grouped_OOD_Split")
         everyday = self.evaluate_everyday_benign()

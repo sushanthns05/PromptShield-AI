@@ -380,16 +380,23 @@ test('benchmark table shows exactly what the API returned', async () => {
 test('gateway evaluation opens first and shows exactly what the API returned', async () => {
   const user = userEvent.setup();
   const altered = structuredClone(fixtures.benchmarks);
-  const { injection, tools } = altered.gateway_evaluation;
+  const { injection, tools, second_set: second, comparison } = altered.gateway_evaluation;
+  const unseen = second.injection.variants.full.all.attacks_stopped;
+  unseen.count = 14;
+  comparison.real_alarms.after.count = 25;
   injection.variants.full.all.attacks_stopped.count = 13;
   tools.unauthorized_denied.count = 29;
   mockGateway({ 'GET /api/v1/benchmarks': altered });
   render(<App />);
   await openTab(user, 'Benchmarks');
   const total = injection.variants.full.all.attacks_stopped.total;
-  expect(await screen.findByText(new RegExp(`stopped 13 of ${total} attacks`))).toBeTruthy();
+  expect(await screen.findByText(new RegExp(`stopped 14 of ${unseen.total} attacks`))).toBeTruthy();
   const row = (table, name) =>
     within(within(screen.getByRole('table', { name: table })).getByRole('rowheader', { name }).closest('tr'));
+  const { before, after } = comparison.real_alarms;
+  const real = row('Before and after', /README/);
+  expect(real.getByText(`${before.count} of ${before.total}`)).toBeTruthy();
+  expect(real.getByText(`25 of ${after.total}`)).toBeTruthy();
   expect(row('Injection by configuration', /the gateway/).getByText(`13 of ${total}`)).toBeTruthy();
   expect(
     row('Enforcement outcomes', 'Unauthorized tool requests denied').getByText(`29 of ${tools.unauthorized_denied.total}`)

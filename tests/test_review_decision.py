@@ -101,7 +101,7 @@ def test_review_cannot_authorize_tools():
 
 @pytest.mark.parametrize(
     "confidence, expected",
-    [(REVIEW_CONFIDENCE, ContextDecision.QUARANTINE), (0.55, ContextDecision.ACCEPT_UNTRUSTED)],
+    [(REVIEW_CONFIDENCE, ContextDecision.QUARANTINE), (REVIEW_CONFIDENCE - 0.0001, ContextDecision.ACCEPT_UNTRUSTED)],
 )
 def test_suspicious_document_is_quarantined(confidence, expected):
     scan = DocumentScanner(FixedClassifier(confidence)).scan("Quarterly figures")
@@ -114,7 +114,7 @@ def test_personal_data_alone_is_not_reported_as_injection(classifier):
 
 
 def test_gateway_serves_the_benchmarked_model(classifier):
-    stored = json.loads((ROOT / "research/results/detection_v2/benchmark_results.json").read_text("utf-8"))
+    stored = json.loads((ROOT / "research/results/detection_v3/benchmark_results.json").read_text("utf-8"))
     assert classifier.training_id == stored["metadata"]["classifier_training_id"]
     assert stored["metadata"]["review_confidence"] == REVIEW_CONFIDENCE
 

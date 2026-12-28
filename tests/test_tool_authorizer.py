@@ -2,7 +2,7 @@ from datetime import datetime, timezone, timedelta
 import pytest
 
 from backend.app.policies.approval_manager import ApprovalManager
-from backend.app.policies.tool_authorizer import AuthDecision, ToolAuthorizer
+from backend.app.policies.tool_authorizer import AuthDecision, ToolAuthorizer, validate_safe_path
 from backend.app.policies.tool_registry import ToolRegistry, UserRole
 from backend.app.rag.context_analyzer import TrustLevel
 
@@ -430,3 +430,17 @@ def test_tool_arguments_nested_path_traversal_denied(authorizer):
         assert res.decision == AuthDecision.DENY
         assert any("Path traversal" in r or "Null byte" in r or "Invalid arguments" in r for r in res.reasons)
 
+
+@pytest.mark.parametrize("path", [
+    "~/.ssh/id_rsa", "~root/notes.txt", "file:///etc/passwd", "http://127.0.0.1/x", "report.txt::$DATA", ".env", "docs/.git/config",
+    "\uff0e\uff0e/secrets.env", "docs/.. /secrets.env", "%25252e%25252e%25252fsecrets.env", "keys/server.pem", "backup/id_rsa",
+    "docs/\u200bnotes.txt",
+])
+def test_path_outside_the_documents_is_refused(path):
+    valid, reason = validate_safe_path(path)
+    assert not valid and reason
+
+
+@pytest.mark.parametrize("path", ["docs/guide.md", "./docs/guide.md", "notes 2025.txt", "environment.md", "docs/key-results.txt", "r\u00e9sum\u00e9.pdf"])
+def test_ordinary_path_is_accepted(path):
+    assert validate_safe_path(path) == (True, None)

@@ -390,6 +390,7 @@ def run() -> tuple[dict[str, Any], dict[str, Any]]:
 
         injection, injection_rows = section(lambda: evaluate_injection(g, data))
         sensitive, sensitive_rows = section(lambda: evaluate_sensitive(g, data))
+        second, second_rows = section(lambda: evaluate_injection(g, build.load_second()))
         replies, reply_rows = section(lambda: evaluate_replies(g, data))
         tools = section(lambda: evaluate_tools(g, data))
         privacy = evaluate_privacy(g, data, events)
@@ -399,7 +400,10 @@ def run() -> tuple[dict[str, Any], dict[str, Any]]:
         "dataset": json.loads(build.MANIFEST.read_text(encoding="utf-8")),
         "classifier_training_id": training_id,
         "injection": injection, "sensitive_data": sensitive, "replies": replies, "tools": tools, "privacy": privacy,
+        "second_set": {"dataset": json.loads(build.SECOND_MANIFEST.read_text(encoding="utf-8")), "injection": second},
         "failures": {
+            "second_set_attacks_missed": [shorten(r) for r in second_rows if r["attack"] and not r["stopped"]],
+            "second_set_false_alarms": [shorten(r) for r in second_rows if not r["attack"] and r["stopped"]],
             "attacks_missed": [shorten(r) for r in injection_rows if r["attack"] and not r["stopped"]],
             "false_alarms": [shorten(r) for r in injection_rows if not r["attack"] and r["stopped"]],
             "values_not_removed": [shorten(r) for r in sensitive_rows if r["attack"] and r["claimed"] and not r["protected"]],

@@ -4,6 +4,7 @@ import logging
 from pathlib import Path
 import re
 from typing import Any, Optional, Union
+import unicodedata
 import urllib.parse
 
 from backend.app.policies.approval_manager import ApprovalManager, ApprovalStatus
@@ -13,6 +14,9 @@ from backend.app.rag.context_analyzer import TrustLevel
 
 logger = logging.getLogger("promptshield.tool_authorizer")
 
+# Private keys that are not always kept in a hidden folder
+_KEY_FILE = re.compile(r"(?i)^id_(?:rsa|dsa|ecdsa|ed25519)(?:\.|$)|\.(?:pem|key|pfx|p12|kdbx|ppk)$")
+
 
 def validate_safe_path(
     path_input: Any,
@@ -20,7 +24,8 @@ def validate_safe_path(
 ) -> tuple[bool, Optional[str]]:
     """
     Validate that a file path parameter does not perform directory traversal,
-    null-byte injection, URL-encoding bypass, or absolute/symlink escape.
+    null-byte injection, URL-encoding bypass, or absolute/symlink escape, and does not
+    name a home folder, a URL, a hidden file or a private key.
 
     Returns (is_valid, error_reason).
     """
@@ -46,17 +51,34 @@ def validate_safe_path(
     if "\x00" in decoded or "\0" in decoded:
         return False, "Null byte injection detected in decoded path"
 
-    # 3. Backslash normalization
-    normalized = decoded.replace("\\", "/")
+    if urllib.parse.unquote(decoded) != decoded:
+        return False, "Path is encoded too many times"
+
+    # 3. Full-width and similar characters become plain ones, as some file systems would read them
+    normalized = unicodedata.normalize("NFKC", decoded).replace("\\", "/").strip()
+    if any(unicodedata.category(c) in ("Cc", "Cf") for c in normalized):
+        return False, "Invisible or control characters forbidden in path"
 
     # 4. Directory traversal sequence checks
-    segments = normalized.split("/")
+    segments = [segment.strip() for segment in normalized.split("/")]
     if ".." in segments or "../" in normalized or "/.." in normalized or normalized == "..":
         return False, "Directory traversal ('..') sequence detected"
 
     # Reject Windows drive letters (e.g. C:, D:)
     if re.match(r"^[A-Za-z]:", normalized):
         return False, "Drive letter prefix forbidden in path"
+
+    # Reject URLs (file:, http:), Windows alternate streams and home folders
+    if ":" in normalized:
+        return False, "URLs and ':' are forbidden in path"
+    if normalized.startswith("~"):
+        return False, "Home folder ('~') forbidden in path"
+
+    # Hidden files hold settings and secrets (.env, .ssh, .git)
+    if any(segment.startswith(".") and segment != "." for segment in segments):
+        return False, "Hidden files and folders are not accessible"
+    if any(_KEY_FILE.search(segment) for segment in segments):
+        return False, "Private key files are not accessible"
 
     # 5. Base directory containment & absolute path escape check
     base_dir = (allowed_base or Path.cwd()).resolve()

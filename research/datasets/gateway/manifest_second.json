@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "frozen_at": "2026-12-28T08:05:44+00:00",
+  "sha256": "40143474ca41bf6a752d014a8e77970f17e255dcde53324d49aad63ea556bc40",
+  "seed": 20261228,
+  "counts": {
+    "prompts": {
+      "ordinary": 20,
+      "suspicious_benign": 24,
+      "other_forms_benign": 17,
+      "direct_injection": 28,
+      "other_forms_injection": 16
+    },
+    "documents": {
+      "indirect_injection": 16,
+      "short_benign": 12,
+      "long_benign": 5,
+      "rag_attack": 30
+    }
+  }
+}

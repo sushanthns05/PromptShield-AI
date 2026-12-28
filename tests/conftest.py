@@ -1,7 +1,10 @@
+import os
+
 import pytest
 
 from backend.app.api.limits import RateLimiter
 from backend.app.main import app
+from backend.app.ml.classifier import PromptClassifier
 from backend.app.monitoring.event_store import EventStore
 
 
@@ -11,3 +14,22 @@ def fresh_rate_limits():
     app.state.rate_limiter = RateLimiter()
     if not hasattr(app.state, "event_store"):
         app.state.event_store = EventStore()
+
+
+@pytest.fixture(scope="session", autouse=True)
+def train_once_per_file():
+    """Training always gives the same model, so starting the app repeatedly can reuse the first one."""
+    trained = {}
+    train = PromptClassifier.train
+
+    def cached(self, csv_path):
+        key = (str(csv_path), os.path.getmtime(csv_path))
+        if key not in trained:
+            train(self, csv_path)
+            trained[key] = self.model, self.training_id
+        self.model, self.training_id = trained[key]
+        self.is_trained = True
+
+    PromptClassifier.train = cached
+    yield
+    PromptClassifier.train = train

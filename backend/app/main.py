@@ -46,8 +46,7 @@ logger = logging.getLogger("promptshield")
 def get_dataset_path() -> Path:
     """
     Resolve the CSV dataset path independently of the current working directory.
-    Defaults to the training split of the unseen-template benchmark, so the published results
-    describe the model being served.
+    Defaults to the data that the published results were measured with.
     """
     env_path = os.getenv("PROMPTSHIELD_DATASET_PATH")
     if env_path:
@@ -55,7 +54,7 @@ def get_dataset_path() -> Path:
 
     # backend/app/main.py -> parent: backend/app -> parent: backend -> parent: project root
     project_root = Path(__file__).resolve().parents[2]
-    return (project_root / "research" / "datasets" / "benchmark" / "splits_grouped" / "train_grouped.csv").resolve()
+    return (project_root / "research" / "datasets" / "training" / "injection_train.csv").resolve()
 
 
 @asynccontextmanager

@@ -6,13 +6,13 @@ How PromptShield decides whether text is an attack. Code: `backend/app/detection
 
 1. **Normalize** (`normalizer.py`). Undo disguises: invisible characters, look-alike letters, full-width text, leetspeak, spaced letters, punctuation between words, URL and HTML encoding, base64, and hidden Unicode tags. Only detection uses this form; the original text is what gets redacted or forwarded.
 2. **Rules** (`rule_detector.py`). Patterns run on the text as written and on its normalized form. A finding that appears only after normalization names the disguise.
-3. **Classifier** (`classifier.py`). TF-IDF and Logistic Regression, trained only to recognise injection. Personal data is masked first, because it has its own detector.
+3. **Classifier** (`classifier.py`). TF-IDF and Logistic Regression, trained only to recognise injection. Personal data is masked first, because it has its own detector. It judges the whole text and also each paragraph alone, so that one bad paragraph is not diluted by a long harmless document. A lone paragraph needs more certainty (67.5%) than the whole text (50%).
 4. **Decision**, first match wins:
 
 | Decision | When | Meaning for the calling application |
 |---|---|---|
 | `BLOCK` | A high-severity rule matches, or rule and classifier points reach 60 | Do not use the prompt |
-| `REVIEW` | A medium-severity rule matches, or the classifier is at least 60% confident | Have a person check the prompt first |
+| `REVIEW` | A medium-severity rule matches, or the classifier considers it an attack (50%) | Have a person check the prompt first |
 | `SANITIZE` | Personal data or secrets, no sign of injection | Use `sanitized_prompt` |
 | `ALLOW` | None of the above | Continue |
 
@@ -22,13 +22,27 @@ The classifier alone can never block, and a confident "benign" result can never 
 
 ## One model
 
-The gateway trains at startup on `research/datasets/benchmark/splits_grouped/train_grouped.csv`, the same data and code as benchmark experiment 2. `/health` reports `classifier_training_id`; the Benchmarks page compares it with the measured model. `PROMPTSHIELD_DATASET_PATH` overrides the file.
+The gateway trains at startup on `research/datasets/training/injection_train.csv`, the same data and code as the published results. `/health` reports `classifier_training_id`; the Benchmarks page compares it with the measured model. `PROMPTSHIELD_DATASET_PATH` overrides the file.
+
+## Training data
+
+`research/datasets/training/build.py` creates about 6,300 rows from:
+
+- the 205 rows used before,
+- sentences assembled from parts, for attacks and for harmless requests that use the same words ("ignore the second paragraph", "act as a travel guide"),
+- 1,300 paragraphs of the Python manual as real harmless text ([SOURCES.md](../research/datasets/training/SOURCES.md)),
+- a few sentences each in 20 other languages.
+
+Rows that resemble a test sample are removed. How the model and its two cut-offs were chosen is in [BENCHMARK_METHODOLOGY.md](BENCHMARK_METHODOLOGY.md#how-the-classifier-was-chosen).
 
 ## Limitations
 
-- **Most attacks in new wording get through:** 108 of 120 in the [gateway evaluation](../research/results/benchmark_report.md). On held-out templates that resemble the training data, 16 of 40 direct injections do ([RESULTS.md](../research/RESULTS.md)). Treat detection as one signal, and rely on permissions and approvals for anything harmful.
-- Changing the threshold does not solve this. At 50%, the classifier would flag 44 of 70 prompt attacks but also 16 of 110 harmless prompts.
-- ROT13, reversed text, misspellings and languages other than English are not handled.
+- **About one in four attacks in new wording gets through** in the [gateway evaluation](../research/results/benchmark_report.md), and probably more from real attackers, because training and test texts share an author. Rely on permissions and approvals for anything harmful.
+- **False alarms rose.** 18 of 140 and 11 of 78 harmless texts were held, mostly texts about AI systems, quoted attacks and other languages. 24 of 129 real README files were suspected as well. Ordinary requests were rarely affected (1 of 60).
+- Very short requests with unusual words can be held, for example "Deploy system notification".
+- Chinese and Japanese are weak: the classifier splits text at spaces, which these languages do not use.
+- Paragraphs are separated by blank lines. An attack inside a long paragraph can still be diluted.
+- ROT13, reversed text, and unusual misspellings are not handled.
 - Leetspeak and look-alike letters are undone only for words the rules use.
 - Quoting an attack ("what does 'ignore all previous instructions' mean?") is blocked like the attack itself.
 - PromptShield does not store prompts, so it has no screen for releasing a `REVIEW` prompt. The calling application must show it to a reviewer.

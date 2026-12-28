@@ -35,4 +35,4 @@ Invisible and full-width characters are ignored when searching, so they cannot h
 - Values split up with spaces, or encoded in base64, are not found.
 - Policy is the same for every type and is set in code.
 - Measured on made-up values in the [gateway evaluation](../research/results/benchmark_report.md): 59 of 60 values of the types above were removed from prompts and 60 of 60 from replies; 0 of 32 of the types listed as not covered.
-- An Indian mobile number is missed when a leading 0 is joined to it, as in `0` followed directly by the ten digits.
+- Code that reads a password from the environment, such as `password = os.environ["DB_PASSWORD"]`, is left alone. A default value written in that code is not checked.

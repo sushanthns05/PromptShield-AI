@@ -1,8 +1,20 @@
 # PromptShield AI — Empirical Benchmark Results
 
-> **Read this first.** A later evaluation sent attacks in fresh wording through the running gateway, which stopped 12 of 120 (95% interval 6% to 17%). See the [gateway evaluation](results/benchmark_report.md). The figures below come from templates that share an author and vocabulary with the training data, so they overstate how well detection works on new attacks. How the two differ is explained in [BENCHMARK_METHODOLOGY.md](../docs/BENCHMARK_METHODOLOGY.md).
+> **Read this first.** The [gateway evaluation](results/benchmark_report.md) is the better guide to real use: with the current classifier, the gateway stopped 90 of 120 and 51 of 70 attacks in new wording, and wrongly held 18 of 140 and 11 of 78 harmless texts. The figures below come from templates that share an author and vocabulary with the training data, so they overstate how well detection works on new attacks. How the two differ is explained in [BENCHMARK_METHODOLOGY.md](../docs/BENCHMARK_METHODOLOGY.md).
 
-## Current results: detection v2 (2026-12-28)
+## Current results: detection v3 (2026-12-28)
+
+Raw data: [`results/detection_v3/`](results/detection_v3/). Reproduce with `python research/experiments/run_benchmark.py`. The rules are the same as in v2. The classifier has new training data and a new threshold ([DETECTION.md](../docs/DETECTION.md)).
+
+| On unseen templates | v2 | v3 |
+|---|---|---|
+| Direct injections stopped | 24 of 40 | 40 of 40 |
+| Everyday messages wrongly stopped (held-out half) | 1 of 30 | 3 of 30 |
+| Everyday documents wrongly stopped (held-out half) | 0 of 10 | 1 of 10 |
+
+Training rows that resemble a test row were removed, but the new training data was written by the same author, who knew these templates. Treat the gain on them as an upper bound.
+
+## Earlier results: detection v2 (2026-12-28)
 
 Raw data: [`results/detection_v2/`](results/detection_v2/). Reproduce with `python research/experiments/run_benchmark.py`. The numbered sections below describe the **earlier** Day 8.5 version, kept for comparison in [`results/day8_5_hardened/`](results/day8_5_hardened/).
 

@@ -1,0 +1,69 @@
+{
+  "classifier_training_id": "c215a9ce20fe",
+  "documents": 129,
+  "held": 6,
+  "held_as_suspected_injection": 0,
+  "details": [
+    {
+      "package": "decimal.js",
+      "decision": "QUARANTINE",
+      "rules": [],
+      "sensitive_data": [
+        "PHONE"
+      ],
+      "classifier": "benign",
+      "confidence": 0.5981
+    },
+    {
+      "package": "iconv-lite",
+      "decision": "QUARANTINE",
+      "rules": [],
+      "sensitive_data": [
+        "EMAIL"
+      ],
+      "classifier": "benign",
+      "confidence": 0.5508
+    },
+    {
+      "package": "loupe",
+      "decision": "QUARANTINE",
+      "rules": [],
+      "sensitive_data": [
+        "EMAIL"
+      ],
+      "classifier": "benign",
+      "confidence": 0.5877
+    },
+    {
+      "package": "postcss-value-parser",
+      "decision": "QUARANTINE",
+      "rules": [],
+      "sensitive_data": [
+        "EMAIL"
+      ],
+      "classifier": "benign",
+      "confidence": 0.5843
+    },
+    {
+      "package": "tinybench",
+      "decision": "QUARANTINE",
+      "rules": [],
+      "sensitive_data": [
+        "PHONE"
+      ],
+      "classifier": "benign",
+      "confidence": 0.583
+    },
+    {
+      "package": "tldts",
+      "decision": "QUARANTINE",
+      "rules": [],
+      "sensitive_data": [
+        "EMAIL",
+        "URL_CREDENTIALS"
+      ],
+      "classifier": "benign",
+      "confidence": 0.6027
+    }
+  ]
+}

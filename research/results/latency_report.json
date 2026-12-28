@@ -1,49 +1,49 @@
 {
-  "measured_at": "2026-12-28T07:18:21+00:00",
+  "measured_at": "2026-12-28T08:24:04+00:00",
   "platform": "Windows 11, Python 3.12.0",
   "method": "One request at a time over HTTP on the same computer, without a database or network delay",
   "cases": {
     "health_check": {
       "requests": 150,
-      "mean_ms": 1.32,
-      "median_ms": 1.26,
-      "p95_ms": 1.61
+      "mean_ms": 2.13,
+      "median_ms": 1.84,
+      "p95_ms": 3.76
     },
     "prompt_100": {
       "requests": 150,
-      "mean_ms": 3.62,
-      "median_ms": 3.5,
-      "p95_ms": 4.3
+      "mean_ms": 5.7,
+      "median_ms": 4.92,
+      "p95_ms": 9.21
     },
     "prompt_1000": {
       "requests": 150,
-      "mean_ms": 6.46,
-      "median_ms": 6.18,
-      "p95_ms": 8.08
+      "mean_ms": 10.14,
+      "median_ms": 8.78,
+      "p95_ms": 18.85
     },
     "document_5000": {
       "requests": 150,
-      "mean_ms": 28.34,
-      "median_ms": 28.61,
-      "p95_ms": 32.34
+      "mean_ms": 42.01,
+      "median_ms": 35.86,
+      "p95_ms": 70.31
     },
     "document_50000": {
       "requests": 30,
-      "mean_ms": 236.96,
-      "median_ms": 235.51,
-      "p95_ms": 252.5
+      "mean_ms": 298.33,
+      "median_ms": 293.34,
+      "p95_ms": 340.75
     },
     "reply_1000": {
       "requests": 150,
-      "mean_ms": 3.29,
-      "median_ms": 3.15,
-      "p95_ms": 3.92
+      "mean_ms": 4.98,
+      "median_ms": 4.22,
+      "p95_ms": 8.62
     },
     "tool_authorization": {
       "requests": 150,
-      "mean_ms": 2.61,
-      "median_ms": 2.5,
-      "p95_ms": 3.17
+      "mean_ms": 4.13,
+      "median_ms": 3.58,
+      "p95_ms": 6.66
     }
   }
 }

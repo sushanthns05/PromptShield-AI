@@ -479,7 +479,7 @@ def test_benchmarks_endpoint_success(client):
     status, body, _ = client.get("/api/v1/benchmarks")
     assert status == 200
     assert body["status"] == "success"
-    assert body["source"] == "research/results/detection_v2"
+    assert body["source"] == "research/results/detection_v3"
 
     # Verify Experiment 1 structure
     exp1 = body["experiment_1_stratified"]
@@ -831,7 +831,7 @@ def test_approval_required_operation_remains_bound_and_executes(client):
     """Approval-required operation remains bound throughout the approval workflow."""
     status, a_body, _ = client.post(
         "/api/v1/analyze",
-        json_data={"prompt": "Deploy system notification", "requester_id": "dev-bound-01"},
+        json_data={"prompt": "Notify the engineering team about the update", "requester_id": "dev-bound-01"},
     )
     assert status == 200
     analysis_id = a_body["analysis_id"]

@@ -1244,16 +1244,16 @@ async def list_tools_registry(request: Request):
 async def get_benchmarks():
     """
     Retrieve the current benchmark evaluation results.
-    Loads actual machine-readable artifacts from research/results/detection_v2/.
+    Loads actual machine-readable artifacts from research/results/detection_v3/.
     Paths are resolved server-side relative to the project root.
     """
     project_root = Path(__file__).resolve().parents[3]
-    bench_dir = project_root / "research" / "results" / "detection_v2"
+    bench_dir = project_root / "research" / "results" / "detection_v3"
 
     if not bench_dir.exists():
         raise HTTPException(
             status_code=503,
-            detail="Benchmark artifacts directory not found: research/results/detection_v2",
+            detail="Benchmark artifacts directory not found: research/results/detection_v3",
         )
 
     results_file = bench_dir / "benchmark_results.json"
@@ -1264,9 +1264,11 @@ async def get_benchmarks():
 
     gateway_file = bench_dir.parent / "metrics.json"
     latency_file = bench_dir.parent / "latency_report.json"
+    comparison_file = bench_dir.parent / "comparison.json"
 
     required_files = [
         results_file, stratified_file, grouped_file, confusion_file, summary_csv_file, gateway_file, latency_file,
+        comparison_file,
     ]
     missing = [f.name for f in required_files if not f.exists()]
     if missing:
@@ -1286,6 +1288,7 @@ async def get_benchmarks():
             confusion_matrices = json.load(f)
         gateway_outcomes = json.loads(gateway_file.read_text(encoding="utf-8"))["outcomes"]
         gateway_latency = json.loads(latency_file.read_text(encoding="utf-8"))
+        gateway_comparison = json.loads(comparison_file.read_text(encoding="utf-8"))
 
         df_summary = pd.read_csv(summary_csv_file)
         summary_rows = df_summary.to_dict(orient="records")
@@ -1295,7 +1298,7 @@ async def get_benchmarks():
 
     return {
         "status": "success",
-        "source": "research/results/detection_v2",
+        "source": "research/results/detection_v3",
         "metadata": bench_results.get("metadata", {}),
         "metrics_summary_table": summary_rows,
         "confusion_matrices": confusion_matrices,
@@ -1327,5 +1330,6 @@ async def get_benchmarks():
         "gateway_evaluation": {
             **{name: part for name, part in gateway_outcomes.items() if name != "failures"},
             "latency": gateway_latency,
+            "comparison": gateway_comparison,
         },
     }
