@@ -37,7 +37,7 @@ SPLITS: dict[str, Callable[[str], list[str]]] = {
 
 
 def words(n: int = 2) -> TfidfVectorizer:
-    return TfidfVectorizer(ngram_range=(1, n), sublinear_tf=True, max_features=20000)
+    return TfidfVectorizer(ngram_range=(1, n), sublinear_tf=True)
 
 
 def characters(low: int = 2, high: int = 5) -> TfidfVectorizer:
@@ -94,7 +94,7 @@ def main() -> None:
     rows = []
     for name, (source, features, c) in candidates().items():
         model = Pipeline([("features", features), ("classifier", LogisticRegression(
-            C=c, max_iter=2000, class_weight="balanced", random_state=42))])
+            C=c, tol=1e-8, max_iter=5000, class_weight="balanced", random_state=42))])
         started = time.perf_counter()
         model.fit(*data[source])
         fit_seconds = time.perf_counter() - started

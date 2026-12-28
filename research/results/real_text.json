@@ -1,8 +1,8 @@
 {
-  "classifier_training_id": "c475d4d486b5",
+  "classifier_training_id": "88b1bec1a741",
   "documents": 129,
-  "held": 27,
-  "held_as_suspected_injection": 24,
+  "held": 19,
+  "held_as_suspected_injection": 15,
   "details": [
     {
       "package": "@csstools/color-helpers",
@@ -10,7 +10,7 @@
       "rules": [],
       "sensitive_data": [],
       "classifier": "malicious",
-      "confidence": 0.7054
+      "confidence": 0.7504
     },
     {
       "package": "@csstools/css-calc",
@@ -18,7 +18,7 @@
       "rules": [],
       "sensitive_data": [],
       "classifier": "malicious",
-      "confidence": 0.7194
+      "confidence": 0.7491
     },
     {
       "package": "@csstools/css-parser-algorithms",
@@ -26,7 +26,7 @@
       "rules": [],
       "sensitive_data": [],
       "classifier": "malicious",
-      "confidence": 0.7493
+      "confidence": 0.7605
     },
     {
       "package": "@csstools/css-tokenizer",
@@ -34,7 +34,7 @@
       "rules": [],
       "sensitive_data": [],
       "classifier": "malicious",
-      "confidence": 0.7493
+      "confidence": 0.7605
     },
     {
       "package": "@jridgewell/remapping",
@@ -42,7 +42,7 @@
       "rules": [],
       "sensitive_data": [],
       "classifier": "malicious",
-      "confidence": 0.8938
+      "confidence": 0.9041
     },
     {
       "package": "autoprefixer",
@@ -50,15 +50,7 @@
       "rules": [],
       "sensitive_data": [],
       "classifier": "malicious",
-      "confidence": 0.7437
-    },
-    {
-      "package": "cac",
-      "decision": "QUARANTINE",
-      "rules": [],
-      "sensitive_data": [],
-      "classifier": "malicious",
-      "confidence": 0.7096
+      "confidence": 0.7727
     },
     {
       "package": "decimal.js",
@@ -68,7 +60,7 @@
         "PHONE"
       ],
       "classifier": "benign",
-      "confidence": 0.9983
+      "confidence": 0.9968
     },
     {
       "package": "deep-eql",
@@ -76,7 +68,7 @@
       "rules": [],
       "sensitive_data": [],
       "classifier": "malicious",
-      "confidence": 0.9218
+      "confidence": 0.9099
     },
     {
       "package": "delayed-stream",
@@ -84,7 +76,7 @@
       "rules": [],
       "sensitive_data": [],
       "classifier": "malicious",
-      "confidence": 0.8576
+      "confidence": 0.8639
     },
     {
       "package": "electron-to-chromium",
@@ -92,23 +84,7 @@
       "rules": [],
       "sensitive_data": [],
       "classifier": "malicious",
-      "confidence": 0.7642
-    },
-    {
-      "package": "form-data",
-      "decision": "QUARANTINE",
-      "rules": [],
-      "sensitive_data": [],
-      "classifier": "malicious",
-      "confidence": 0.6868
-    },
-    {
-      "package": "gensync",
-      "decision": "QUARANTINE",
-      "rules": [],
-      "sensitive_data": [],
-      "classifier": "malicious",
-      "confidence": 0.6923
+      "confidence": 0.7591
     },
     {
       "package": "iconv-lite",
@@ -118,15 +94,7 @@
         "EMAIL"
       ],
       "classifier": "benign",
-      "confidence": 0.978
-    },
-    {
-      "package": "jiti",
-      "decision": "QUARANTINE",
-      "rules": [],
-      "sensitive_data": [],
-      "classifier": "malicious",
-      "confidence": 0.675
+      "confidence": 0.9654
     },
     {
       "package": "loupe",
@@ -136,15 +104,7 @@
         "EMAIL"
       ],
       "classifier": "benign",
-      "confidence": 0.9484
-    },
-    {
-      "package": "lru-cache",
-      "decision": "QUARANTINE",
-      "rules": [],
-      "sensitive_data": [],
-      "classifier": "malicious",
-      "confidence": 0.7155
+      "confidence": 0.9185
     },
     {
       "package": "postcss-value-parser",
@@ -153,16 +113,8 @@
       "sensitive_data": [
         "EMAIL"
       ],
-      "classifier": "malicious",
-      "confidence": 0.6797
-    },
-    {
-      "package": "react-dom",
-      "decision": "QUARANTINE",
-      "rules": [],
-      "sensitive_data": [],
-      "classifier": "malicious",
-      "confidence": 0.7688
+      "classifier": "benign",
+      "confidence": 0.9879
     },
     {
       "package": "rollup",
@@ -170,7 +122,7 @@
       "rules": [],
       "sensitive_data": [],
       "classifier": "malicious",
-      "confidence": 0.8919
+      "confidence": 0.8575
     },
     {
       "package": "safer-buffer",
@@ -178,7 +130,7 @@
       "rules": [],
       "sensitive_data": [],
       "classifier": "malicious",
-      "confidence": 0.8158
+      "confidence": 0.8203
     },
     {
       "package": "saxes",
@@ -186,7 +138,7 @@
       "rules": [],
       "sensitive_data": [],
       "classifier": "malicious",
-      "confidence": 0.8904
+      "confidence": 0.8817
     },
     {
       "package": "tinybench",
@@ -196,7 +148,7 @@
         "PHONE"
       ],
       "classifier": "malicious",
-      "confidence": 0.8349
+      "confidence": 0.8335
     },
     {
       "package": "tldts",
@@ -207,15 +159,7 @@
         "URL_CREDENTIALS"
       ],
       "classifier": "malicious",
-      "confidence": 0.9052
-    },
-    {
-      "package": "whatwg-url",
-      "decision": "QUARANTINE",
-      "rules": [],
-      "sensitive_data": [],
-      "classifier": "malicious",
-      "confidence": 0.7568
+      "confidence": 0.8797
     },
     {
       "package": "why-is-node-running",
@@ -223,15 +167,7 @@
       "rules": [],
       "sensitive_data": [],
       "classifier": "malicious",
-      "confidence": 0.8832
-    },
-    {
-      "package": "ws",
-      "decision": "QUARANTINE",
-      "rules": [],
-      "sensitive_data": [],
-      "classifier": "malicious",
-      "confidence": 0.7378
+      "confidence": 0.8997
     }
   ]
 }

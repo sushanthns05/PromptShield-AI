@@ -1,6 +1,6 @@
 # PromptShield AI — Empirical Benchmark Results
 
-> **Read this first.** The [gateway evaluation](results/benchmark_report.md) is the better guide to real use: with the current classifier, the gateway stopped 90 of 120 and 51 of 70 attacks in new wording, and wrongly held 18 of 140 and 11 of 78 harmless texts. The figures below come from templates that share an author and vocabulary with the training data, so they overstate how well detection works on new attacks. How the two differ is explained in [BENCHMARK_METHODOLOGY.md](../docs/BENCHMARK_METHODOLOGY.md).
+> **Read this first.** The [gateway evaluation](results/benchmark_report.md) is the better guide to real use: with the current classifier, the gateway stopped 90 of 120 and 46 of 70 attacks in new wording, and wrongly held 17 of 140 and 11 of 78 harmless texts. The figures below come from templates that share an author and vocabulary with the training data, so they overstate how well detection works on new attacks. How the two differ is explained in [BENCHMARK_METHODOLOGY.md](../docs/BENCHMARK_METHODOLOGY.md).
 
 ## Current results: detection v3 (2026-12-28)
 

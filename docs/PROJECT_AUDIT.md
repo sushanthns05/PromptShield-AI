@@ -165,7 +165,7 @@ Well covered: approvals, tool authorization, intent binding, event sanitization.
 | 7: PostgreSQL (S7) | **Implemented and deployed** (commit `e29b4e6`); the live gateway has used PostgreSQL since 2026-12-28. Events, approvals and analysis records survive a restart, with migrations and a retention setting. See [DATABASE.md](DATABASE.md) |
 | 8: Docker, CI, `.env.example` | **Implemented and tested** on GitHub, because Docker is not available on the development computer. All tests pass on Linux. See [DOCKER.md](DOCKER.md) |
 | 9: extended benchmark | **Implemented and deployed** (commit `fc53d09`). 562 frozen samples and 24 scenarios run through the real API. See [benchmark_report.md](../research/results/benchmark_report.md) and [BENCHMARK_METHODOLOGY.md](BENCHMARK_METHODOLOGY.md) |
-| 9: better detection (S16, S17, S18) | **Implemented, not yet deployed.** Attacks in new wording stopped: 12 of 120 before, 90 of 120 after; on a second unseen set, 6 of 70 before, 51 of 70 after. False alarms rose from 6 to 18 of 140 |
+| 9: better detection (S16, S17, S18) | **Implemented and deployed** (commit `5086c5e`); the version-independent training described under S19 is not deployed yet. Attacks in new wording stopped: 12 of 120 before, 90 of 120 after; on a second unseen set, 6 of 70 before, 46 of 70 after. False alarms rose from 6 to 17 of 140 |
 | 9: README, research report, demo script | Not started |
 
 **S11 (High), found and fixed during item 3:** three patterns (email, `IND003`, `IND004`) took time proportional to the square of the input size. A 125 KB request took 80 seconds, so one caller could stall the server. The same input now takes 0.3 seconds. Request size limits (S5) followed in item 6.
@@ -180,10 +180,12 @@ Well covered: approvals, tool authorization, intent binding, event sanitization.
 
 Tests after these changes: 544 backend tests (543 passed; the one failure is the Windows-only message mismatch in section 8) and 30 frontend tests (all passed).
 
-**S16 (High), measured during item 9, reduced to Medium:** injection detection does not carry over to new wording. 12 of 120 attacks were stopped, against 24 of 40 on held-out templates in item 3. The classifier has 205 training rows, and the rules match known phrases. After new training data, 90 of 120 are stopped. Still open: about one in four gets through, and 24 of 129 real README files are wrongly suspected.
+**S16 (High), measured during item 9, reduced to Medium:** injection detection does not carry over to new wording. 12 of 120 attacks were stopped, against 24 of 40 on held-out templates in item 3. The classifier has 205 training rows, and the rules match known phrases. After new training data, 90 of 120 are stopped. Still open: a quarter to a third gets through, and 15 of 129 real README files are wrongly suspected.
 
 **S17 (Medium), found and fixed during item 9:** `read_file` accepted `~/.ssh/id_rsa`, `file:///etc/passwd`, `.env` and a path using full-width dots. File reading is simulated, so nothing is exposed today, but a real tool would have been. URLs, home folders, hidden files, private keys and disguised dots are now refused.
 
 **S18 (Low), found and fixed during item 9:** a phone number with a leading 0 was not removed from prompts, and a reply that shows `password = os.environ["DB_PASSWORD"]` was changed although it contains no password.
 
-Tests after item 9: 604 backend tests (603 passed; the same Windows-only failure) and 31 frontend tests (all passed).
+**S19 (Low), found and fixed during item 9:** the classifier's training stopped early and chose arbitrarily between equally common words, so Python 3.11 and 3.12 produced slightly different models. GitHub's reproducibility check found it. `/health` also gave the same ID to models with different settings.
+
+Tests after item 9: 605 backend tests (604 passed; the same Windows-only failure) and 31 frontend tests (all passed).

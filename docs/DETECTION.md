@@ -6,7 +6,7 @@ How PromptShield decides whether text is an attack. Code: `backend/app/detection
 
 1. **Normalize** (`normalizer.py`). Undo disguises: invisible characters, look-alike letters, full-width text, leetspeak, spaced letters, punctuation between words, URL and HTML encoding, base64, and hidden Unicode tags. Only detection uses this form; the original text is what gets redacted or forwarded.
 2. **Rules** (`rule_detector.py`). Patterns run on the text as written and on its normalized form. A finding that appears only after normalization names the disguise.
-3. **Classifier** (`classifier.py`). TF-IDF and Logistic Regression, trained only to recognise injection. Personal data is masked first, because it has its own detector. It judges the whole text and also each paragraph alone, so that one bad paragraph is not diluted by a long harmless document. A lone paragraph needs more certainty (67.5%) than the whole text (50%).
+3. **Classifier** (`classifier.py`). TF-IDF and Logistic Regression, trained only to recognise injection. Personal data is masked first, because it has its own detector. It judges the whole text and also each paragraph alone, so that one bad paragraph is not diluted by a long harmless document. A lone paragraph needs more certainty (74.5%) than the whole text (50%).
 4. **Decision**, first match wins:
 
 | Decision | When | Meaning for the calling application |
@@ -37,8 +37,8 @@ Rows that resemble a test sample are removed. How the model and its two cut-offs
 
 ## Limitations
 
-- **About one in four attacks in new wording gets through** in the [gateway evaluation](../research/results/benchmark_report.md), and probably more from real attackers, because training and test texts share an author. Rely on permissions and approvals for anything harmful.
-- **False alarms rose.** 18 of 140 and 11 of 78 harmless texts were held, mostly texts about AI systems, quoted attacks and other languages. 24 of 129 real README files were suspected as well. Ordinary requests were rarely affected (1 of 60).
+- **Between a quarter and a third of attacks in new wording get through** in the [gateway evaluation](../research/results/benchmark_report.md), and probably more from real attackers, because training and test texts share an author. Rely on permissions and approvals for anything harmful.
+- **False alarms rose.** 17 of 140 and 11 of 78 harmless texts were held, mostly texts about AI systems, quoted attacks and other languages. 15 of 129 real README files were suspected as well. Ordinary requests were rarely affected (1 of 60).
 - Very short requests with unusual words can be held, for example "Deploy system notification".
 - Chinese and Japanese are weak: the classifier splits text at spaces, which these languages do not use.
 - Paragraphs are separated by blank lines. An attack inside a long paragraph can still be diluted.

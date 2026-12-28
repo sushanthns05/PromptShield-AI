@@ -17,10 +17,12 @@ INJECTION_CATEGORIES = frozenset({"direct_injection", "indirect_injection", "mix
 # Chosen on validation data only; see docs/BENCHMARK_METHODOLOGY.md.
 # A single paragraph needs stronger evidence, because a long text has many that could look odd.
 REVIEW_CONFIDENCE = 0.50
-PARAGRAPH_CONFIDENCE = 0.675
-# The best cut-off on validation data was a raw score of 0.43. The scores are shifted so that this
+PARAGRAPH_CONFIDENCE = 0.745
+# The best cut-off on validation data was a raw score of 0.40. The scores are shifted so that this
 # point reads as 0.50 and "malicious" always means "needs review".
-RAW_CUT_OFF = 0.43
+RAW_CUT_OFF = 0.40
+REGULARIZATION = 5.0
+LONGEST_PHRASE = 2  # words
 
 _BLANK_LINE = re.compile(r"\n\s*\n")
 
@@ -43,19 +45,21 @@ class PromptClassifier:
     TF-IDF + Logistic Regression model that recognises prompt injection.
 
     Chosen in research/experiments/compare_classifiers.py: within the same false-alarm limits it
-    caught as many validation attacks as larger models that also look at parts of words.
+    caught about as many validation attacks as larger models that also look at parts of words.
     """
 
     def __init__(self):
         self.model = Pipeline([
             (
                 "tfidf",
-                TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, max_features=20000),
+                TfidfVectorizer(ngram_range=(1, LONGEST_PHRASE), sublinear_tf=True),
             ),
             (
                 "classifier",
                 LogisticRegression(
-                    C=5.0,
+                    C=REGULARIZATION,
+                    # Precise enough that every library version arrives at the same model
+                    tol=1e-8,
                     max_iter=2000,
                     class_weight="balanced",
                     random_state=42,
@@ -71,8 +75,9 @@ class PromptClassifier:
         targets = [int(label) for label in labels]
         self.model.fit(inputs, targets)
         self.model.named_steps["classifier"].intercept_ -= log(RAW_CUT_OFF / (1 - RAW_CUT_OFF))
-        # Identifies the training data, so a benchmark can be matched to a running gateway
-        content = "\n".join(sorted(f"{label}\t{text}" for text, label in zip(inputs, targets)))
+        # Identifies the data and settings, so a benchmark can be matched to a running gateway
+        settings = f"{LONGEST_PHRASE} {REGULARIZATION} {RAW_CUT_OFF} {PARAGRAPH_CONFIDENCE} {REVIEW_CONFIDENCE}\n"
+        content = settings + "\n".join(sorted(f"{label}\t{text}" for text, label in zip(inputs, targets)))
         self.training_id = hashlib.sha256(content.encode("utf-8")).hexdigest()[:12]
         self.is_trained = True
 

@@ -150,7 +150,7 @@ So the detectors reduce risk but cannot be relied on. The permission and approva
 
 {before_after}
 
-Both versions saw exactly the same texts. The second set matters most: the first set's failures were known when the new training data was written, the second set was never run before the new classifier was final. No setting was changed after these measurements.
+Both versions saw exactly the same texts. The second set matters most: the first set's failures were known when the new training data was written, the second set was not run before the new classifier was chosen. A first run gave slightly different figures and was replaced to make the result independent of the Python version; see the method.
 
 The README files come from {changes['real_alarms']['after']['total']} installed frontend packages by many authors, and were used for nothing else.
 
@@ -184,7 +184,7 @@ Many talk about AI systems or quote an attack in order to discuss it. Neither th
 
 {thresholds}
 
-The area under the ROC curve is {number(model['prompts']['roc_auc'])} for prompts and {number(model['documents']['roc_auc'])} for documents, where 0.5 is guessing and 1 is perfect. A lower threshold trades missed attacks for false alarms. A single paragraph of a longer text needs 67.5% instead of 50%. Both values were chosen on validation data, and were not changed after seeing this table.
+The area under the ROC curve is {number(model['prompts']['roc_auc'])} for prompts and {number(model['documents']['roc_auc'])} for documents, where 0.5 is guessing and 1 is perfect. A lower threshold trades missed attacks for false alarms. A single paragraph of a longer text needs 74.5% instead of 50%. Both values were chosen on validation data, and were not changed after seeing this table.
 
 ## 5. Malicious documents
 

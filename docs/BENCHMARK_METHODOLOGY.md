@@ -43,7 +43,7 @@ The code is in `research/datasets/gateway/`.
 
 **Frozen before use.** `manifest.json` holds a checksum taken before the first run. If a sample changes, the evaluation and the tests refuse to run.
 
-**Second set.** `second_set.py` holds 168 more injection samples (`manifest_second.json`). It was written and frozen before the current training data, and first run after the classifier was final. The earlier gateway was then measured on it too, so both versions can be compared on the same texts.
+**Second set.** `second_set.py` holds 168 more injection samples (`manifest_second.json`). It was written and frozen before the current training data, and first run after the classifier had been chosen. The earlier gateway was then measured on it too, so both versions can be compared on the same texts.
 
 **Separate from training.** A test confirms that no text appears in any earlier dataset. Two harmless prompts that were merely similar to earlier ones were replaced before freezing.
 
@@ -59,14 +59,16 @@ The code is in `research/datasets/gateway/`.
 
 ## How the classifier was chosen
 
-Only validation data was used, never a test set. `compare_classifiers.py` compares ten small models, each with three ways of splitting a text. Each model gets the lowest cut-off that wrongly holds at most 5% of each kind of harmless validation text. The model that then catches the most attacks wins.
+Only validation data was used, never a test set. `compare_classifiers.py` compares ten small models, each with three ways of splitting a text. Each model gets the lowest cut-off that wrongly holds at most 5% of each kind of harmless validation text. The model that then catches the most attacks wins, unless a clearly smaller one is within one attack of it. That was the case here (69 against 70 of 116).
 
 The validation data has 116 attacks and 275 harmless texts: hand-written ones, long documents, 76 help texts of Python modules and 50 very short texts. The last two kinds were added on the way, after checks showed false alarms that the first version could not see:
 
 1. On real help texts, an early candidate held 59 of 76. Real text was added to the training and validation data.
 2. Unit tests showed that greetings such as "Hello" were held. Short texts were added to both.
 
-Because training data was added after looking at validation errors, the validation figures in `classifier_comparison.json` are optimistic. The top candidates were a few samples apart, so another choice would have been nearly as good. The test sets were run once, after the choice.
+Because training data was added after looking at validation errors, the validation figures in `classifier_comparison.json` are optimistic. The top candidates were a few samples apart, so another choice would have been nearly as good.
+
+**The test sets were run twice.** The first run gave 90 of 120 and 51 of 70 attacks stopped, with 18 of 140 and 11 of 78 false alarms. GitHub's check then showed that the result depended on the Python version: training stopped before it had settled, and a limit of 20,000 words chose arbitrarily between equally rare ones. Both were fixed, the cut-offs were chosen again on validation data, and the second run is the published one. It is worse on the second set (46 of 70), and it was not adjusted further.
 
 The README check (`check_real_text.py`) uses 129 package documents from `frontend/node_modules`. It is not part of the automatic checks, because those files are not in the repository.
 
