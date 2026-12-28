@@ -165,8 +165,8 @@ Well covered: approvals, tool authorization, intent binding, event sanitization.
 | 7: PostgreSQL (S7) | **Implemented and deployed** (commit `e29b4e6`); the live gateway has used PostgreSQL since 2026-12-28. Events, approvals and analysis records survive a restart, with migrations and a retention setting. See [DATABASE.md](DATABASE.md) |
 | 8: Docker, CI, `.env.example` | **Implemented and tested** on GitHub, because Docker is not available on the development computer. All tests pass on Linux. See [DOCKER.md](DOCKER.md) |
 | 9: extended benchmark | **Implemented and deployed** (commit `fc53d09`). 562 frozen samples and 24 scenarios run through the real API. See [benchmark_report.md](../research/results/benchmark_report.md) and [BENCHMARK_METHODOLOGY.md](BENCHMARK_METHODOLOGY.md) |
-| 9: better detection (S16, S17, S18) | **Implemented and deployed** (commit `5086c5e`); the version-independent training described under S19 is not deployed yet. Attacks in new wording stopped: 12 of 120 before, 90 of 120 after; on a second unseen set, 6 of 70 before, 46 of 70 after. False alarms rose from 6 to 17 of 140 |
-| 9: README, research report, demo script | Not started |
+| 9: better detection (S16, S17, S18) | **Implemented and deployed** (commits `5086c5e` and `27547c2`). Attacks in new wording stopped: 12 of 120 before, 90 of 120 after; on a second unseen set, 6 of 70 before, 46 of 70 after. False alarms rose from 6 to 17 of 140 |
+| 9: README, research report, demo script | **Written.** [README](../README.md), [RESEARCH_REPORT.md](RESEARCH_REPORT.md), [DEMO.md](DEMO.md) and [INTERVIEW.md](INTERVIEW.md), plus security design, limitations, API, testing and deployment documents. The architecture and threat model now describe what was built instead of the first plan |
 
 **S11 (High), found and fixed during item 3:** three patterns (email, `IND003`, `IND004`) took time proportional to the square of the input size. A 125 KB request took 80 seconds, so one caller could stall the server. The same input now takes 0.3 seconds. Request size limits (S5) followed in item 6.
 
@@ -188,4 +188,6 @@ Tests after these changes: 544 backend tests (543 passed; the one failure is the
 
 **S19 (Low), found and fixed during item 9:** the classifier's training stopped early and chose arbitrarily between equally common words, so Python 3.11 and 3.12 produced slightly different models. GitHub's reproducibility check found it. `/health` also gave the same ID to models with different settings.
 
-Tests after item 9: 605 backend tests (604 passed; the same Windows-only failure) and 31 frontend tests (all passed).
+**S20 (Low), found and fixed while preparing the demo:** the dashboard counted refused tool runs as "Executed". It now counts only tools that ran.
+
+Tests after item 9: 606 backend tests (605 passed; the same Windows-only failure) and 31 frontend tests (all passed).

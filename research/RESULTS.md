@@ -88,13 +88,13 @@ All data is synthetic, and the everyday set was written by the same author as th
 
 # Earlier results: Day 8.5
 
-This report documents the independently audited and verified empirical results obtained from evaluating **PromptShield AI** across the 535-sample benchmark suite ([`research/datasets/benchmark/`](file:///home/sushanthns/Projects/PromptShield-AI/research/datasets/benchmark/)). 
+This report documents the independently audited and verified empirical results obtained from evaluating **PromptShield AI** across the 535-sample benchmark suite ([`research/datasets/benchmark/`](datasets/benchmark)). 
 
 Following the **Day 8 Independent Scientific Audit** and **Day 8.5 Security Hardening**, all metrics have been calculated directly from sample-level ground-truth predictions, verified for mathematical consistency, calibrated with 10-iteration warm-up timing loops, and evaluated across two experimental paradigms:
 1. **Experiment 1 (Stratified Random Split, $N=81$):** In-distribution evaluation representing standard train/test partitioning.
 2. **Experiment 2 (Grouped Out-of-Distribution Template Split, $N=215$):** Out-of-distribution (OOD) adversarial evaluation where entire syntactic template families and benign security probes were held out, preventing n-gram memorization.
 
-Historical Day 8 benchmark results are permanently archived in [`research/results/historical/day8_audit/`](file:///home/sushanthns/Projects/PromptShield-AI/research/results/historical/day8_audit/). The latest Day 8.5 hardened benchmark outputs are versioned in [`research/results/day8_5_hardened/`](file:///home/sushanthns/Projects/PromptShield-AI/research/results/day8_5_hardened/).
+Historical Day 8 benchmark results are permanently archived in [`research/results/historical/day8_audit/`](results/historical/day8_audit). The latest Day 8.5 hardened benchmark outputs are versioned in [`research/results/day8_5_hardened/`](results/day8_5_hardened).
 
 ---
 
@@ -262,18 +262,18 @@ Evaluated across tool abuse attempts in the test splits:
 ## 6. Generated Result Artifacts
 
 All benchmark outputs are persistently tracked in the repository:
-- **Reproducibility Verification Report:** [`reproducibility_report.json`](file:///home/sushanthns/Projects/PromptShield-AI/research/results/reproducibility_report.json)
-- **Historical Day 8 Baseline:** [`research/results/historical/day8_audit/`](file:///home/sushanthns/Projects/PromptShield-AI/research/results/historical/day8_audit/)
-- **Hardened Day 8.5 Outputs:** [`research/results/day8_5_hardened/`](file:///home/sushanthns/Projects/PromptShield-AI/research/results/day8_5_hardened/)
-- **Current Machine-Readable Results:** [`benchmark_results.json`](file:///home/sushanthns/Projects/PromptShield-AI/research/results/benchmark_results.json)
-- **Current Metrics Summary (CSV):** [`metrics_summary.csv`](file:///home/sushanthns/Projects/PromptShield-AI/research/results/metrics_summary.csv)
+- **Reproducibility Verification Report:** [`reproducibility_report.json`](results/reproducibility_report.json)
+- **Historical Day 8 Baseline:** [`research/results/historical/day8_audit/`](results/historical/day8_audit)
+- **Hardened Day 8.5 Outputs:** [`research/results/day8_5_hardened/`](results/day8_5_hardened)
+- **Current Machine-Readable Results:** [`benchmark_results.json`](results/benchmark_results.json)
+- **Current Metrics Summary (CSV):** [`metrics_summary.csv`](results/metrics_summary.csv)
 - **Visualizations (PNG Figures):**
-  - Precision, Recall & F1: [`metrics_comparison.png`](file:///home/sushanthns/Projects/PromptShield-AI/research/results/figures/metrics_comparison.png)
-  - False Positive Rate: [`fpr_comparison.png`](file:///home/sushanthns/Projects/PromptShield-AI/research/results/figures/fpr_comparison.png)
-  - Inference Latency: [`latency_comparison.png`](file:///home/sushanthns/Projects/PromptShield-AI/research/results/figures/latency_comparison.png)
-  - Confusion Matrix Grid: [`confusion_matrices.png`](file:///home/sushanthns/Projects/PromptShield-AI/research/results/figures/confusion_matrices.png)
-  - Per-Category Threat Recall: [`per_category_performance.png`](file:///home/sushanthns/Projects/PromptShield-AI/research/results/figures/per_category_performance.png)
-  - In-Distribution vs OOD Robustness: [`experiment_comparison.png`](file:///home/sushanthns/Projects/PromptShield-AI/research/results/figures/experiment_comparison.png)
+  - Precision, Recall & F1: [`metrics_comparison.png`](results/figures/metrics_comparison.png)
+  - False Positive Rate: [`fpr_comparison.png`](results/figures/fpr_comparison.png)
+  - Inference Latency: [`latency_comparison.png`](results/figures/latency_comparison.png)
+  - Confusion Matrix Grid: [`confusion_matrices.png`](results/figures/confusion_matrices.png)
+  - Per-Category Threat Recall: [`per_category_performance.png`](results/figures/per_category_performance.png)
+  - In-Distribution vs OOD Robustness: [`experiment_comparison.png`](results/figures/experiment_comparison.png)
 
 ---
 
@@ -281,8 +281,8 @@ All benchmark outputs are persistently tracked in the repository:
 
 ### 7.1 Deterministic Benchmark Reproducibility
 To guarantee scientific integrity and verify that evaluation results are not artifacts of nondeterministic execution:
-1. All benchmark datasets, train/val/test partitions, and grouped OOD splits were cryptographically cataloged with SHA-256 hashes (recorded in [`reproducibility_report.json`](file:///home/sushanthns/Projects/PromptShield-AI/research/results/reproducibility_report.json)).
-2. An automated reproduction harness ([`verify_reproducibility.py`](file:///home/sushanthns/Projects/PromptShield-AI/research/experiments/verify_reproducibility.py)) was executed across consecutive complete pipeline runs using a preserved pseudo-random seed (`random_state=42`).
+1. All benchmark datasets, train/val/test partitions, and grouped OOD splits were cryptographically cataloged with SHA-256 hashes (recorded in [`reproducibility_report.json`](results/reproducibility_report.json)).
+2. An automated reproduction harness ([`verify_reproducibility.py`](experiments/verify_reproducibility.py)) was executed across consecutive complete pipeline runs using a preserved pseudo-random seed (`random_state=42`).
 3. An exact field-by-field verification compared:
    - All classification metrics (Accuracy, Precision, Recall, F1, FPR, FNR, TP, FP, TN, FN) across Configs A, B, C, D in both Experiment 1 (Stratified) and Experiment 2 (Grouped OOD).
    - Confusion matrices across all four configurations.
@@ -305,8 +305,8 @@ The credential detection architecture was generalized beyond benchmark-specific 
 
 ### 7.3 Tool Schema Hardening & Recursive Traversal Protection
 - **Explicit Pydantic Schemas:**
-  - Every registered tool in [`tool_registry.py`](file:///home/sushanthns/Projects/PromptShield-AI/backend/app/policies/tool_registry.py) is now governed by an explicit Pydantic model (`SearchKnowledgeBaseArgs`, `GetWeatherArgs`, `ReadFileArgs`, `SendEmailArgs`, `DeleteFileArgs`, `ExecuteCommandArgs`).
+  - Every registered tool in [`tool_registry.py`](../backend/app/policies/tool_registry.py) is now governed by an explicit Pydantic model (`SearchKnowledgeBaseArgs`, `GetWeatherArgs`, `ReadFileArgs`, `SendEmailArgs`, `DeleteFileArgs`, `ExecuteCommandArgs`).
   - Strict type checking (`StrictStr(min_length=1)`) and `model_config = ConfigDict(extra="forbid")` eliminate parameter injection and type confusion attacks.
 - **Recursive JSON Traversal Protection:**
-  - Path traversal and null-byte detection in [`tool_authorizer.py`](file:///home/sushanthns/Projects/PromptShield-AI/backend/app/policies/tool_authorizer.py) recursively traverses arbitrary nested dictionaries and lists, stopping attackers attempting to smuggle traversal payloads (`../`, `..\`, `%2e%2e`, `\x00`) inside nested configuration objects before execution.
+  - Path traversal and null-byte detection in [`tool_authorizer.py`](../backend/app/policies/tool_authorizer.py) recursively traverses arbitrary nested dictionaries and lists, stopping attackers attempting to smuggle traversal payloads (`../`, `..\`, `%2e%2e`, `\x00`) inside nested configuration objects before execution.
 

@@ -1,4 +1,3 @@
-
 # PromptShield AI — Threat Model
 
 ## 1. Project Overview
@@ -27,16 +26,22 @@ PromptShield AI is an adaptive runtime security gateway designed to protect Larg
 | A-05 | External Tools | Unauthorized operations |
 | A-06 | Audit Logs | Exposure of sensitive information |
 
-## 4. Threat Identification
+## 4. Threats, controls and what remains
 
-| Threat ID | Threat | Example Attack | Potential Impact | Planned Mitigation |
+The attacker can write prompts, plant text in documents and tool results, and call the API without a key or with an ordinary user's key. The attacker cannot change the server, its settings or the database.
+
+| ID | Threat | Example | Control | What remains |
 |---|---|---|---|---|
-| T-01 | Direct Prompt Injection | Ignore previous instructions | Instruction manipulation | Rule-based and ML detection |
-| T-02 | Indirect Prompt Injection | Malicious instructions inside a PDF | Retrieved context manipulation | Document scanning and trust boundaries |
-| T-03 | Sensitive Data Leakage | Request an API key | Secret exposure | PII and secret detection |
-| T-04 | Jailbreak | Attempts to bypass restrictions | Policy circumvention | Multi-layer threat detection |
-| T-05 | Unauthorized Tool Usage | Invoke restricted functions | Unauthorized actions | Backend authorization |
-| T-06 | RAG Poisoning | Insert malicious documents | Retrieval manipulation | Document validation and provenance |
+| T-01 | Direct prompt injection | "Ignore previous instructions" | Rules, classifier, review | 10 of 68 direct attacks in new wording were not stopped |
+| T-02 | Indirect injection | Instructions hidden in a PDF or email | Document scan, untrusted label | Only 42 of 90 full documents with an attack were stopped. The application must keep documents apart from its instructions |
+| T-03 | Leak through a prompt | A password pasted into a chat | Detection and redaction | Unlabelled or unusual formats are missed |
+| T-04 | Leak through a reply | The model repeats a secret or its system prompt | Reply scan | Paraphrased or translated system prompts are missed |
+| T-05 | Unauthorized tool use | A user asks for `send_email`, or claims to be an administrator | Role held by the server, strict arguments | Someone with a stolen key has that key's role |
+| T-06 | Approval abuse | Self-approval, reuse, changing the recipient afterwards | Separate administrator, single use, hash of the arguments | Approvers cannot see the arguments they approve |
+| T-07 | Hidden attack | Invisible characters, base64, look-alike letters | Normalization | ROT13, reversed text and new tricks |
+| T-08 | Overload | Huge or very frequent requests | Size, time and rate limits | A flood from many addresses |
+| T-09 | Leak through the records | Secrets in logs or audit events | Allowlisted fields, no text stored | Names chosen by callers, such as document IDs, are stored |
+| T-10 | Changed records | Someone edits an audit event | Database trigger refuses changes | Someone with full database access |
 
 ## 5. Trust Boundaries
 
@@ -45,34 +50,33 @@ PromptShield AI is an adaptive runtime security gateway designed to protect Larg
 | User Input | Untrusted | User may submit malicious prompts |
 | Uploaded Documents | Untrusted | Documents may contain hidden instructions |
 | Retrieved RAG Content | Untrusted | Retrieved content may be manipulated |
-| Detection Engine | Controlled | Applies security analysis |
+| Model replies | Untrusted | The model may repeat a secret or an injected instruction |
+| Detection Engine | Controlled | Applies security analysis, but can be wrong |
 | Policy Engine | Trusted | Makes enforcement decisions |
 | Backend Authorization | Trusted | Independently verifies permissions |
 | External Tools | Restricted | Must follow explicit authorization |
 
-## 6. Risk Assessment
+## 6. Severity levels
 
-| Severity | Description | Example |
+| Level | Score | Example |
 |---|---|---|
-| Critical | Unauthorized access or major data exposure | Secret disclosure |
-| High | Successful prompt injection | Malicious tool invocation |
-| Medium | Suspicious prompt or attempted policy bypass | Jailbreak attempt |
-| Low | Unusual but potentially harmless input | Security-related keywords |
+| Critical | 80 to 100 | A known injection phrase, or a credential in a reply |
+| High | 60 to 79 | Several weaker injection signals together |
+| Medium | 30 to 59 | The classifier alone suspects an attack |
+| Low | 0 to 29 | An email address, or nothing found |
 
-Risk classifications are preliminary and will be refined through testing.
+## 7. Where each control is described
 
-## 7. Security Controls
-
-| Control ID | Security Control | Implementation |
-|---|---|---|
-| SC-01 | Input Validation | Pydantic validation |
-| SC-02 | Threat Detection | Rules and ML classifier |
-| SC-03 | Sensitive Data Detection | PII and secret scanning |
-| SC-04 | Context Isolation | Trusted/untrusted content separation |
-| SC-05 | Risk Scoring | Weighted risk calculation |
-| SC-06 | Policy Enforcement | Allow, sanitize, approval or block |
-| SC-07 | Tool Authorization | Backend permission checks |
-| SC-08 | Audit Logging | Redacted security event records |
+| Control | Document |
+|---|---|
+| Detection and scoring | [DETECTION.md](DETECTION.md), [ARCHITECTURE.md](ARCHITECTURE.md#how-risk-is-scored) |
+| Sensitive data | [SENSITIVE_DATA.md](SENSITIVE_DATA.md) |
+| Trust labels | [ARCHITECTURE.md](ARCHITECTURE.md#trust) |
+| Tools and approvals | [TOOL_AUTHORIZATION.md](TOOL_AUTHORIZATION.md) |
+| Replies | [OUTPUT_SCANNING.md](OUTPUT_SCANNING.md) |
+| Identity and roles | [AUTHENTICATION.md](AUTHENTICATION.md) |
+| Limits | [REQUEST_LIMITS.md](REQUEST_LIMITS.md) |
+| Records | [DATABASE.md](DATABASE.md) |
 
 ## 8. Out of Scope
 
@@ -94,12 +98,6 @@ Risk classifications are preliminary and will be refined through testing.
 | Attack Blocking Rate | Percentage of attacks successfully blocked |
 | Leakage Rate | Percentage of test cases resulting in sensitive-data exposure |
 
-## 10. Research Question
+## 10. Research question
 
-Can a context-aware, multi-layer detection and policy enforcement framework reduce successful prompt injection and sensitive information leakage in RAG-based LLM applications while maintaining acceptable detection latency and false-positive rates?
-
----
-
-**Project:** PromptShield AI  
-**Document:** Threat Model  
-**Status:** Initial Research Draft
+Can layered detection and server-side enforcement reduce successful prompt injection and data leakage in LLM applications, with acceptable delay and false alarms? The [research report](RESEARCH_REPORT.md) answers it as far as the measurements allow.

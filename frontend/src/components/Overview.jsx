@@ -130,7 +130,7 @@ export default function Overview({ overview, gateway, loading, onRefresh, onNavi
           <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono">
             <span className="text-rose-400">{count(stats.tool_deny_decisions)} Denied</span>
             <span className="text-amber-400">{count(stats.tool_require_approval_decisions)} Approval</span>
-            <span className="text-cyan-400">{count(stats.tool_execution_attempts)} Executed</span>
+            <span className="text-cyan-400">{count(stats.tools_executed)} Executed</span>
           </div>
         </div>
 

@@ -1649,6 +1649,34 @@ def test_low_risk_tool_executes_without_approval_id(client):
     assert "result" in exec_body
 
 
+def test_refused_execution_is_not_counted_as_executed(client):
+    """The overview separates tools that ran from attempts that were refused."""
+    def overview():
+        _, body, _ = client.get("/api/v1/dashboard/overview")
+        return body["tools_executed"], body["tool_execution_attempts"]
+
+    ran, attempts = overview()
+    _, analysis, _ = client.post(
+        "/api/v1/analyze", json_data={"prompt": "What is the weather in Seattle?", "requester_id": "user-count"}
+    )
+    call = {
+        "tool_name": "get_weather",
+        "arguments": {"location": "Seattle"},
+        "requester_id": "user-count",
+        "requester_role": "USER",
+        "analysis_id": analysis["analysis_id"],
+    }
+
+    status, _, _ = client.post("/api/v1/tools/execute", json_data=call)  # not authorized yet
+    assert status == 403
+    assert overview() == (ran, attempts + 1)
+
+    client.post("/api/v1/tools/authorize", json_data=call)
+    status, _, _ = client.post("/api/v1/tools/execute", json_data=call)
+    assert status == 200
+    assert overview() == (ran + 1, attempts + 2)
+
+
 def test_analysis_context_store_associate_approval_id_hardening():
     """
     Security Invariant:

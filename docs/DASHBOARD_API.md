@@ -217,6 +217,7 @@ Aggregated session statistics for the security dashboard overview cards.
   "tool_deny_decisions": 12,
   "tool_require_approval_decisions": 18,
   "tool_execution_attempts": 35,
+  "tools_executed": 31,
   "pending_approvals": 3,
   "privacy_findings": 19,
   "recent_security_event_count": 270,

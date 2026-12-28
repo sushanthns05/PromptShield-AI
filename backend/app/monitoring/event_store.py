@@ -324,6 +324,7 @@ class EventStore:
             "tool_deny_decisions": count("TOOL_AUTHORIZATION", "DENY"),
             "tool_require_approval_decisions": count("TOOL_AUTHORIZATION", "REQUIRE_APPROVAL"),
             "tool_execution_attempts": count("TOOL_EXECUTION"),
+            "tools_executed": count("TOOL_EXECUTION", "SUCCESS"),
             "pending_approvals": pending_approvals_count,
             "privacy_findings": totals.sensitive_findings,
             "recent_security_event_count": totals.stored,

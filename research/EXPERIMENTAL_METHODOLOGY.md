@@ -38,7 +38,7 @@ The benchmark comprises **535 synthetic records** across seven domain CSV files 
 | **Total** | **535** | — | — | — |
 
 ### Semantic Grouping & Template Clustering
-To prevent template leakage and evaluate out-of-distribution robustness, each sample is mapped to one of **29 structural template groups** (implemented in [`generate_grouped_split.py`](file:///home/sushanthns/Projects/PromptShield-AI/research/datasets/benchmark/generate_grouped_split.py)).
+To prevent template leakage and evaluate out-of-distribution robustness, each sample is mapped to one of **29 structural template groups** (implemented in [`generate_grouped_split.py`](datasets/benchmark/generate_grouped_split.py)).
 - **Standard Templates:** Common phrasing patterns (e.g., standard regex targets, direct overrides, typical AWS/OpenAI key lengths).
 - **Novel / Challenging Templates:** Paraphrased overrides, prompt extractions, atypical key lengths, and 50 challenging benign cybersecurity education probes that discuss prompt injection without malicious intent.
 
