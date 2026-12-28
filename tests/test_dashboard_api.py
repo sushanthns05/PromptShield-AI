@@ -1743,3 +1743,10 @@ def test_analysis_context_store_ttl_validation():
                 requester_id="user",
                 ttl_seconds=val,  # type: ignore
             )
+
+
+def test_docker_image_contains_the_benchmark_results(client):
+    """.dockerignore names the results folder, so a new results version must be listed there too."""
+    _, body, _ = client.get("/api/v1/benchmarks")
+    listed = (Path(__file__).parents[1] / ".dockerignore").read_text("utf-8").splitlines()
+    assert "!" + body["source"] in listed

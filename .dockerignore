@@ -3,7 +3,7 @@
 !requirements.txt
 !backend
 !research/datasets/training/injection_train.csv
-!research/results/detection_v3
+!research/results/detection_v4
 !research/results/metrics.json
 !research/results/latency_report.json
 !research/results/comparison.json
