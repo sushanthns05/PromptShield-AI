@@ -14,22 +14,14 @@ import {
   Server
 } from 'lucide-react';
 
-export default function Overview({ overview, health, loading, onRefresh, onNavigate }) {
-  const stats = overview || {
-    total_analyzed_prompts: 0,
-    allow_decisions: 0,
-    sanitize_decisions: 0,
-    block_decisions: 0,
-    documents_scanned: 0,
-    tool_authorization_requests: 0,
-    tool_deny_decisions: 0,
-    tool_require_approval_decisions: 0,
-    tool_execution_attempts: 0,
-    pending_approvals: 0,
-    privacy_findings: 0,
-    recent_security_event_count: 0,
-  };
+const GATEWAY_LABELS = { checking: 'CHECKING', online: 'ONLINE', offline: 'OFFLINE' };
 
+export default function Overview({ overview, gateway, loading, onRefresh, onNavigate }) {
+  // Without data show a dash: a zero would read as a real count
+  const stats = overview || {};
+  const count = (value) => value ?? '–';
+
+  const { status, health, checkedAt } = gateway;
   const isHealthy = health?.status === 'healthy';
 
   return (
@@ -47,12 +39,19 @@ export default function Overview({ overview, health, loading, onRefresh, onNavig
                 isHealthy ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-800/50' : 'bg-amber-950/80 text-amber-300 border border-amber-800/50'
               }`}>
                 <span className={`w-1.5 h-1.5 rounded-full ${isHealthy ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`}></span>
-                {health?.status ? health.status.toUpperCase() : 'CONNECTING'}
+                {GATEWAY_LABELS[status]}
+                {status === 'online' && !isHealthy && ' (DEGRADED)'}
               </span>
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
-              Active Security Engine: <span className="text-slate-200 font-mono">v{health?.version || '1.0.0'}</span> • Analysis Context Store: <span className="text-cyan-400 font-mono">Server-Authoritative</span>
+              {checkedAt ? `Last checked ${checkedAt.toLocaleTimeString()}` : 'Contacting the gateway. A sleeping server can take over a minute to start.'}
+              {health && ` • ML classifier: ${health.classifier_status}`}
             </p>
+            {health && health.auth_mode !== 'required' && (
+              <p className="text-xs text-amber-300 mt-1">
+                Sign-in is not enforced on this gateway: callers can claim any identity or role.
+              </p>
+            )}
           </div>
         </div>
 
@@ -86,21 +85,21 @@ export default function Overview({ overview, health, loading, onRefresh, onNavig
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-extrabold text-white font-mono">{stats.total_analyzed_prompts}</span>
+            <span className="text-3xl font-extrabold text-white font-mono">{count(stats.total_analyzed_prompts)}</span>
             <span className="text-xs text-slate-500">session total</span>
           </div>
           <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono">
             <span className="text-emerald-400 flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              {stats.allow_decisions} Allow
+              {count(stats.allow_decisions)} Allow
             </span>
             <span className="text-amber-400 flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-              {stats.sanitize_decisions} Sanitize
+              {count(stats.sanitize_decisions)} Sanitize
             </span>
             <span className="text-rose-400 flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
-              {stats.block_decisions} Block
+              {count(stats.block_decisions)} Block
             </span>
           </div>
         </div>
@@ -114,13 +113,13 @@ export default function Overview({ overview, health, loading, onRefresh, onNavig
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-extrabold text-white font-mono">{stats.tool_authorization_requests}</span>
+            <span className="text-3xl font-extrabold text-white font-mono">{count(stats.tool_authorization_requests)}</span>
             <span className="text-xs text-slate-500">requests</span>
           </div>
           <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono">
-            <span className="text-rose-400">{stats.tool_deny_decisions} Denied</span>
-            <span className="text-amber-400">{stats.tool_require_approval_decisions} Approval</span>
-            <span className="text-cyan-400">{stats.tool_execution_attempts} Executed</span>
+            <span className="text-rose-400">{count(stats.tool_deny_decisions)} Denied</span>
+            <span className="text-amber-400">{count(stats.tool_require_approval_decisions)} Approval</span>
+            <span className="text-cyan-400">{count(stats.tool_execution_attempts)} Executed</span>
           </div>
         </div>
 
@@ -136,7 +135,7 @@ export default function Overview({ overview, health, loading, onRefresh, onNavig
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-extrabold text-white font-mono">{stats.pending_approvals}</span>
+            <span className="text-3xl font-extrabold text-white font-mono">{count(stats.pending_approvals)}</span>
             <span className="text-xs text-amber-400 font-medium">pending review</span>
           </div>
           <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400 group-hover:text-amber-300 transition-colors">
@@ -154,12 +153,12 @@ export default function Overview({ overview, health, loading, onRefresh, onNavig
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-extrabold text-white font-mono">{stats.privacy_findings}</span>
+            <span className="text-3xl font-extrabold text-white font-mono">{count(stats.privacy_findings)}</span>
             <span className="text-xs text-slate-500">secrets/PII redacted</span>
           </div>
           <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono text-slate-400">
-            <span>RAG Docs Scanned: <span className="text-slate-200">{stats.documents_scanned}</span></span>
-            <span>Total Events: <span className="text-slate-200">{stats.recent_security_event_count}</span></span>
+            <span>RAG Docs Scanned: <span className="text-slate-200">{count(stats.documents_scanned)}</span></span>
+            <span>Total Events: <span className="text-slate-200">{count(stats.recent_security_event_count)}</span></span>
           </div>
         </div>
       </div>
@@ -211,14 +210,14 @@ export default function Overview({ overview, health, loading, onRefresh, onNavig
             </div>
             <h3 className="text-base font-semibold text-white">Scientific Benchmarks</h3>
             <p className="text-xs text-slate-400 mt-2 leading-relaxed">
-              Inspect verified machine-readable Day 8.5 hardened benchmark metrics: 100% tool governance containment, stratified accuracy, and confusion matrices.
+              Offline evaluation on synthetic test data: precision, recall and false-positive rate for each configuration, with per-category results.
             </p>
           </div>
           <button
             onClick={() => onNavigate('benchmarks')}
             className="mt-6 flex items-center justify-between w-full text-xs font-semibold text-amber-400 hover:text-amber-300 pt-4 border-t border-slate-800/60"
           >
-            <span>View Verified Benchmark Results</span>
+            <span>View Benchmark Results</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>

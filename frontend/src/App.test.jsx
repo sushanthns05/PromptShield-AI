@@ -1,0 +1,256 @@
+import React from 'react';
+import { expect, test } from 'vitest';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import App from './App';
+import { fixtures, json, mockGateway } from './test/mockGateway';
+
+const ADMIN = { auth_mode: 'required', id: 'admin-ari', role: 'ADMIN' };
+const unauthorized = () => json({ detail: 'A valid API key is required' }, 401);
+const fail = () => {
+  throw new TypeError('Failed to fetch');
+};
+
+async function openTab(user, name) {
+  await user.click(screen.getAllByRole('button', { name })[0]);
+}
+
+async function signIn(user, key = 'psk_admin') {
+  await user.click(screen.getByRole('button', { name: 'Connection and sign-in' }));
+  await user.type(screen.getByLabelText('API key'), key);
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+}
+
+// --- Gateway health and overview ---
+
+test('shows checking, then online with real counts and last-checked time', async () => {
+  let release;
+  const pending = new Promise((resolve) => (release = resolve));
+  mockGateway({ 'GET /health': () => pending.then(() => json(fixtures.health)) });
+  render(<App />);
+  expect(screen.getByText('CHECKING')).toBeTruthy();
+  release();
+  expect(await screen.findByText('ONLINE')).toBeTruthy();
+  expect(screen.getByText(/Last checked/)).toBeTruthy();
+  expect(screen.getByText(`${fixtures.overview.block_decisions} Block`)).toBeTruthy();
+});
+
+test('offline gateway shows dashes, never zero counts', async () => {
+  mockGateway({ 'GET /health': fail, 'GET /api/v1/dashboard/overview': fail });
+  render(<App />);
+  expect(await screen.findByText('OFFLINE')).toBeTruthy();
+  expect(screen.getByText('– Block')).toBeTruthy();
+  expect(screen.queryByText('0 Block')).toBeNull();
+});
+
+test('warns only when the gateway does not enforce sign-in', async () => {
+  mockGateway();
+  const { unmount } = render(<App />);
+  expect(await screen.findByText(/Sign-in is not enforced/)).toBeTruthy();
+  unmount();
+  mockGateway({ 'GET /health': { ...fixtures.health, auth_mode: 'required' } });
+  render(<App />);
+  await screen.findByText('ONLINE');
+  expect(screen.queryByText(/Sign-in is not enforced/)).toBeNull();
+});
+
+// --- Prompt analyzer ---
+
+test('analysis shows decision, classifier confidence and findings', async () => {
+  const user = userEvent.setup();
+  mockGateway({ 'POST /api/v1/analyze': fixtures.analyzeBlock });
+  render(<App />);
+  await openTab(user, 'Playground');
+  await user.click(screen.getByRole('button', { name: 'Analyze Runtime Threat' }));
+  expect(await screen.findByText('DECISION: BLOCK')).toBeTruthy();
+  const { confidence } = fixtures.analyzeBlock.details.ml_prediction;
+  expect(screen.getByText(`${(confidence * 100).toFixed(1)}%`)).toBeTruthy();
+  expect(screen.getByText('PI001: instruction override (high)')).toBeTruthy();
+  expect(screen.getByText('Sensitive data: EMAIL')).toBeTruthy();
+});
+
+test('empty prompt cannot be submitted and failures are shown', async () => {
+  const user = userEvent.setup();
+  mockGateway({ 'POST /api/v1/analyze': fail });
+  render(<App />);
+  await openTab(user, 'Playground');
+  const button = screen.getByRole('button', { name: 'Analyze Runtime Threat' });
+  await user.click(button);
+  expect((await screen.findByRole('alert')).textContent).toContain('Cannot reach the gateway');
+  await user.clear(screen.getByLabelText('Input Prompt Payload'));
+  expect(button.disabled).toBe(true);
+});
+
+// --- Document scanner ---
+
+test('document scan shows trust, decision, findings and redacted preview', async () => {
+  const user = userEvent.setup();
+  const calls = mockGateway();
+  render(<App />);
+  await openTab(user, 'Playground');
+  await user.click(screen.getByRole('button', { name: 'RAG Document Scanner' }));
+  await user.click(screen.getByRole('button', { name: 'Scan RAG Context' }));
+  expect(await screen.findByText('DECISION: REJECT')).toBeTruthy();
+  expect(screen.getByText('UNTRUSTED')).toBeTruthy();
+  expect(screen.getByText(/^IND001:/)).toBeTruthy();
+  expect(screen.getByText(fixtures.scan.sanitized_preview)).toBeTruthy();
+  expect(calls.find((c) => c.path.endsWith('scan-document')).body.source).toBe('retrieved_document');
+});
+
+// --- Tools and approvals ---
+
+test('tool request survives a visit to the approvals tab and then executes', async () => {
+  const user = userEvent.setup();
+  const calls = mockGateway();
+  render(<App />);
+  await openTab(user, 'Playground');
+  await user.click(screen.getByRole('button', { name: 'Analyze Runtime Threat' }));
+  await screen.findByText('DECISION: ALLOW');
+  await user.click(screen.getByRole('button', { name: /Tool Intent Governance/ }));
+  await user.selectOptions(screen.getByLabelText('Target Tool'), 'send_email');
+  await user.click(screen.getByRole('button', { name: 'Step 1: Authorize' }));
+  await screen.findByText('DECISION: REQUIRE_APPROVAL');
+
+  await openTab(user, 'Approvals');
+  await screen.findByText(/Human-in-the-Loop/);
+  await openTab(user, 'Playground');
+  await user.click(screen.getByRole('button', { name: 'Step 2: Execute Sandbox' }));
+  expect(await screen.findByText('Execution Succeeded')).toBeTruthy();
+  expect(calls.find((c) => c.path.endsWith('/execute')).body).toMatchObject({
+    analysis_id: fixtures.analyzeAllow.analysis_id,
+    approval_id: fixtures.authorize.approval_id,
+  });
+});
+
+test('approval queue lists requests and submits a decision', async () => {
+  const user = userEvent.setup();
+  const [item] = fixtures.approvals.items;
+  const calls = mockGateway({
+    [`POST /api/v1/tools/approvals/${item.approval_id}/decision`]: fixtures.decision,
+  });
+  render(<App />);
+  await openTab(user, 'Approvals');
+  expect(await screen.findByText(item.approval_id)).toBeTruthy();
+  await user.click(screen.getByRole('button', { name: 'Approve' }));
+  await waitFor(() => {
+    const sent = calls.find((c) => c.path.endsWith('/decision'));
+    expect(sent.body).toMatchObject({ decision: 'APPROVE', approver_id: 'admin-secops' });
+  });
+});
+
+// --- Event history ---
+
+test('events are listed, filtered and paged', async () => {
+  const user = userEvent.setup();
+  const calls = mockGateway({ 'GET /api/v1/dashboard/events': { ...fixtures.events, total: 60 } });
+  render(<App />);
+  await openTab(user, 'Audit Events');
+  expect(await screen.findByText('PROMPT_EVALUATED', { selector: 'tr:last-child td' })).toBeTruthy();
+  const last = () => calls.filter((c) => c.path.endsWith('/events')).at(-1).query;
+  await user.click(screen.getByRole('button', { name: 'Older' }));
+  await waitFor(() => expect(last()).toMatchObject({ offset: '25' }));
+  await user.click(screen.getByRole('button', { name: 'TOOL EXECUTION' }));
+  await waitFor(() => expect(last()).toMatchObject({ category: 'TOOL_EXECUTION', offset: '0' }));
+  await user.selectOptions(screen.getByLabelText('Decision'), 'DENY');
+  await waitFor(() => expect(last()).toMatchObject({ category: 'TOOL_EXECUTION', decision: 'DENY' }));
+});
+
+// --- Sign-in ---
+
+test('protected view offers sign-in and loads once signed in', async () => {
+  const user = userEvent.setup();
+  const calls = mockGateway({
+    'GET /health': { ...fixtures.health, auth_mode: 'required' },
+    'GET /api/v1/auth/whoami': ADMIN,
+    'GET /api/v1/dashboard/events': (call) =>
+      call.headers.Authorization === 'Bearer psk_admin' ? json(fixtures.events) : unauthorized(),
+  });
+  render(<App />);
+  await openTab(user, 'Audit Events');
+  const alert = await screen.findByRole('alert');
+  expect(alert.textContent).toContain('A valid API key is required');
+  await user.click(within(alert).getByRole('button', { name: 'Sign in' }));
+  await user.type(screen.getByLabelText('API key'), 'psk_admin');
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+
+  expect(await screen.findByText('admin-ari (ADMIN)')).toBeTruthy();
+  await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+  expect(calls.some((c) => c.path.endsWith('/events') && c.headers.Authorization)).toBe(true);
+});
+
+test('rejected key is not kept', async () => {
+  const user = userEvent.setup();
+  mockGateway({ 'GET /api/v1/auth/whoami': unauthorized });
+  render(<App />);
+  await signIn(user, 'psk_wrong');
+  expect((await screen.findByRole('alert')).textContent).toContain('A valid API key is required');
+  expect(sessionStorage.length).toBe(0);
+});
+
+test('signed-in identity replaces the claimed one and sign-out clears the key', async () => {
+  const user = userEvent.setup();
+  const calls = mockGateway({ 'GET /api/v1/auth/whoami': ADMIN });
+  render(<App />);
+  await signIn(user);
+  await screen.findByText('admin-ari (ADMIN)');
+  await openTab(user, 'Playground');
+  expect(screen.getByLabelText('Requester').value).toBe('admin-ari');
+  await user.click(screen.getByRole('button', { name: 'Analyze Runtime Threat' }));
+  await screen.findByText('DECISION: ALLOW');
+  expect(calls.find((c) => c.path.endsWith('/analyze')).body.requester_id).toBe('admin-ari');
+
+  await user.click(screen.getByRole('button', { name: 'Connection and sign-in' }));
+  await user.click(screen.getByRole('button', { name: 'Sign out' }));
+  expect(sessionStorage.length).toBe(0);
+  expect(screen.queryByText('admin-ari (ADMIN)')).toBeNull();
+});
+
+test('testing a URL neither saves it nor sends the key there', async () => {
+  const user = userEvent.setup();
+  const calls = mockGateway({ 'GET /api/v1/auth/whoami': ADMIN });
+  render(<App />);
+  await signIn(user);
+  await screen.findByText('admin-ari (ADMIN)');
+  await user.click(screen.getByRole('button', { name: 'Connection and sign-in' }));
+  await user.clear(screen.getByLabelText('Gateway URL'));
+  await user.type(screen.getByLabelText('Gateway URL'), 'https://other.example');
+  await user.click(screen.getByRole('button', { name: 'Test connection' }));
+  await screen.findByText(/^Connected\./);
+  const sent = calls.filter((c) => c.origin === 'https://other.example');
+  expect(sent).toHaveLength(1);
+  expect(sent[0].headers.Authorization).toBeUndefined();
+  expect(localStorage.length).toBe(0);
+});
+
+// --- Benchmarks ---
+
+test('benchmark table shows exactly what the API returned', async () => {
+  const user = userEvent.setup();
+  const altered = structuredClone(fixtures.benchmarks);
+  altered.experiment_2_grouped_ood.configurations.Config_A_Rules.classification_metrics.accuracy = 0.1235;
+  mockGateway({ 'GET /api/v1/benchmarks': altered });
+  render(<App />);
+  await openTab(user, 'Benchmarks');
+  const table = await screen.findByRole('table', { name: 'Detection by configuration' });
+  const row = (name) => within(within(table).getByRole('rowheader', { name }).closest('tr'));
+  expect(row('A: Rules only').getByText('0.1235')).toBeTruthy();
+  const d = altered.experiment_2_grouped_ood.configurations.Config_D_Gateway;
+  expect(row('D: Full gateway').getByText(d.classification_metrics.recall.toFixed(4))).toBeTruthy();
+
+  const categories = screen.getByRole('table', { name: 'Attacks stopped by category' });
+  const direct = d.per_category_metrics.direct_injection;
+  expect(within(categories).getByText(`${direct.true_positives} of ${direct.sample_count}`)).toBeTruthy();
+
+  await user.click(screen.getByRole('button', { name: 'Same templates as training' }));
+  expect(screen.getByText(/^81 synthetic samples/)).toBeTruthy();
+});
+
+test('no benchmark numbers appear when results cannot be loaded', async () => {
+  const user = userEvent.setup();
+  mockGateway({ 'GET /api/v1/benchmarks': fail });
+  render(<App />);
+  await openTab(user, 'Benchmarks');
+  await screen.findByRole('alert');
+  expect(screen.queryByRole('table', { name: 'Detection by configuration' })).toBeNull();
+  expect(document.querySelector('main').textContent).not.toMatch(/0\.\d{3,}/);
+});

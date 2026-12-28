@@ -10,6 +10,7 @@ import {
   Lock
 } from 'lucide-react';
 import { api } from '../api';
+import LoadError from './LoadError';
 
 const CATEGORIES = [
   'ALL',
@@ -17,31 +18,46 @@ const CATEGORIES = [
   'DOCUMENT_SCAN',
   'TOOL_AUTHORIZATION',
   'TOOL_EXECUTION',
-  'APPROVAL_WORKFLOW',
+  'APPROVAL',
 ];
 
-export default function EventsStream() {
+const DECISIONS = [
+  'ALL', 'ALLOW', 'SANITIZE', 'BLOCK', 'ACCEPT_UNTRUSTED', 'QUARANTINE', 'REJECT',
+  'REQUIRE_APPROVAL', 'DENY', 'FORBIDDEN', 'SUCCESS', 'FAILED', 'APPROVED', 'REJECTED',
+];
+
+const PAGE_SIZE = 25;
+
+export default function EventsStream({ onOpenSettings }) {
   const [events, setEvents] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('ALL');
+  const [decision, setDecision] = useState('ALL');
+  const [offset, setOffset] = useState(0);
+  const [error, setError] = useState(null);
   const [expandedId, setExpandedId] = useState(null);
 
   useEffect(() => {
     loadEvents();
-  }, [selectedCategory]);
+  }, [selectedCategory, decision, offset]);
 
   async function loadEvents() {
     setLoading(true);
+    setError(null);
     try {
       const data = await api.getEvents({
         category: selectedCategory,
-        limit: 50,
+        decision,
+        limit: PAGE_SIZE,
+        offset,
       });
-      setEvents(data.events || []);
-      setTotal(data.total || 0);
+      setEvents(data.items);
+      setTotal(data.total);
     } catch (err) {
-      console.error('Failed to load events:', err);
+      setEvents([]);
+      setTotal(0);
+      setError(err);
     } finally {
       setLoading(false);
     }
@@ -50,14 +66,14 @@ export default function EventsStream() {
   function getDecisionBadge(decision) {
     if (!decision) return null;
     const d = decision.toUpperCase();
-    if (d === 'ALLOW' || d === 'SUCCESS' || d === 'APPROVED') {
+    if (d === 'ALLOW' || d === 'SUCCESS' || d === 'APPROVED' || d === 'ACCEPT_UNTRUSTED') {
       return (
         <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
           {d}
         </span>
       );
     }
-    if (d === 'SANITIZE' || d === 'REQUIRE_APPROVAL' || d === 'PENDING') {
+    if (d === 'SANITIZE' || d === 'REQUIRE_APPROVAL' || d === 'QUARANTINE') {
       return (
         <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">
           {d}
@@ -87,7 +103,7 @@ export default function EventsStream() {
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Real-time tamper-evident session audit logs. Raw prompts and credentials are never stored.
+            Events since the gateway last started, held in memory. Raw prompts are never stored.
           </p>
         </div>
 
@@ -101,24 +117,42 @@ export default function EventsStream() {
         </button>
       </div>
 
+      <LoadError error={error} onOpenSettings={onOpenSettings} />
+
       {/* Category Filter Pills */}
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-800/80 pb-3">
         {CATEGORIES.map((cat) => (
           <button
             key={cat}
-            onClick={() => setSelectedCategory(cat)}
+            onClick={() => {
+              setSelectedCategory(cat);
+              setOffset(0);
+            }}
+            aria-pressed={selectedCategory === cat}
             className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
               selectedCategory === cat
                 ? 'bg-slate-800 text-cyan-400 border border-cyan-500/30'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            {cat.replace('_', ' ')}
+            {cat.replaceAll('_', ' ')}
           </button>
         ))}
-        <span className="ml-auto text-xs text-slate-500 font-mono">
-          {events.length} of {total} events
-        </span>
+        <label className="ml-auto text-xs text-slate-400 flex items-center gap-2">
+          Decision
+          <select
+            value={decision}
+            onChange={(e) => {
+              setDecision(e.target.value);
+              setOffset(0);
+            }}
+            className="bg-slate-900 border border-slate-800 text-slate-200 px-2 py-1 rounded font-mono"
+          >
+            {DECISIONS.map((d) => (
+              <option key={d}>{d}</option>
+            ))}
+          </select>
+        </label>
       </div>
 
       {/* Events Table */}
@@ -140,7 +174,7 @@ export default function EventsStream() {
               {events.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-slate-500">
-                    No security events recorded in this session yet.
+                    {loading ? 'Loading events...' : error ? 'Events could not be loaded.' : 'No events match these filters.'}
                   </td>
                 </tr>
               ) : (
@@ -165,7 +199,7 @@ export default function EventsStream() {
                           {getDecisionBadge(ev.decision)}
                         </td>
                         <td className="py-3 px-4 whitespace-nowrap">
-                          <span className={`${
+                          {ev.risk_score === null ? '–' : <span className={`${
                             ev.risk_score >= 70
                               ? 'text-rose-400'
                               : ev.risk_score >= 40
@@ -173,10 +207,10 @@ export default function EventsStream() {
                               : 'text-emerald-400'
                           }`}>
                             {ev.risk_score}/100
-                          </span>
+                          </span>}
                         </td>
                         <td className="py-3 px-4 text-slate-400 whitespace-nowrap">
-                          {ev.requester_id || 'system'}
+                          {ev.requester_id || '–'}
                         </td>
                         <td className="py-3 px-4 text-right text-slate-500">
                           {isExpanded ? (
@@ -211,6 +245,28 @@ export default function EventsStream() {
           </table>
         </div>
       </div>
+
+      {total > 0 && (
+        <div className="flex items-center justify-end gap-3 text-xs text-slate-400">
+          <span className="font-mono">
+            {offset + 1}–{offset + events.length} of {total}
+          </span>
+          <button
+            onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
+            disabled={loading || offset === 0}
+            className="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 disabled:opacity-40"
+          >
+            Newer
+          </button>
+          <button
+            onClick={() => setOffset(offset + PAGE_SIZE)}
+            disabled={loading || offset + events.length >= total}
+            className="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 disabled:opacity-40"
+          >
+            Older
+          </button>
+        </div>
+      )}
     </div>
   );
 }

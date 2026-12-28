@@ -11,8 +11,9 @@ import {
   Filter
 } from 'lucide-react';
 import { api } from '../api';
+import LoadError from './LoadError';
 
-export default function ApprovalsQueue({ onApprovalUpdated }) {
+export default function ApprovalsQueue({ session, onApprovalUpdated, onOpenSettings }) {
   const [approvals, setApprovals] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -35,11 +36,12 @@ export default function ApprovalsQueue({ onApprovalUpdated }) {
         status: statusFilter === 'ALL' ? undefined : statusFilter,
         limit: 50,
       });
-      setApprovals(data.approvals || []);
-      setTotal(data.total || 0);
+      setApprovals(data.items);
+      setTotal(data.total);
     } catch (err) {
-      console.error('Failed to load approvals:', err);
-      setActionError(err.message || 'Failed to fetch approval queue');
+      setApprovals([]);
+      setTotal(0);
+      setActionError(err);
     } finally {
       setLoading(false);
     }
@@ -51,15 +53,16 @@ export default function ApprovalsQueue({ onApprovalUpdated }) {
     try {
       const payload = {
         decision,
-        approver_id: approverId,
-        approver_role: approverRole,
+        // Ignored by the gateway when it requires sign-in
+        approver_id: session?.id ?? approverId,
+        approver_role: session?.role ?? approverRole,
         reason: decisionNotes[approvalId] || `Human decision: ${decision}`,
       };
       await api.submitApprovalDecision(approvalId, payload);
       await loadApprovals();
       if (onApprovalUpdated) onApprovalUpdated();
     } catch (err) {
-      setActionError(err.message || `Failed to ${decision.toLowerCase()} request`);
+      setActionError(err);
     } finally {
       setSubmittingId(null);
     }
@@ -117,15 +120,22 @@ export default function ApprovalsQueue({ onApprovalUpdated }) {
             Human-in-the-Loop Approval Queue
           </h2>
           <p className="text-xs text-slate-400 mt-1">
-            Enforces dual authorization and separation of duties for High/Critical privileged tool invocations.
+            High and critical risk tools need an administrator other than the requester to approve them.
           </p>
         </div>
 
         {/* Approver identity switcher */}
         <div className="flex items-center gap-3">
+          {session ? (
+            <span className="text-xs text-slate-300 font-mono">
+              Reviewing as {session.id} ({session.role})
+            </span>
+          ) : (
+          <>
           <div className="flex items-center gap-2 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-xl">
-            <span className="text-xs text-slate-400">Reviewer ID:</span>
+            <label htmlFor="reviewer-id" className="text-xs text-slate-400">Reviewer ID (claimed):</label>
             <input
+              id="reviewer-id"
               type="text"
               value={approverId}
               onChange={(e) => setApproverId(e.target.value)}
@@ -134,8 +144,9 @@ export default function ApprovalsQueue({ onApprovalUpdated }) {
           </div>
 
           <div className="flex items-center gap-2 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-xl">
-            <span className="text-xs text-slate-400">Role:</span>
+            <label htmlFor="reviewer-role" className="text-xs text-slate-400">Role:</label>
             <select
+              id="reviewer-role"
               value={approverRole}
               onChange={(e) => setApproverRole(e.target.value)}
               className="bg-transparent text-xs text-cyan-400 font-mono focus:outline-none"
@@ -145,10 +156,13 @@ export default function ApprovalsQueue({ onApprovalUpdated }) {
               <option value="USER">USER</option>
             </select>
           </div>
+          </>
+          )}
 
           <button
             onClick={loadApprovals}
             disabled={loading}
+            aria-label="Refresh approvals"
             className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -156,12 +170,7 @@ export default function ApprovalsQueue({ onApprovalUpdated }) {
         </div>
       </div>
 
-      {actionError && (
-        <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-3">
-          <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
-          <span>{actionError}</span>
-        </div>
-      )}
+      <LoadError error={actionError} onOpenSettings={onOpenSettings} />
 
       {/* Filter Tabs */}
       <div className="flex items-center gap-2 border-b border-slate-800/80 pb-3">
@@ -187,7 +196,7 @@ export default function ApprovalsQueue({ onApprovalUpdated }) {
       <div className="space-y-4">
         {approvals.length === 0 ? (
           <div className="p-12 rounded-2xl glass-panel text-center text-slate-500 text-xs">
-            No approval requests found matching filter <span className="text-cyan-400 font-mono">{statusFilter}</span>.
+            {loading ? 'Loading approvals...' : actionError ? 'Approvals could not be loaded.' : `No approval requests with status ${statusFilter}.`}
           </div>
         ) : (
           approvals.map((req) => {
@@ -233,6 +242,7 @@ export default function ApprovalsQueue({ onApprovalUpdated }) {
                     <div className="flex flex-col sm:flex-row items-end sm:items-center gap-3">
                       <input
                         type="text"
+                        aria-label={`Note for ${req.approval_id}`}
                         placeholder="Reviewer rationale / note..."
                         value={decisionNotes[req.approval_id] || ''}
                         onChange={(e) =>

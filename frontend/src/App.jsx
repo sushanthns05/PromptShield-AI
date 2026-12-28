@@ -16,31 +16,79 @@ import ApprovalsQueue from './components/ApprovalsQueue';
 import EventsStream from './components/EventsStream';
 import Benchmarks from './components/Benchmarks';
 import SettingsModal from './components/SettingsModal';
-import { api, getBackendUrl } from './api';
+import { api, getApiKey, getBackendUrl, setApiKey } from './api';
+
+const HEALTH_INTERVAL_MS = 60_000;
 
 export default function App() {
   const [currentTab, setCurrentTab] = useState('overview'); // 'overview' | 'playground' | 'approvals' | 'events' | 'benchmarks'
   const [overview, setOverview] = useState(null);
-  const [health, setHealth] = useState(null);
+  const [gateway, setGateway] = useState({ status: 'checking', health: null, checkedAt: null });
+  const [session, setSession] = useState(null); // { id, role } of the signed-in key
   const [loading, setLoading] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   useEffect(() => {
-    loadGlobalData();
+    connect();
+    const timer = setInterval(checkHealth, HEALTH_INTERVAL_MS);
+    return () => clearInterval(timer);
   }, []);
+
+  async function checkHealth() {
+    try {
+      const health = await api.getHealth();
+      setGateway({ status: 'online', health, checkedAt: new Date() });
+    } catch {
+      setGateway({ status: 'offline', health: null, checkedAt: new Date() });
+    }
+  }
+
+  async function loadOverview() {
+    try {
+      setOverview(await api.getOverview());
+    } catch {
+      setOverview(null); // show "no data" rather than stale or zero counts
+    }
+  }
 
   async function loadGlobalData() {
     setLoading(true);
+    await Promise.all([checkHealth(), loadOverview()]);
+    setLoading(false);
+  }
+
+  async function restoreSession() {
+    if (!getApiKey()) {
+      setSession(null);
+      return;
+    }
     try {
-      const [h, o] = await Promise.allSettled([api.getHealth(), api.getOverview()]);
-      if (h.status === 'fulfilled') setHealth(h.value);
-      if (o.status === 'fulfilled') setOverview(o.value);
+      const { id, role } = await api.whoami();
+      setSession(id ? { id, role } : null);
     } catch (err) {
-      console.error('Error fetching global gateway data:', err);
-    } finally {
-      setLoading(false);
+      setSession(null);
+      if (err.status === 401) setApiKey(null);
     }
   }
+
+  function connect() {
+    setGateway({ status: 'checking', health: null, checkedAt: null });
+    return Promise.all([loadGlobalData(), restoreSession()]);
+  }
+
+  function handleSettingsSaved() {
+    setIsSettingsOpen(false);
+    setSession(null);
+    connect();
+  }
+
+  function handleSignOut() {
+    setApiKey(null);
+    setSession(null);
+  }
+
+  const openSettings = () => setIsSettingsOpen(true);
+  const sessionKey = `${getBackendUrl()}|${session?.id ?? ''}`; // reload protected views on change
 
   const pendingApprovalsCount = overview?.pending_approvals || 0;
 
@@ -56,21 +104,21 @@ export default function App() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-extrabold text-base tracking-tight bg-gradient-to-r from-white via-slate-100 to-slate-400 bg-clip-text text-transparent">
+                <span className="whitespace-nowrap font-extrabold text-base tracking-tight bg-gradient-to-r from-white via-slate-100 to-slate-400 bg-clip-text text-transparent">
                   PromptShield AI
                 </span>
-                <span className="px-1.5 py-0.5 text-[10px] font-mono font-bold bg-cyan-950 text-cyan-400 rounded border border-cyan-800/50">
+                <span className="hidden xl:inline px-1.5 py-0.5 text-[10px] font-mono font-bold bg-cyan-950 text-cyan-400 rounded border border-cyan-800/50">
                   GATEWAY
                 </span>
               </div>
-              <span className="text-[10px] text-slate-500 block leading-none font-mono">
+              <span className="text-[10px] text-slate-500 block md:hidden xl:block leading-none font-mono">
                 Adaptive Runtime Security
               </span>
             </div>
           </div>
 
           {/* Navigation Tabs */}
-          <nav className="hidden md:flex items-center gap-1 bg-slate-900/60 p-1 rounded-xl border border-slate-800/80">
+          <nav className="hidden md:flex shrink-0 items-center gap-1 bg-slate-900/60 p-1 rounded-xl border border-slate-800/80">
             <button
               onClick={() => setCurrentTab('overview')}
               className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
@@ -139,10 +187,19 @@ export default function App() {
 
           {/* Right Action Utilities */}
           <div className="flex items-center gap-2.5">
+            {session && (
+              <span
+                title={`Signed in as ${session.id} (${session.role})`}
+                className="hidden sm:inline-block max-w-28 xl:max-w-56 truncate text-xs text-slate-300 font-mono"
+              >
+                {session.id} ({session.role})
+              </span>
+            )}
             <button
-              onClick={() => setIsSettingsOpen(true)}
+              onClick={openSettings}
+              aria-label="Connection and sign-in"
               className="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition-colors"
-              title="Backend Endpoint Settings"
+              title="Connection and sign-in"
             >
               <Settings className="w-4 h-4" />
             </button>
@@ -189,31 +246,38 @@ export default function App() {
         {currentTab === 'overview' && (
           <Overview 
             overview={overview} 
-            health={health} 
+            gateway={gateway}
             loading={loading}
             onRefresh={loadGlobalData}
             onNavigate={(tab) => setCurrentTab(tab)}
           />
         )}
 
-        {currentTab === 'playground' && (
-          <Playground 
-            onEventGenerated={loadGlobalData} 
+        {/* Stays mounted so an analysis survives a visit to the Approvals tab */}
+        <div hidden={currentTab !== 'playground'}>
+          <Playground
+            key={getBackendUrl()}
+            session={session}
+            onEventGenerated={loadOverview}
+            onOpenSettings={openSettings}
           />
-        )}
+        </div>
 
         {currentTab === 'approvals' && (
-          <ApprovalsQueue 
-            onApprovalUpdated={loadGlobalData} 
+          <ApprovalsQueue
+            key={sessionKey}
+            session={session}
+            onApprovalUpdated={loadOverview}
+            onOpenSettings={openSettings}
           />
         )}
 
         {currentTab === 'events' && (
-          <EventsStream />
+          <EventsStream key={sessionKey} onOpenSettings={openSettings} />
         )}
 
         {currentTab === 'benchmarks' && (
-          <Benchmarks />
+          <Benchmarks key={getBackendUrl()} />
         )}
       </main>
 
@@ -222,18 +286,20 @@ export default function App() {
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <span>PromptShield AI • Adaptive Runtime Security Gateway for LLM Applications</span>
           <div className="flex items-center gap-4">
-            <span className="text-slate-400">Endpoint: {getBackendUrl() || 'Relative /api/v1'}</span>
-            <span className="text-emerald-400 font-medium">100% Tool Governance Containment</span>
+            <span className="text-slate-400">Gateway: {getBackendUrl()}</span>
           </div>
         </div>
       </footer>
 
       {/* Settings Modal */}
-      <SettingsModal
-        isOpen={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
-        onSaved={loadGlobalData}
-      />
+      {isSettingsOpen && (
+        <SettingsModal
+          session={session}
+          onClose={() => setIsSettingsOpen(false)}
+          onSaved={handleSettingsSaved}
+          onSignOut={handleSignOut}
+        />
+      )}
     </div>
   );
 }

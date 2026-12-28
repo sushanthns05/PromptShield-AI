@@ -1,9 +1,9 @@
 {
   "projects": {
-    "default": "surya"
+    "default": "surya-4f39a"
   },
   "targets": {
-    "surya": {
+    "surya-4f39a": {
       "hosting": {
         "pomptshieldai": [
           "pomptshieldai"

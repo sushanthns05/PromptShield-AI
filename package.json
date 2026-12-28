@@ -6,6 +6,7 @@
   "scripts": {
     "frontend:install": "cd frontend && npm install",
     "frontend:build": "cd frontend && npm run build",
+    "frontend:test": "cd frontend && npm test",
     "frontend:dev": "cd frontend && npm run dev",
     "deploy:firebase": "firebase deploy --only hosting"
   }
