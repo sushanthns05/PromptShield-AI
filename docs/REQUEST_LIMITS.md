@@ -21,7 +21,7 @@ Every request gets an ID and passes these checks before any other work is done. 
 - After too many wrong keys, correct ones are refused from that address too until the wait is over. Otherwise the answer would confirm a guess.
 - An invalid setting stops the gateway from starting.
 
-Stored data is bounded too: 10,000 audit events, 10,000 analysis contexts, 1,000 approvals and 10,000 tracked clients. The oldest go first. An analysis or approval that was dropped cannot be used, so a tool call that needs it is refused.
+Data in memory is bounded too: 10,000 audit events, 10,000 analysis contexts, 1,000 approvals and 10,000 tracked clients. The oldest go first. An analysis or approval that was dropped cannot be used, so a tool call that needs it is refused. With PostgreSQL, the limits in [DATABASE.md](DATABASE.md) apply instead.
 
 ## How a client is identified
 

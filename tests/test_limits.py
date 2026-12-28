@@ -68,10 +68,11 @@ def call(method, path, body=b"", headers=None, client="203.0.113.5", chunks=None
     all_headers = [(b"content-type", b"application/json")]
     if chunks is None:
         all_headers.append((b"content-length", str(len(body)).encode()))
+    path, _, query = path.partition("?")
     all_headers += [(k.lower().encode(), v.encode()) for k, v in (headers or {}).items()]
     scope = {
         "type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": method, "scheme": "http",
-        "path": path, "raw_path": path.encode(), "query_string": b"", "headers": all_headers,
+        "path": path, "raw_path": path.encode(), "query_string": query.encode(), "headers": all_headers,
         "client": (client, 1), "server": ("testserver", 80), "app": app,
     }
     asyncio.run(app(scope, receive, send))
@@ -254,9 +255,9 @@ def test_response_event_and_log_share_a_server_generated_id(caplog):
         _, _, headers, _ = post("/api/v1/analyze", {"prompt": "Hi"}, headers={"X-Request-ID": "chosen-by-caller"})
     request_id = headers["x-request-id"]
     assert request_id.startswith("req-")
-    event = app.state.event_store._events[-1]
-    assert event.request_id == request_id
-    assert event.latency_ms > 0
+    [event], _ = app.state.event_store.get_events(limit=1)
+    assert event["request_id"] == request_id
+    assert event["latency_ms"] > 0
     [record] = [r for r in caplog.records if r.getMessage().startswith("Prompt analyzed")]
     assert record.request_id == request_id
 

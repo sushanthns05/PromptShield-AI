@@ -32,6 +32,7 @@ const PAGE_SIZE = 25;
 export default function EventsStream({ onOpenSettings }) {
   const [events, setEvents] = useState([]);
   const [total, setTotal] = useState(0);
+  const [sessionOnly, setSessionOnly] = useState(null);
   const [loading, setLoading] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [decision, setDecision] = useState('ALL');
@@ -55,6 +56,7 @@ export default function EventsStream({ onOpenSettings }) {
       });
       setEvents(data.items);
       setTotal(data.total);
+      setSessionOnly(data.session_only);
     } catch (err) {
       setEvents([]);
       setTotal(0);
@@ -104,7 +106,9 @@ export default function EventsStream({ onOpenSettings }) {
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Events since the gateway last started, held in memory. Raw prompts are never stored.
+            {sessionOnly === true && 'Events since the gateway last started, held in memory. '}
+            {sessionOnly === false && 'Events stored in the database, including from before the last restart. '}
+            Raw prompts are never stored.
           </p>
         </div>
 

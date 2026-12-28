@@ -74,6 +74,11 @@ def canonicalize_arguments(arguments: Any) -> str:
         raise ValueError(f"Canonicalization failure: {exc}") from exc
 
 
+def hash_arguments(arguments: Any) -> str:
+    """Fingerprint of the canonical arguments. Two argument sets match only if their hashes do."""
+    return hashlib.sha256(canonicalize_arguments(arguments).encode("utf-8")).hexdigest()
+
+
 def canonicalize_tool_intent(tool_name: str, arguments: dict[str, Any]) -> Tuple[str, str, str]:
     """
     Deterministically canonicalize tool name and arguments.

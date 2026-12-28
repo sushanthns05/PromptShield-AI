@@ -1,16 +1,16 @@
 """
 PromptShield AI — Security Event and Audit Log Service
-Thread-safe in-memory event store capturing sanitized operational security telemetry.
+Thread-safe event store capturing sanitized operational security telemetry.
 
 CRITICAL PRIVACY GUARANTEES:
 - Raw prompt text is NEVER stored.
 - Raw passwords, API keys, tokens, and PII are NEVER stored.
 - Tool invocation arguments and approval payloads are NEVER stored.
-- Only redacted tokens, rule IDs, and non-sensitive metadata are persisted in-memory.
+- Only redacted tokens, rule IDs, and non-sensitive metadata are kept.
 
 LIMITATION NOTICE:
-This audit store is session-scoped and in-memory. Events are cleared upon server restart.
-This service does not provide durable distributed audit persistence.
+EventStore keeps events in memory and loses them on restart. With a database configured, the gateway
+uses DatabaseEventStore (backend/app/database/stores.py), which builds on this class.
 """
 
 from collections import Counter, deque
@@ -108,8 +108,22 @@ class SecurityEvent:
     session_only: bool = True
     storage: str = "in_memory"
 
+    @property
+    def sensitive_findings(self) -> int:
+        return int(self.metadata.get("sensitive_findings_count", 0))
+
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
+
+
+@dataclass
+class EventTotals:
+    """What the dashboard overview is calculated from."""
+
+    decisions: dict[tuple[str, Optional[str]], int]  # events per (category, decision)
+    sensitive_findings: int
+    stored: int
+    median_latency_ms: Optional[float]
 
 
 class EventStore:
@@ -117,24 +131,16 @@ class EventStore:
     Thread-safe, bounded circular audit log store for security gateway events.
     """
 
+    storage = "in_memory"
+
     def __init__(self, max_events: int = 10000):
         self.max_events = max_events
         self._events: deque[SecurityEvent] = deque(maxlen=max_events)
         self._lock = threading.RLock()
 
-        # Cached counters for instant dashboard overview queries
-        self._total_prompts = 0
-        self._allow_decisions = 0
-        self._sanitize_decisions = 0
-        self._review_decisions = 0
-        self._block_decisions = 0
-        self._documents_scanned = 0
-        self._outputs_scanned = 0
-        self._tool_auth_requests = 0
-        self._tool_deny_decisions = 0
-        self._tool_require_approval_decisions = 0
-        self._tool_exec_attempts = 0
-        self._privacy_findings_count = 0
+        # Totals since the start, including events that the bounded log has dropped
+        self._decisions: Counter[tuple[str, Optional[str]]] = Counter()
+        self._sensitive_findings = 0
         self._rejections: Counter[str] = Counter()
 
     def count_rejection(self, reason: str) -> None:
@@ -173,54 +179,17 @@ class EventStore:
             request_id=request.request_id if request else None,
             latency_ms=request.elapsed_ms() if request else None,
             metadata=safe_meta,
-            session_only=True,
-            storage="in_memory",
+            session_only=self.storage == "in_memory",
+            storage=self.storage,
         )
-
-        with self._lock:
-            self._events.append(event)
-            self._update_counters(event)
-
+        self._append(event)
         return event
 
-    def _update_counters(self, event: SecurityEvent) -> None:
-        """Increment overview counters under lock."""
-        cat = event.category
-        dec = event.decision
-
-        if cat == "PROMPT_ANALYSIS":
-            self._total_prompts += 1
-            if dec == "ALLOW":
-                self._allow_decisions += 1
-            elif dec == "SANITIZE":
-                self._sanitize_decisions += 1
-            elif dec == "REVIEW":
-                self._review_decisions += 1
-            elif dec == "BLOCK":
-                self._block_decisions += 1
-
-            # Count sensitive data findings from safe metadata
-            findings_count = event.metadata.get("sensitive_findings_count", 0)
-            self._privacy_findings_count += int(findings_count)
-
-        elif cat == "DOCUMENT_SCAN":
-            self._documents_scanned += 1
-            findings_count = event.metadata.get("sensitive_findings_count", 0)
-            self._privacy_findings_count += int(findings_count)
-
-        elif cat == "OUTPUT_SCAN":
-            self._outputs_scanned += 1
-            self._privacy_findings_count += int(event.metadata.get("sensitive_findings_count", 0))
-
-        elif cat == "TOOL_AUTHORIZATION":
-            self._tool_auth_requests += 1
-            if dec == "DENY":
-                self._tool_deny_decisions += 1
-            elif dec == "REQUIRE_APPROVAL":
-                self._tool_require_approval_decisions += 1
-
-        elif cat == "TOOL_EXECUTION":
-            self._tool_exec_attempts += 1
+    def _append(self, event: SecurityEvent) -> None:
+        with self._lock:
+            self._events.append(event)
+            self._decisions[event.category, event.decision] += 1
+            self._sensitive_findings += event.sensitive_findings
 
     @classmethod
     def _is_safe_key(cls, key: str) -> bool:
@@ -316,49 +285,58 @@ class EventStore:
 
         return [e.to_dict() for e in paginated], total
 
-    def get_overview_statistics(self, pending_approvals_count: int = 0) -> dict[str, Any]:
-        """
-        Return real aggregated session statistics for the dashboard overview.
-        """
+    def _totals(self) -> EventTotals:
         with self._lock:
-            recent_events = len(self._events)
             newest = islice(reversed(self._events), LATENCY_SAMPLE)
             latencies = [e.latency_ms for e in newest if e.latency_ms is not None]
-            return {
-                "total_analyzed_prompts": self._total_prompts,
-                "allow_decisions": self._allow_decisions,
-                "sanitize_decisions": self._sanitize_decisions,
-                "review_decisions": self._review_decisions,
-                "block_decisions": self._block_decisions,
-                "documents_scanned": self._documents_scanned,
-                "outputs_scanned": self._outputs_scanned,
-                "tool_authorization_requests": self._tool_auth_requests,
-                "tool_deny_decisions": self._tool_deny_decisions,
-                "tool_require_approval_decisions": self._tool_require_approval_decisions,
-                "tool_execution_attempts": self._tool_exec_attempts,
-                "pending_approvals": pending_approvals_count,
-                "privacy_findings": self._privacy_findings_count,
-                "recent_security_event_count": recent_events,
-                "median_latency_ms": round(median(latencies), 1) if latencies else None,
-                "rejected_requests": sum(self._rejections.values()),
-                "storage": "in_memory",
-                "session_only": True,
-            }
+            return EventTotals(
+                decisions=dict(self._decisions),
+                sensitive_findings=self._sensitive_findings,
+                stored=len(self._events),
+                median_latency_ms=median(latencies) if latencies else None,
+            )
+
+    def stored_events(self) -> Optional[int]:
+        """Number of stored events, or None if the storage cannot be reached."""
+        with self._lock:
+            return len(self._events)
+
+    def get_overview_statistics(self, pending_approvals_count: int = 0) -> dict[str, Any]:
+        """
+        Return real aggregated statistics for the dashboard overview.
+        """
+        totals = self._totals()
+
+        def count(category: str, decision: Optional[str] = None) -> int:
+            return sum(
+                n for (c, d), n in totals.decisions.items() if c == category and decision in (None, d)
+            )
+
+        return {
+            "total_analyzed_prompts": count("PROMPT_ANALYSIS"),
+            "allow_decisions": count("PROMPT_ANALYSIS", "ALLOW"),
+            "sanitize_decisions": count("PROMPT_ANALYSIS", "SANITIZE"),
+            "review_decisions": count("PROMPT_ANALYSIS", "REVIEW"),
+            "block_decisions": count("PROMPT_ANALYSIS", "BLOCK"),
+            "documents_scanned": count("DOCUMENT_SCAN"),
+            "outputs_scanned": count("OUTPUT_SCAN"),
+            "tool_authorization_requests": count("TOOL_AUTHORIZATION"),
+            "tool_deny_decisions": count("TOOL_AUTHORIZATION", "DENY"),
+            "tool_require_approval_decisions": count("TOOL_AUTHORIZATION", "REQUIRE_APPROVAL"),
+            "tool_execution_attempts": count("TOOL_EXECUTION"),
+            "pending_approvals": pending_approvals_count,
+            "privacy_findings": totals.sensitive_findings,
+            "recent_security_event_count": totals.stored,
+            "median_latency_ms": None if totals.median_latency_ms is None else round(totals.median_latency_ms, 1),
+            "rejected_requests": sum(self._rejections.values()),
+            "storage": self.storage,
+            "session_only": self.storage == "in_memory",
+        }
 
     def clear(self) -> None:
         """Clear all events and reset counters (used in testing)."""
         with self._lock:
             self._events.clear()
-            self._total_prompts = 0
-            self._allow_decisions = 0
-            self._sanitize_decisions = 0
-            self._review_decisions = 0
-            self._block_decisions = 0
-            self._documents_scanned = 0
-            self._outputs_scanned = 0
-            self._tool_auth_requests = 0
-            self._tool_deny_decisions = 0
-            self._tool_require_approval_decisions = 0
-            self._tool_exec_attempts = 0
-            self._privacy_findings_count = 0
+            self._decisions.clear()
+            self._sensitive_findings = 0
             self._rejections.clear()

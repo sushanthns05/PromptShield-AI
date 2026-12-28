@@ -47,6 +47,11 @@ export default function Overview({ overview, gateway, loading, onRefresh, onNavi
               {checkedAt ? `Last checked ${checkedAt.toLocaleTimeString()}` : 'Contacting the gateway. A sleeping server can take over a minute to start.'}
               {health && ` • ML classifier: ${health.classifier_status}`}
             </p>
+            {health?.storage_status === 'unavailable' && (
+              <p className="text-xs text-rose-300 mt-1">
+                The gateway cannot reach its database and refuses requests until it can.
+              </p>
+            )}
             {health && health.auth_mode !== 'required' && (
               <p className="text-xs text-amber-300 mt-1">
                 Sign-in is not enforced on this gateway: callers can claim any identity or role.
@@ -86,7 +91,9 @@ export default function Overview({ overview, gateway, loading, onRefresh, onNavi
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-3xl font-extrabold text-white font-mono">{count(stats.total_analyzed_prompts)}</span>
-            <span className="text-xs text-slate-500">session total</span>
+            <span className="text-xs text-slate-500">
+              {stats.session_only === false ? 'stored in total' : 'since last restart'}
+            </span>
           </div>
           <div className="mt-4 pt-3 border-t border-slate-800/80 grid grid-cols-2 gap-1 text-xs font-mono">
             <span className="text-emerald-400 flex items-center gap-1">
@@ -164,7 +171,7 @@ export default function Overview({ overview, gateway, loading, onRefresh, onNavi
             <span>RAG Docs Scanned: <span className="text-slate-200">{count(stats.documents_scanned)}</span></span>
             <span>Replies Checked: <span className="text-slate-200">{count(stats.outputs_scanned)}</span></span>
             <span>Total Events: <span className="text-slate-200">{count(stats.recent_security_event_count)}</span></span>
-            <span title="Requests over the size, time or rate limits">
+            <span title="Requests over the size, time or rate limits since the last restart">
               Refused: <span className="text-slate-200">{count(stats.rejected_requests)}</span>
             </span>
             <span title="Median time inside the gateway for recent requests, without network time">

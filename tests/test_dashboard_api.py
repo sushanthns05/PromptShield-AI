@@ -1150,6 +1150,7 @@ def test_authorization_deny_never_binds_intent(client):
     )
     assert status == 200
     assert body["decision"] == "ALLOW"
+    ctx = app.state.analysis_context_store.get_context(aid)
     assert ctx.bound_intent is not None
     assert ctx.bound_intent.tool_name == "get_weather"
 
@@ -1254,6 +1255,7 @@ def test_execution_requires_prior_binding_strictly(client):
     auth_status, auth_body, _ = client.post("/api/v1/tools/authorize", json_data=payload)
     assert auth_status == 200
     assert auth_body["decision"] == "ALLOW"
+    ctx = app.state.analysis_context_store.get_context(aid)
     assert ctx.bound_intent is not None
 
     # Now execution succeeds

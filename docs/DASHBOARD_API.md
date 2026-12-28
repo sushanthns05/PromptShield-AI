@@ -81,7 +81,7 @@ PromptShield AI provides an adaptive runtime security gateway for LLM applicatio
 
 ### 2.5 Limitations & Development Notices
 > [!WARNING]
-> **In-Memory Storage Limitation**: The `AnalysisContextStore`, `EventStore`, and `ApprovalManager` are session-scoped and in-memory. All event history, active contexts, and pending approvals are cleared upon server restart. Production environments must back these stores with durable, encrypted persistence (e.g., PostgreSQL / Redis) and distributed locking.
+> **Storage**: Without a database, event history, active contexts and pending approvals are held in memory and cleared on restart. The examples below show that mode (`"storage": "in_memory"`, `"session_only": true`). With PostgreSQL configured they survive, and the fields read `"postgresql"` and `false`. See [DATABASE.md](DATABASE.md).
 
 > [!WARNING]
 > **Development Identity & Approval Limitations**: This applies only in development mode; with API keys configured, identities are resolved server-side (see [AUTHENTICATION.md](AUTHENTICATION.md)). Client-supplied `requester_id`, `requester_role`, `approver_id`, and `approver_role` fields represent development-only assertions and do not constitute authenticated identities. Request-body `ADMIN` claims are spoofable by any caller in this prototype. Separation-of-duties checks are enforced against these development claims, but production deployments must enforce cryptographically verified tokens (OAuth2/OIDC, mTLS, JWT) with server-resolved RBAC roles.
@@ -386,7 +386,7 @@ Reads verified Day 8.5 hardened benchmark results directly from machine-readable
 ---
 
 ### 3.9 `GET /health`
-System health check indicating ML classifier status and in-memory storage telemetry.
+System health check indicating ML classifier status and storage status. `storage_status` is `unavailable` when the database cannot be reached.
 
 **Response (HTTP 200)**:
 ```json
@@ -394,6 +394,8 @@ System health check indicating ML classifier status and in-memory storage teleme
   "status": "healthy",
   "classifier_status": "ready",
   "environment": "development_prototype",
+  "storage": "in_memory",
+  "storage_status": "ready",
   "in_memory_storage": true,
   "recent_event_count": 270
 }

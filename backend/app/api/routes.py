@@ -1,3 +1,4 @@
+from contextlib import nullcontext
 from dataclasses import asdict
 from enum import Enum
 import json
@@ -281,6 +282,11 @@ class ApprovalDecisionResponse(BaseModel):
     decision_reason: Optional[str] = None
 
 
+def _single_transaction(request: Request):
+    database = getattr(request.app.state, "database", None)
+    return database.transaction() if database else nullcontext()
+
+
 # ---------------------------------------------------------------------------
 # System & Health Routes
 # ---------------------------------------------------------------------------
@@ -294,31 +300,34 @@ async def root():
         "description": "Adaptive Runtime Security Gateway for LLM Applications",
         "version": "0.1.0",
         "status": "running",
-        "prototype_notice": "Research prototype; in-memory state and development identities only",
+        "prototype_notice": "Research prototype; not a complete security solution",
     }
 
 
 @router.get("/health", tags=["System"])
-async def health(
+def health(
     request: Request,
     provider: IdentityProvider = Depends(get_identity_provider),
 ):
     """
-    Health check endpoint reflecting service, ML classifier, and in-memory storage status.
+    Health check endpoint reflecting service, ML classifier, and storage status.
     """
     classifier = getattr(request.app.state, "classifier", None)
     is_trained = classifier is not None and getattr(classifier, "is_trained", False)
 
     event_store: Optional[EventStore] = getattr(request.app.state, "event_store", None)
-    event_count = len(event_store._events) if event_store else 0
+    event_count = event_store.stored_events() if event_store else 0
+    storage = event_store.storage if event_store else EventStore.storage
 
     return {
-        "status": "healthy" if is_trained else "degraded",
+        "status": "healthy" if is_trained and event_count is not None else "degraded",
         "classifier_status": "ready" if is_trained else "unavailable",
         "classifier_training_id": getattr(classifier, "training_id", None),
         "environment": "development_prototype",
-        "in_memory_storage": True,
-        "recent_event_count": event_count,
+        "storage": storage,
+        "storage_status": "unavailable" if event_count is None else "ready",
+        "in_memory_storage": storage == EventStore.storage,
+        "recent_event_count": event_count or 0,
         "auth_mode": provider.mode.value,
     }
 
@@ -557,7 +566,7 @@ def _with_verified_requester(payload: Any, principal: Optional[Principal]) -> An
 
 
 @router.post("/api/v1/tools/authorize", response_model=ToolAuthorizeResponse, tags=["Tool Authorization"])
-async def authorize_tool_endpoint(
+def authorize_tool_endpoint(
     payload: ToolAuthorizeRequest,
     request: Request,
     principal: Optional[Principal] = Depends(require_principal),
@@ -821,7 +830,7 @@ async def authorize_tool_endpoint(
 
 
 @router.post("/api/v1/tools/execute", response_model=ToolExecuteResponse, tags=["Tool Authorization"])
-async def execute_tool_endpoint(
+def execute_tool_endpoint(
     payload: ToolExecuteRequest,
     request: Request,
     principal: Optional[Principal] = Depends(require_principal),
@@ -1038,7 +1047,7 @@ async def execute_tool_endpoint(
     response_model=ApprovalDecisionResponse,
     tags=["Tool Authorization"],
 )
-async def decide_approval_endpoint(
+def decide_approval_endpoint(
     approval_id: str,
     payload: ApprovalDecisionRequest,
     request: Request,
@@ -1079,32 +1088,34 @@ async def decide_approval_endpoint(
         raise HTTPException(status_code=422, detail=f"Invalid approver role: '{payload.approver_role}'")
 
     try:
-        if payload.decision == "APPROVE":
-            req = manager.approve(
-                approval_id=approval_id,
-                approver_id=payload.approver_id,
-                approver_role=approver_role_norm,
-                reason=payload.reason,
-            )
-        else:
-            req = manager.reject(
-                approval_id=approval_id,
-                approver_id=payload.approver_id,
-                approver_role=approver_role_norm,
-                reason=payload.reason,
-            )
+        # The decision and its audit event are stored together or not at all
+        with _single_transaction(request):
+            if payload.decision == "APPROVE":
+                req = manager.approve(
+                    approval_id=approval_id,
+                    approver_id=payload.approver_id,
+                    approver_role=approver_role_norm,
+                    reason=payload.reason,
+                )
+            else:
+                req = manager.reject(
+                    approval_id=approval_id,
+                    approver_id=payload.approver_id,
+                    approver_role=approver_role_norm,
+                    reason=payload.reason,
+                )
 
-        event_store.record_event(
-            category="APPROVAL",
-            event_type="APPROVAL_DECIDED",
-            decision=req.status.value,
-            requester_id=payload.approver_id,
-            metadata={
-                "approval_id": approval_id,
-                "tool_name": req.tool_name,
-                "approver_role": payload.approver_role,
-            },
-        )
+            event_store.record_event(
+                category="APPROVAL",
+                event_type="APPROVAL_DECIDED",
+                decision=req.status.value,
+                requester_id=payload.approver_id,
+                metadata={
+                    "approval_id": approval_id,
+                    "tool_name": req.tool_name,
+                    "approver_role": payload.approver_role,
+                },
+            )
 
         return {
             "approval_id": req.approval_id,
@@ -1128,10 +1139,10 @@ async def decide_approval_endpoint(
 
 
 @router.get("/api/v1/dashboard/overview", tags=["Dashboard"])
-async def dashboard_overview(request: Request):
+def dashboard_overview(request: Request):
     """
     Aggregated operational statistics and decision breakdowns for the security dashboard.
-    Returns actual session counts from in-memory event and approval stores.
+    Returns actual counts from the event and approval stores.
     """
     event_store: Optional[EventStore] = getattr(request.app.state, "event_store", None)
     if event_store is None:
@@ -1145,7 +1156,7 @@ async def dashboard_overview(request: Request):
 
 
 @router.get("/api/v1/dashboard/events", tags=["Dashboard"], dependencies=[Depends(require_admin)])
-async def list_dashboard_events(
+def list_dashboard_events(
     request: Request,
     limit: int = Query(default=50, ge=1, le=500, description="Max events to return"),
     offset: int = Query(default=0, ge=0, description="Pagination offset"),
@@ -1175,13 +1186,13 @@ async def list_dashboard_events(
         "total": total,
         "limit": limit,
         "offset": offset,
-        "storage": "in_memory",
-        "session_only": True,
+        "storage": event_store.storage,
+        "session_only": event_store.storage == EventStore.storage,
     }
 
 
 @router.get("/api/v1/dashboard/approvals", tags=["Dashboard"], dependencies=[Depends(require_admin)])
-async def list_dashboard_approvals(
+def list_dashboard_approvals(
     request: Request,
     status: Optional[str] = Query(default=None, description="Filter by approval status (PENDING, APPROVED, etc.)"),
     limit: int = Query(default=50, ge=1, le=200, description="Max requests to return"),
@@ -1201,8 +1212,8 @@ async def list_dashboard_approvals(
         "total": total,
         "limit": limit,
         "offset": offset,
-        "storage": "in_memory",
-        "session_only": True,
+        "storage": manager.storage,
+        "session_only": manager.storage == ApprovalManager.storage,
     }
 
 

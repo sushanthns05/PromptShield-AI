@@ -9,13 +9,14 @@ production identities. Production deployments must integrate an authenticated id
 provider (e.g. OAuth2/OIDC, JWT validation).
 """
 
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
 import json
 import logging
 import threading
-from typing import Any, Optional
+from typing import Any, Iterator, Optional
 from uuid import uuid4
 
 logger = logging.getLogger("promptshield.analysis_context")
@@ -31,7 +32,7 @@ class ToolIntentBinding:
     """
 
     tool_name: str
-    canonical_arguments_json: str
+    canonical_arguments_json: Optional[str]  # None when read from the database, which keeps only the hash
     intent_hash: str
     bound_at: datetime
     approval_id: Optional[str] = None
@@ -48,7 +49,6 @@ class ToolIntentBinding:
 
 
 from backend.app.policies.canonicalization import (
-    canonicalize_arguments,
     canonicalize_tool_intent,
     validate_ttl,
 )
@@ -171,8 +171,9 @@ class AnalysisContextStore:
     """
     Thread-safe in-memory store for server-generated prompt analysis contexts.
 
-    LIMITATION NOTICE: This store is session-scoped and in-memory.
-    Server restarts clear existing analysis contexts.
+    LIMITATION NOTICE: This class keeps contexts in memory and loses them on restart.
+    With a database configured, the gateway uses DatabaseAnalysisContextStore
+    (backend/app/database/stores.py), which replaces only the storage methods.
     """
 
     def __init__(self, default_ttl_seconds: int = 300):
@@ -217,14 +218,7 @@ class AnalysisContextStore:
             expires_at=expires_at,
         )
 
-        with self._lock:
-            # Oldest first. An evicted context cannot authorize anything, so this fails closed
-            while self._contexts:
-                oldest = next(iter(self._contexts))
-                if not self._contexts[oldest].is_expired and len(self._contexts) < MAX_CONTEXTS:
-                    break
-                del self._contexts[oldest]
-            self._contexts[analysis_id] = ctx
+        self._add(ctx)
 
         logger.info(
             "Created analysis context: %s (risk_score=%d, decision=%s, requester=%s, expires_in=%ds)",
@@ -236,13 +230,31 @@ class AnalysisContextStore:
         )
         return ctx
 
+    def _add(self, ctx: AnalysisContext) -> None:
+        with self._lock:
+            # Oldest first. An evicted context cannot authorize anything, so this fails closed
+            while self._contexts:
+                oldest = next(iter(self._contexts))
+                if not self._contexts[oldest].is_expired and len(self._contexts) < MAX_CONTEXTS:
+                    break
+                del self._contexts[oldest]
+            self._contexts[ctx.analysis_id] = ctx
+
+    @contextmanager
+    def _edit(self, analysis_id: str) -> Iterator[Optional[AnalysisContext]]:
+        """Give one caller at a time the stored context. Changes made to it are kept."""
+        with self._lock:
+            yield self._contexts.get(analysis_id)
+
+    def _discard(self, analysis_id: str) -> None:
+        self._contexts.pop(analysis_id, None)
+
     def get_context(self, analysis_id: str) -> Optional[AnalysisContext]:
         """Retrieve an analysis context if it exists and has not expired."""
-        with self._lock:
-            ctx = self._contexts.get(analysis_id)
+        with self._edit(analysis_id) as ctx:
             if ctx and ctx.is_expired:
                 # Remove expired context lazily
-                self._contexts.pop(analysis_id, None)
+                self._discard(analysis_id)
                 return None
             return ctx
 
@@ -263,13 +275,12 @@ class AnalysisContextStore:
         if not analysis_id or not isinstance(analysis_id, str) or not analysis_id.strip():
             return None, "Missing analysis context: 'analysis_id' is required for tool authorization and execution", 400
 
-        with self._lock:
-            ctx = self._contexts.get(analysis_id.strip())
+        with self._edit(analysis_id.strip()) as ctx:
             if not ctx:
                 return None, f"Invalid analysis_id: analysis context '{analysis_id}' not found", 400
 
             if ctx.is_expired:
-                self._contexts.pop(analysis_id.strip(), None)
+                self._discard(analysis_id.strip())
                 return None, f"Expired analysis context: context '{analysis_id}' has expired", 400
 
             # Bind requester on first use if not already bound
@@ -355,13 +366,12 @@ class AnalysisContextStore:
         except (TypeError, ValueError) as exc:
             return False, f"Malformed tool arguments: {exc}", 400
 
-        with self._lock:
-            ctx = self._contexts.get(analysis_id.strip())
+        with self._edit(analysis_id.strip()) as ctx:
             if not ctx:
                 return False, f"Invalid analysis_id: analysis context '{analysis_id}' not found", 400
 
             if ctx.is_expired:
-                self._contexts.pop(analysis_id.strip(), None)
+                self._discard(analysis_id.strip())
                 return False, f"Expired analysis context: context '{analysis_id}' has expired", 400
 
             if ctx.bound_intent is None:
@@ -391,11 +401,7 @@ class AnalysisContextStore:
 
             # Context is already bound: verify that tool and canonical arguments match exactly
             bound = ctx.bound_intent
-            if (
-                bound.tool_name == norm_tool
-                and bound.canonical_arguments_json == canonical_args
-                and bound.intent_hash == intent_hash
-            ):
+            if bound.tool_name == norm_tool and bound.intent_hash == intent_hash:
                 return True, None, 200
 
             # Intent mismatch detected: identify specific deviation
@@ -425,8 +431,7 @@ class AnalysisContextStore:
 
     def get_bound_approval_id(self, analysis_id: str) -> Optional[str]:
         """Retrieve the approval ID bound to the context's intent, if any."""
-        with self._lock:
-            ctx = self._contexts.get(analysis_id.strip())
+        with self._edit(analysis_id.strip()) as ctx:
             if ctx and ctx.bound_intent:
                 return ctx.bound_intent.approval_id
             return None
@@ -446,12 +451,11 @@ class AnalysisContextStore:
         clean_analysis_id = analysis_id.strip()
         clean_appr_id = approval_id.strip()
 
-        with self._lock:
-            ctx = self._contexts.get(clean_analysis_id)
+        with self._edit(clean_analysis_id) as ctx:
             if not ctx:
                 raise ValueError(f"Analysis context '{analysis_id}' not found")
             if ctx.is_expired:
-                self._contexts.pop(clean_analysis_id, None)
+                self._discard(clean_analysis_id)
                 raise ValueError(f"Analysis context '{analysis_id}' has expired")
             if not ctx.bound_intent:
                 raise ValueError(f"Analysis context '{analysis_id}' has no bound tool intent")
@@ -473,12 +477,11 @@ class AnalysisContextStore:
             raise ValueError("analysis_id must be a non-empty string")
         clean_analysis_id = analysis_id.strip()
 
-        with self._lock:
-            ctx = self._contexts.get(clean_analysis_id)
+        with self._edit(clean_analysis_id) as ctx:
             if not ctx:
                 raise ValueError(f"Analysis context '{analysis_id}' not found")
             if ctx.is_expired:
-                self._contexts.pop(clean_analysis_id, None)
+                self._discard(clean_analysis_id)
                 raise ValueError(f"Analysis context '{analysis_id}' has expired")
             if not ctx.bound_intent:
                 raise ValueError(f"Analysis context '{analysis_id}' has no bound tool intent")

@@ -255,6 +255,29 @@ test('a rate-limited request says when to try again', async () => {
   expect((await screen.findByRole('alert')).textContent).toBe(detail);
 });
 
+test('the dashboard says whether events survive a restart', async () => {
+  const user = userEvent.setup();
+  mockGateway();
+  const { unmount } = render(<App />);
+  await openTab(user, 'Audit Events');
+  expect(await screen.findByText(/held in memory/)).toBeTruthy();
+  unmount();
+  mockGateway({
+    'GET /api/v1/dashboard/events': { ...fixtures.events, storage: 'postgresql', session_only: false },
+    'GET /api/v1/dashboard/overview': { ...fixtures.overview, storage: 'postgresql', session_only: false },
+  });
+  render(<App />);
+  expect(await screen.findByText('stored in total')).toBeTruthy();
+  await openTab(user, 'Audit Events');
+  expect(await screen.findByText(/stored in the database/)).toBeTruthy();
+});
+
+test('an unreachable database is explained', async () => {
+  mockGateway({ 'GET /health': { ...fixtures.health, status: 'degraded', storage_status: 'unavailable' } });
+  render(<App />);
+  expect(await screen.findByText(/cannot reach its database/)).toBeTruthy();
+});
+
 // --- Sign-in ---
 
 test('protected view offers sign-in and loads once signed in', async () => {

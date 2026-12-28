@@ -1,14 +1,16 @@
+from contextlib import contextmanager
 from copy import deepcopy
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 import logging
 import threading
-from typing import Any, Optional
+from typing import Any, Iterator, Optional
 from uuid import uuid4
 
-from backend.app.policies.canonicalization import canonicalize_arguments, validate_ttl
+from backend.app.policies.canonicalization import hash_arguments, validate_ttl
 from backend.app.policies.tool_registry import ToolRiskLevel, UserRole
+from backend.app.privacy.pii_detector import redact_sensitive_data
 
 logger = logging.getLogger("promptshield.approval_manager")
 
@@ -32,7 +34,8 @@ class ApprovalRequest:
 
     approval_id: str
     tool_name: str
-    arguments: dict[str, Any]
+    arguments: Optional[dict[str, Any]]  # None when read from the database, which keeps only the hash
+    arguments_hash: str
     requester_id: str
     requester_role: UserRole
     risk_level: ToolRiskLevel
@@ -68,31 +71,47 @@ class ApprovalRequest:
 _DEFAULT_TTL = object()
 
 
+def _clean_reason(reason: Optional[str]) -> Optional[str]:
+    """Reviewers type this freely, so it can contain anything."""
+    return redact_sensitive_data(reason.replace("\0", "")) if reason else None
+
+
 class ApprovalManager:
     """
     Thread-safe in-memory human approval management workflow.
 
-    LIMITATION NOTICE: This implementation stores approval requests in-memory.
-    Server restarts will clear pending approvals. In production, this must be backed
-    by a durable database with distributed locking and audit persistence.
+    LIMITATION NOTICE: This class keeps approval requests in memory and loses them on restart.
+    With a database configured, the gateway uses DatabaseApprovalManager
+    (backend/app/database/stores.py), which replaces only the storage methods.
     """
+
+    storage = "in_memory"
 
     def __init__(self, default_ttl_seconds: int = 300):
         self.default_ttl_seconds = validate_ttl(default_ttl_seconds, "default_ttl_seconds")
         self._approvals: dict[str, ApprovalRequest] = {}
         self._lock = threading.RLock()
 
-    @staticmethod
-    def _canonicalize_args(args: dict[str, Any]) -> str:
-        """Produce canonical JSON representation of arguments for tamper-evident comparison."""
-        return canonicalize_arguments(args)
+    def _add(self, req: ApprovalRequest) -> None:
+        with self._lock:
+            if len(self._approvals) >= MAX_APPROVALS:
+                # Drop the oldest finished request, or the oldest of all. Using it then fails
+                finished = (k for k, r in self._approvals.items() if r.status != ApprovalStatus.PENDING or r.is_expired)
+                del self._approvals[next(finished, next(iter(self._approvals)))]
+            self._approvals[req.approval_id] = req
 
-    def _get_request_internal(self, approval_id: str) -> Optional[ApprovalRequest]:
-        """Internal lookup returning the mutable reference under self._lock."""
-        req = self._approvals.get(approval_id)
-        if req and req.status == ApprovalStatus.PENDING and req.is_expired:
-            req.status = ApprovalStatus.EXPIRED
-        return req
+    @contextmanager
+    def _edit(self, approval_id: str) -> Iterator[Optional[ApprovalRequest]]:
+        """Give one caller at a time the stored request. Changes made to it are kept."""
+        with self._lock:
+            yield self._approvals.get(approval_id)
+
+    @contextmanager
+    def _open(self, approval_id: str) -> Iterator[Optional[ApprovalRequest]]:
+        with self._edit(approval_id) as req:
+            if req and req.status == ApprovalStatus.PENDING and req.is_expired:
+                req.status = ApprovalStatus.EXPIRED
+            yield req
 
     def _snapshot(self, req: Optional[ApprovalRequest]) -> Optional[ApprovalRequest]:
         """Return a defensive, deep-copied snapshot of an ApprovalRequest record."""
@@ -102,6 +121,7 @@ class ApprovalManager:
             approval_id=req.approval_id,
             tool_name=req.tool_name,
             arguments=deepcopy(req.arguments),
+            arguments_hash=req.arguments_hash,
             requester_id=req.requester_id,
             requester_role=req.requester_role,
             risk_level=req.risk_level,
@@ -125,8 +145,8 @@ class ApprovalManager:
     ) -> ApprovalRequest:
         ttl = self.default_ttl_seconds if ttl_seconds is _DEFAULT_TTL else validate_ttl(ttl_seconds, "ttl_seconds")
 
-        # Validate canonical argument structure before queuing
-        canonicalize_arguments(arguments)
+        # Also validates the argument structure before queuing
+        arguments_hash = hash_arguments(arguments)
 
         now = datetime.now(timezone.utc)
         expires_at = datetime.fromtimestamp(now.timestamp() + ttl, tz=timezone.utc)
@@ -136,6 +156,7 @@ class ApprovalManager:
             approval_id=approval_id,
             tool_name=tool_name,
             arguments=deepcopy(arguments),
+            arguments_hash=arguments_hash,
             requester_id=requester_id,
             requester_role=requester_role,
             risk_level=risk_level,
@@ -143,12 +164,7 @@ class ApprovalManager:
             expires_at=expires_at,
             status=ApprovalStatus.PENDING,
         )
-        with self._lock:
-            if len(self._approvals) >= MAX_APPROVALS:
-                # Drop the oldest finished request, or the oldest of all. Using it then fails
-                finished = (k for k, r in self._approvals.items() if r.status != ApprovalStatus.PENDING or r.is_expired)
-                del self._approvals[next(finished, next(iter(self._approvals)))]
-            self._approvals[approval_id] = req
+        self._add(req)
 
         logger.info(
             "Created approval request: %s for tool '%s' by requester '%s' (expires in %ds)",
@@ -161,8 +177,7 @@ class ApprovalManager:
 
     def get_request(self, approval_id: str) -> Optional[ApprovalRequest]:
         """Return a defensive deep-copied snapshot of an approval request."""
-        with self._lock:
-            req = self._get_request_internal(approval_id)
+        with self._open(approval_id) as req:
             return self._snapshot(req)
 
     def approve(
@@ -172,8 +187,7 @@ class ApprovalManager:
         approver_role: UserRole,
         reason: Optional[str] = None,
     ) -> ApprovalRequest:
-        with self._lock:
-            req = self._get_request_internal(approval_id)
+        with self._open(approval_id) as req:
             if not req:
                 raise KeyError(f"Approval request '{approval_id}' not found")
 
@@ -196,7 +210,7 @@ class ApprovalManager:
             req.status = ApprovalStatus.APPROVED
             req.decided_by = approver_id
             req.decided_at = now
-            req.decision_reason = reason or "Approved by authorized reviewer"
+            req.decision_reason = _clean_reason(reason) or "Approved by authorized reviewer"
 
             logger.info("Approval '%s' APPROVED by '%s' (%s)", approval_id, approver_id, approver_role.value)
             return self._snapshot(req)
@@ -208,8 +222,7 @@ class ApprovalManager:
         approver_role: UserRole,
         reason: Optional[str] = None,
     ) -> ApprovalRequest:
-        with self._lock:
-            req = self._get_request_internal(approval_id)
+        with self._open(approval_id) as req:
             if not req:
                 raise KeyError(f"Approval request '{approval_id}' not found")
 
@@ -224,7 +237,7 @@ class ApprovalManager:
             req.status = ApprovalStatus.REJECTED
             req.decided_by = approver_id
             req.decided_at = now
-            req.decision_reason = reason or "Rejected by authorized reviewer"
+            req.decision_reason = _clean_reason(reason) or "Rejected by authorized reviewer"
 
             logger.info("Approval '%s' REJECTED by '%s' (%s)", approval_id, approver_id, approver_role.value)
             return self._snapshot(req)
@@ -241,8 +254,7 @@ class ApprovalManager:
         Enforces strict parameter and requester binding to prevent approval replay,
         token hijacking, or argument tampering.
         """
-        with self._lock:
-            req = self._get_request_internal(approval_id)
+        with self._open(approval_id) as req:
             if not req:
                 raise KeyError(f"Approval request '{approval_id}' not found")
 
@@ -267,9 +279,7 @@ class ApprovalManager:
                 raise ValueError(f"Approval token bound to '{req.tool_name}', not requested tool '{tool_name}'")
 
             # Verify argument binding using canonical representation
-            expected_canonical = self._canonicalize_args(req.arguments)
-            actual_canonical = self._canonicalize_args(arguments)
-            if expected_canonical != actual_canonical:
+            if req.arguments_hash != hash_arguments(arguments):
                 raise ValueError("Approval token argument mismatch: arguments have been modified since approval")
 
             # Atomic transition to CONSUMED
@@ -297,35 +307,21 @@ class ApprovalManager:
             except ValueError:
                 return [], 0
 
+        # to_dict() explicitly omits the arguments field
+        requests, total = self._list(status_filter, limit, offset)
+        return [r.to_dict() for r in requests], total
+
+    def _list(self, status: Optional[ApprovalStatus], limit: int, offset: int) -> tuple[list[ApprovalRequest], int]:
+        """One page of requests, newest first, and the total number that match."""
         with self._lock:
-            # Refresh expired statuses
-            now = datetime.now(timezone.utc)
             for req in self._approvals.values():
-                if req.status == ApprovalStatus.PENDING and req.expires_at < now:
+                if req.status == ApprovalStatus.PENDING and req.is_expired:
                     req.status = ApprovalStatus.EXPIRED
 
-            # Filter and sort in reverse chronological order (newest first)
-            filtered = list(self._approvals.values())
-            if status_filter:
-                filtered = [r for r in filtered if r.status == status_filter]
-
-            filtered.sort(key=lambda r: r.created_at, reverse=True)
-            total = len(filtered)
-            paginated = filtered[offset : offset + limit]
-
-            # to_dict() explicitly omits the arguments field
-            return [r.to_dict() for r in paginated], total
+            found = [r for r in self._approvals.values() if status in (None, r.status)]
+            found.sort(key=lambda r: r.created_at, reverse=True)
+            return [self._snapshot(r) for r in found[offset : offset + limit]], len(found)
 
     def count_pending(self) -> int:
         """Return the count of active, unexpired pending approvals."""
-        now = datetime.now(timezone.utc)
-        with self._lock:
-            count = 0
-            for req in self._approvals.values():
-                if req.status == ApprovalStatus.PENDING:
-                    if req.expires_at < now:
-                        req.status = ApprovalStatus.EXPIRED
-                    else:
-                        count += 1
-            return count
-
+        return self._list(ApprovalStatus.PENDING, limit=0, offset=0)[1]

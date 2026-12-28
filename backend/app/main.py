@@ -8,11 +8,18 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DataError, SQLAlchemyError
 import uvicorn
 
 from backend.app.api.limits import LimitSettings, RateLimiter, RequestLimitsMiddleware
 from backend.app.api.routes import router
 from backend.app.authorization.identity import IdentityProvider
+from backend.app.database.engine import Database, describe_error
+from backend.app.database.stores import (
+    DatabaseAnalysisContextStore,
+    DatabaseApprovalManager,
+    DatabaseEventStore,
+)
 from backend.app.ml.classifier import PromptClassifier
 from backend.app.monitoring.event_store import EventStore
 from backend.app.monitoring.request_context import RequestIdFilter
@@ -74,6 +81,15 @@ async def lifespan(app: FastAPI):
     app.state.rate_limiter = RateLimiter(LimitSettings.from_env())
     app.state.output_scanner = OutputScanner()
 
+    # So does an unusable database: silently keeping records in memory would lose them
+    database = Database.from_env()
+    if database:
+        database.prepare()
+        logger.info("Records are stored in PostgreSQL for %d days", database.retention_days)
+    else:
+        logger.warning("No database configured: audit events and approvals are lost on restart")
+    app.state.database = database
+
     dataset_path = get_dataset_path()
     classifier: Optional[PromptClassifier] = None
 
@@ -106,7 +122,7 @@ async def lifespan(app: FastAPI):
 
     # Tool authorization and policy enforcement singletons
     tool_registry = ToolRegistry()
-    approval_manager = ApprovalManager()
+    approval_manager = DatabaseApprovalManager(database) if database else ApprovalManager()
     tool_authorizer = ToolAuthorizer(
         registry=tool_registry,
         approval_manager=approval_manager,
@@ -122,12 +138,14 @@ async def lifespan(app: FastAPI):
     app.state.tool_authorizer = tool_authorizer
     app.state.tool_executor = tool_executor
 
-    # Session-scoped analysis context store and audit event store
-    app.state.analysis_context_store = AnalysisContextStore()
-    app.state.event_store = EventStore()
+    # Analysis context store and audit event store
+    app.state.analysis_context_store = DatabaseAnalysisContextStore(database) if database else AnalysisContextStore()
+    app.state.event_store = DatabaseEventStore(database) if database else EventStore()
 
     yield
 
+    if database:
+        database.close()
     logger.info("Shutting down PromptShield AI Security Gateway...")
 
 
@@ -177,6 +195,15 @@ async def describe_validation_error(_request: Request, exc: RequestValidationErr
     """FastAPI's default answer repeats the rejected input, which can hold prompts and secrets."""
     errors = [{"type": e["type"], "loc": e["loc"], "msg": e["msg"]} for e in exc.errors()]
     return JSONResponse(status_code=422, content={"detail": errors})
+
+
+@app.exception_handler(SQLAlchemyError)
+async def describe_database_error(_request: Request, exc: SQLAlchemyError) -> JSONResponse:
+    """Without its records the gateway cannot check or log a decision, so it refuses the request."""
+    if isinstance(exc, DataError):  # a value PostgreSQL cannot hold, such as a null character
+        return JSONResponse(status_code=400, content={"detail": "The request contains an unusable value"})
+    logger.error("Database error: %s", describe_error(exc))
+    return JSONResponse(status_code=503, content={"detail": "Storage is unavailable. Try again shortly"})
 
 
 # Register routes

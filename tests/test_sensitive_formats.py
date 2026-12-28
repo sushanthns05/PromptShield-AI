@@ -123,8 +123,8 @@ def test_document_event_counts_sensitive_findings(client: DashboardASGIClient): 
         json_data={"document_id": "d1", "content": "PAN ABCPE1234F, mail ops@example.com"},
     )
     assert status == 200
-    event = app.state.event_store._events[-1]
-    assert event.metadata["sensitive_findings_count"] == 2
+    [event], _ = app.state.event_store.get_events(limit=1)
+    assert event["metadata"]["sensitive_findings_count"] == 2
 
 
 def test_prompt_text_is_never_logged(client: DashboardASGIClient, caplog):  # noqa: F811

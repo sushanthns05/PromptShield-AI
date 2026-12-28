@@ -7,7 +7,7 @@ from typing import Any, Optional, Union
 import urllib.parse
 
 from backend.app.policies.approval_manager import ApprovalManager, ApprovalStatus
-from backend.app.policies.canonicalization import canonicalize_arguments
+from backend.app.policies.canonicalization import hash_arguments
 from backend.app.policies.tool_registry import ToolRegistry, ToolRiskLevel, UserRole
 from backend.app.rag.context_analyzer import TrustLevel
 
@@ -449,7 +449,7 @@ class ToolAuthorizer:
 
                 # Verify argument integrity against approved arguments using unified canonicalization
                 try:
-                    if canonicalize_arguments(appr_req.arguments) != canonicalize_arguments(arguments):
+                    if appr_req.arguments_hash != hash_arguments(arguments):
                         reasons.append("Denied: Invocation arguments do not match approved parameters")
                         return AuthorizationResult(
                             decision=AuthDecision.DENY,

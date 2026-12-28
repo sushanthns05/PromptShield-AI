@@ -217,9 +217,9 @@ def test_event_and_log_hold_no_reply_text(client: DashboardASGIClient, caplog): 
             "/api/v1/scan-output",
             {"output": f"zebra-marker {AWS_KEY}", "protected_texts": ["yak-marker text"]},
         )
-    event = app.state.event_store._events[-1]
-    assert (event.category, event.decision) == ("OUTPUT_SCAN", "BLOCK")
-    assert event.metadata["findings"] == ["AWS_ACCESS_KEY"]
+    [event], _ = app.state.event_store.get_events(limit=1)
+    assert (event["category"], event["decision"]) == ("OUTPUT_SCAN", "BLOCK")
+    assert event["metadata"]["findings"] == ["AWS_ACCESS_KEY"]
     after = app.state.event_store.get_overview_statistics()
     assert after["outputs_scanned"] == before["outputs_scanned"] + 1
     assert after["privacy_findings"] == before["privacy_findings"] + 1

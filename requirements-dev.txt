@@ -1,0 +1,3 @@
+# Everything the gateway needs, plus a self-contained PostgreSQL for tests/test_database.py
+-r requirements.txt
+pixeltable-pgserver==0.7.2

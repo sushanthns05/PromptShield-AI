@@ -54,6 +54,7 @@ If you prefer to configure the Web Service manually:
 | `PROMPTSHIELD_ALLOWED_ORIGINS` | `https://pomptshieldai.web.app,https://pomptshieldai.firebaseapp.com,http://localhost:3000` | Enables CORS for your Firebase frontend |
 | `PROMPTSHIELD_DATASET_PATH` | `research/datasets/benchmark/splits_grouped/train_grouped.csv` | Classifier training data. Keep this value, or remove the variable, so the live model matches the benchmark |
 | `PROMPTSHIELD_API_KEYS` | JSON list of key hashes | Turns on authentication. Without it any caller can claim any role. See [AUTHENTICATION.md](AUTHENTICATION.md) |
+| `PROMPTSHIELD_DATABASE_URL` | PostgreSQL address | Keeps audit events and approvals across restarts. See below |
 
 5. Click **Create Web Service**.
 
@@ -74,6 +75,8 @@ Once the build finishes and shows `Live`:
      "status": "healthy",
      "classifier_status": "ready",
      "environment": "development_prototype",
+     "storage": "in_memory",
+     "storage_status": "ready",
      "in_memory_storage": true,
      "recent_event_count": 0,
      "auth_mode": "development"
@@ -95,3 +98,17 @@ A free Render service sleeps when idle. The first request can take over a minute
 ### Turning on sign-in
 
 Deploy the current dashboard and backend first, then set `PROMPTSHIELD_API_KEYS` on Render. An older dashboard cannot send a key.
+
+### Adding a database
+
+Any PostgreSQL works. Free plans differ, so check the current terms first. As of December 2026:
+
+- Render deletes a free database [14 days after it expires, which is 30 days after creation](https://render.com/docs/free).
+- [Neon's free plan](https://neon.com/faqs/free-plan-limits-and-quotas) does not expire. It has 1 GB of storage and a monthly compute allowance. If that runs out, the database stops until the next month and the gateway answers `503`.
+
+1. Create the database in a region close to the Render service.
+2. Copy its connection string. It starts with `postgresql://` and should contain `sslmode=require`.
+3. In Render, under **Environment**, add it as `PROMPTSHIELD_DATABASE_URL`. Add nothing around it, such as quotes or `psql`.
+4. After the restart, `/health` should show `"storage": "postgresql"`.
+
+If the address is wrong, the new deploy fails and Render keeps the previous version running. The log says what to correct.

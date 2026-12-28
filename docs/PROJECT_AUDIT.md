@@ -161,8 +161,9 @@ Well covered: approvals, tool authorization, intent binding, event sanitization.
 | 3: detection (S3) | **Implemented and deployed** (commit `47d225d`). Unseen direct injections stopped: 2 of 40 before, 24 of 40 after. The live service runs the measured classifier (confirmed through `/health`). See [DETECTION.md](DETECTION.md) and [RESULTS.md](../research/RESULTS.md) |
 | 4: sensitive data (S6, S8, S9) | **Implemented and deployed** (commit `bb4e1af`). Adds PAN, Aadhaar, private keys, JWTs, bearer tokens, database URLs and international phones, with one shared scoring path. See [SENSITIVE_DATA.md](SENSITIVE_DATA.md). Configurable policy per type is still missing |
 | 5: output scanning | **Implemented and deployed** (commit `dd3ca25`). Redacts or withholds model replies under a policy file. The application must call it. See [OUTPUT_SCANNING.md](OUTPUT_SCANNING.md) |
-| 6: request limits (S5, part of S7) | **Implemented and tested.** Size, time and rate limits, request IDs and response times. See [REQUEST_LIMITS.md](REQUEST_LIMITS.md) |
-| 7-9 | Not started. For S7, in-memory stores are now bounded; persistence and a retention setting remain |
+| 6: request limits (S5, part of S7) | **Implemented and deployed** (commit `6207f4e`). Size, time and rate limits, request IDs and response times. See [REQUEST_LIMITS.md](REQUEST_LIMITS.md) |
+| 7: PostgreSQL (S7) | **Implemented and tested.** Events, approvals and analysis records survive a restart, with migrations and a retention setting. See [DATABASE.md](DATABASE.md) |
+| 8-9 | Not started |
 
 **S11 (High), found and fixed during item 3:** three patterns (email, `IND003`, `IND004`) took time proportional to the square of the input size. A 125 KB request took 80 seconds, so one caller could stall the server. The same input now takes 0.3 seconds. Request size limits (S5) followed in item 6.
 
@@ -174,4 +175,4 @@ Well covered: approvals, tool authorization, intent binding, event sanitization.
 
 **S15 (High), found and fixed during item 6:** identifiers had no length limit and were stored whole, so a few thousand requests with a 1 MB name could exhaust the server's memory. They could also contain line breaks, which allowed forged log lines.
 
-Tests after these changes: 511 backend tests (510 passed; the one failure is the Windows-only message mismatch in section 8) and 28 frontend tests (all passed).
+Tests after these changes: 544 backend tests (543 passed; the one failure is the Windows-only message mismatch in section 8) and 30 frontend tests (all passed).
