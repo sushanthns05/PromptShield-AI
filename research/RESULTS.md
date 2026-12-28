@@ -4,6 +4,8 @@
 
 Raw data: [`results/detection_v2/`](results/detection_v2/). Reproduce with `python research/experiments/run_benchmark.py`. The numbered sections below describe the **earlier** Day 8.5 version, kept for comparison in [`results/day8_5_hardened/`](results/day8_5_hardened/).
 
+The sensitive-data detector was extended on the same day. That changed the classifier's training ID, because it trains on redacted text, but every accuracy figure below stayed the same. The benchmark has no samples of the newly added formats.
+
 ### What changed
 
 Disguised text is normalized before detection, a `REVIEW` decision acts on classifier warnings, and the gateway serves the benchmarked model. See [DETECTION.md](../docs/DETECTION.md).

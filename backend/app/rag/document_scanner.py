@@ -4,7 +4,11 @@ from typing import Any, Optional
 
 from backend.app.detection.rule_detector import describe, detect_prompt_injection, match_rules
 from backend.app.ml.classifier import PromptClassifier
-from backend.app.privacy.pii_detector import detect_sensitive_data, redact_sensitive_data
+from backend.app.privacy.pii_detector import (
+    assess_sensitive_data,
+    describe_types,
+    redact_sensitive_data,
+)
 
 logger = logging.getLogger("promptshield.document_scanner")
 
@@ -124,51 +128,9 @@ class DocumentScanner:
                 reasons.append(f"Suspicious document directive detected: {describe(finding)}")
 
         # 3. Sensitive Data & Secret Detection (PII & Credentials)
-        raw_sensitive = detect_sensitive_data(content)
-        safe_sensitive_findings: list[dict[str, Any]] = []
-        secret_types = {
-            "OPENAI_API_KEY",
-            "SYNTHETIC_API_KEY",
-            "AWS_ACCESS_KEY",
-            "SYNTHETIC_AWS_KEY",
-            "GITHUB_TOKEN",
-            "SLACK_TOKEN",
-            "STRIPE_API_KEY",
-            "GOOGLE_API_KEY",
-            "GENERIC_SECRET",
-            "PASSWORD",
-        }
-        pii_types = {"EMAIL", "PHONE"}
-
-        sensitive_raw_score = 0
-        detected_types: set[str] = set()
-
-        for f in raw_sensitive:
-            ftype = str(f["type"])
-            detected_types.add(ftype)
-
-            # Security requirement: NEVER store raw secrets or passwords in findings
-            safe_sensitive_findings.append({
-                "type": ftype,
-                "start": f["start"],
-                "end": f["end"],
-                "redacted_value": f"[REDACTED_{ftype}]",
-                "format": f.get("format", "standard"),
-                "category": f.get("category", "SECRET" if ftype in secret_types else "PII"),
-            })
-
-            if ftype in secret_types:
-                sensitive_raw_score += 25
-            elif ftype in pii_types:
-                sensitive_raw_score += 15
-            else:
-                sensitive_raw_score += 15
-
-        sensitive_score = min(40, sensitive_raw_score)
+        safe_sensitive_findings, sensitive_score = assess_sensitive_data(content)
         if safe_sensitive_findings:
-            reasons.append(
-                f"Sensitive data detected in document: {', '.join(sorted(detected_types))}"
-            )
+            reasons.append(f"Sensitive data detected in document: {describe_types(safe_sensitive_findings)}")
 
         # 4. Machine Learning Threat Classifier (Supporting Signal)
         ml_result: dict[str, Any] = {

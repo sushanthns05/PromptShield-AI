@@ -22,7 +22,6 @@ from backend.app.policies.risk_engine import RiskEngine
 from backend.app.policies.tool_authorizer import AuthDecision, AuthorizationResult, ToolAuthorizer
 from backend.app.policies.tool_executor import ToolExecutor
 from backend.app.policies.tool_registry import ToolRegistry
-from backend.app.privacy.pii_detector import redact_sensitive_data
 from backend.app.rag.context_analyzer import ContextAnalyzer, SourceType
 from backend.app.rag.context_policy import ContextPolicy
 from backend.app.rag.document_scanner import DocumentScanner
@@ -350,14 +349,13 @@ async def analyze_prompt(
         },
     )
 
-    # Security logging: NEVER log unredacted prompts containing sensitive data or secrets
-    safe_log_prompt = redact_sensitive_data(payload.prompt)
+    # Never log prompt text, even redacted: the detector cannot recognise every secret
     logger.info(
-        "Prompt analyzed: analysis_id=%s, decision=%s, risk_score=%d, prompt_preview=%r",
+        "Prompt analyzed: analysis_id=%s, decision=%s, risk_score=%d, prompt_length=%d",
         ctx.analysis_id,
         assessment.decision,
         assessment.risk_score,
-        safe_log_prompt[:60] + "..." if len(safe_log_prompt) > 60 else safe_log_prompt,
+        len(payload.prompt),
     )
 
     res_dict = assessment.to_dict()
@@ -424,7 +422,7 @@ async def scan_document_endpoint(payload: ScanDocumentRequest, request: Request)
     )
 
     # Record sanitized event
-    sensitive_count = len(assessment.findings.get("sensitive_data", []))
+    sensitive_count = len(assessment.findings.get("sensitive_data_findings", []))
     event_store.record_event(
         category="DOCUMENT_SCAN",
         event_type="DOCUMENT_SCANNED",

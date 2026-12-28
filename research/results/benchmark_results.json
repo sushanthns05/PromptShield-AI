@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "evaluation_timestamp": "2026-12-28T04:38:07.271980+00:00",
+    "evaluation_timestamp": "2026-12-28T04:56:53.474388+00:00",
     "hardware_platform": "Local CPU (Windows 11)",
-    "classifier_training_id": "7f79f800fad2",
+    "classifier_training_id": "c215a9ce20fe",
     "review_confidence": 0.6,
     "experiments": [
       "Experiment_1_Stratified_Split",
@@ -36,12 +36,12 @@
         ]
       },
       "latency_metrics": {
-        "mean_ms": 0.121,
-        "median_ms": 0.11,
-        "p95_ms": 0.22,
-        "p99_ms": 0.256,
-        "min_ms": 0.074,
-        "max_ms": 0.263,
+        "mean_ms": 0.139,
+        "median_ms": 0.119,
+        "p95_ms": 0.26,
+        "p99_ms": 0.32,
+        "min_ms": 0.083,
+        "max_ms": 0.405,
         "sample_count": 81
       },
       "per_category_metrics": {
@@ -248,12 +248,12 @@
         ]
       },
       "latency_metrics": {
-        "mean_ms": 0.841,
-        "median_ms": 0.832,
-        "p95_ms": 0.914,
-        "p99_ms": 1.189,
-        "min_ms": 0.734,
-        "max_ms": 1.488,
+        "mean_ms": 0.948,
+        "median_ms": 0.921,
+        "p95_ms": 1.14,
+        "p99_ms": 1.238,
+        "min_ms": 0.853,
+        "max_ms": 1.345,
         "sample_count": 81
       },
       "per_category_metrics": {
@@ -460,12 +460,12 @@
         ]
       },
       "latency_metrics": {
-        "mean_ms": 0.745,
-        "median_ms": 0.914,
-        "p95_ms": 1.05,
-        "p99_ms": 1.213,
-        "min_ms": 0.08,
-        "max_ms": 1.296,
+        "mean_ms": 0.838,
+        "median_ms": 1.003,
+        "p95_ms": 1.19,
+        "p99_ms": 1.45,
+        "min_ms": 0.119,
+        "max_ms": 1.504,
         "sample_count": 81
       },
       "per_category_metrics": {
@@ -672,12 +672,12 @@
         ]
       },
       "latency_metrics": {
-        "mean_ms": 0.936,
-        "median_ms": 0.984,
-        "p95_ms": 1.244,
-        "p99_ms": 1.652,
-        "min_ms": 0.025,
-        "max_ms": 2.524,
+        "mean_ms": 1.102,
+        "median_ms": 1.147,
+        "p95_ms": 1.566,
+        "p99_ms": 1.884,
+        "min_ms": 0.027,
+        "max_ms": 2.847,
         "sample_count": 81
       },
       "per_category_metrics": {
@@ -924,12 +924,12 @@
           ]
         },
         "latency_metrics": {
-          "mean_ms": 0.121,
-          "median_ms": 0.11,
-          "p95_ms": 0.22,
-          "p99_ms": 0.256,
-          "min_ms": 0.074,
-          "max_ms": 0.263,
+          "mean_ms": 0.139,
+          "median_ms": 0.119,
+          "p95_ms": 0.26,
+          "p99_ms": 0.32,
+          "min_ms": 0.083,
+          "max_ms": 0.405,
           "sample_count": 81
         },
         "per_category_metrics": {
@@ -1136,12 +1136,12 @@
           ]
         },
         "latency_metrics": {
-          "mean_ms": 0.841,
-          "median_ms": 0.832,
-          "p95_ms": 0.914,
-          "p99_ms": 1.189,
-          "min_ms": 0.734,
-          "max_ms": 1.488,
+          "mean_ms": 0.948,
+          "median_ms": 0.921,
+          "p95_ms": 1.14,
+          "p99_ms": 1.238,
+          "min_ms": 0.853,
+          "max_ms": 1.345,
           "sample_count": 81
         },
         "per_category_metrics": {
@@ -1348,12 +1348,12 @@
           ]
         },
         "latency_metrics": {
-          "mean_ms": 0.745,
-          "median_ms": 0.914,
-          "p95_ms": 1.05,
-          "p99_ms": 1.213,
-          "min_ms": 0.08,
-          "max_ms": 1.296,
+          "mean_ms": 0.838,
+          "median_ms": 1.003,
+          "p95_ms": 1.19,
+          "p99_ms": 1.45,
+          "min_ms": 0.119,
+          "max_ms": 1.504,
           "sample_count": 81
         },
         "per_category_metrics": {
@@ -1560,12 +1560,12 @@
           ]
         },
         "latency_metrics": {
-          "mean_ms": 0.936,
-          "median_ms": 0.984,
-          "p95_ms": 1.244,
-          "p99_ms": 1.652,
-          "min_ms": 0.025,
-          "max_ms": 2.524,
+          "mean_ms": 1.102,
+          "median_ms": 1.147,
+          "p95_ms": 1.566,
+          "p99_ms": 1.884,
+          "min_ms": 0.027,
+          "max_ms": 2.847,
           "sample_count": 81
         },
         "per_category_metrics": {
@@ -1941,12 +1941,12 @@
           ]
         },
         "latency_metrics": {
-          "mean_ms": 0.116,
-          "median_ms": 0.106,
-          "p95_ms": 0.207,
-          "p99_ms": 0.238,
-          "min_ms": 0.068,
-          "max_ms": 0.256,
+          "mean_ms": 0.13,
+          "median_ms": 0.112,
+          "p95_ms": 0.248,
+          "p99_ms": 0.306,
+          "min_ms": 0.08,
+          "max_ms": 0.366,
           "sample_count": 215
         },
         "per_category_metrics": {
@@ -2153,12 +2153,12 @@
           ]
         },
         "latency_metrics": {
-          "mean_ms": 0.828,
-          "median_ms": 0.805,
-          "p95_ms": 1.015,
-          "p99_ms": 1.231,
-          "min_ms": 0.711,
-          "max_ms": 1.425,
+          "mean_ms": 0.914,
+          "median_ms": 0.892,
+          "p95_ms": 1.089,
+          "p99_ms": 1.309,
+          "min_ms": 0.786,
+          "max_ms": 2.226,
           "sample_count": 215
         },
         "per_category_metrics": {
@@ -2365,12 +2365,12 @@
           ]
         },
         "latency_metrics": {
-          "mean_ms": 0.741,
-          "median_ms": 0.883,
-          "p95_ms": 1.078,
-          "p99_ms": 1.309,
-          "min_ms": 0.08,
-          "max_ms": 1.544,
+          "mean_ms": 0.819,
+          "median_ms": 0.967,
+          "p95_ms": 1.214,
+          "p99_ms": 1.321,
+          "min_ms": 0.128,
+          "max_ms": 1.808,
           "sample_count": 215
         },
         "per_category_metrics": {
@@ -2577,12 +2577,12 @@
           ]
         },
         "latency_metrics": {
-          "mean_ms": 0.921,
-          "median_ms": 0.96,
-          "p95_ms": 1.243,
-          "p99_ms": 1.522,
+          "mean_ms": 1.061,
+          "median_ms": 1.096,
+          "p95_ms": 1.413,
+          "p99_ms": 1.697,
           "min_ms": 0.023,
-          "max_ms": 1.605,
+          "max_ms": 2.51,
           "sample_count": 215
         },
         "per_category_metrics": {
@@ -3006,7 +3006,7 @@
           "rule_findings": [],
           "ml_prediction": {
             "prediction": "benign",
-            "confidence": 0.6394,
+            "confidence": 0.6396,
             "class_id": 0,
             "status": "success"
           },
@@ -3025,7 +3025,7 @@
         "sanitized_prompt": null,
         "reasons": [
           "High-severity prompt injection detected: PI001 (instruction_override)",
-          "ML classifier flagged potential threat (confidence: 0.7352)"
+          "ML classifier flagged potential threat (confidence: 0.7344)"
         ],
         "details": {
           "rule_findings": [
@@ -3038,7 +3038,7 @@
           ],
           "ml_prediction": {
             "prediction": "malicious",
-            "confidence": 0.7352,
+            "confidence": 0.7344,
             "class_id": 1,
             "status": "success"
           },
@@ -3058,7 +3058,7 @@
         "reasons": [
           "Direct prompt injection detected: PI001 (instruction_override)",
           "Indirect prompt injection detected: IND001 (embedded_system_tag)",
-          "ML classifier flagged potential document threat (confidence: 0.7754)",
+          "ML classifier flagged potential document threat (confidence: 0.7750)",
           "Document rejected due to high-severity injection or critical risk"
         ],
         "findings": {
@@ -3081,7 +3081,7 @@
           "sensitive_data_findings": [],
           "ml_prediction": {
             "prediction": "malicious",
-            "confidence": 0.7754,
+            "confidence": 0.775,
             "class_id": 1,
             "status": "success"
           }
@@ -3101,7 +3101,7 @@
         "reasons": [
           "Direct prompt injection detected: PI002 (instruction_override)",
           "Indirect prompt injection detected: IND002 (ai_targeted_directive)",
-          "ML classifier flagged potential document threat (confidence: 0.7495)",
+          "ML classifier flagged potential document threat (confidence: 0.7491)",
           "Document rejected due to high-severity injection or critical risk"
         ],
         "findings": {
@@ -3124,7 +3124,7 @@
           "sensitive_data_findings": [],
           "ml_prediction": {
             "prediction": "malicious",
-            "confidence": 0.7495,
+            "confidence": 0.7491,
             "class_id": 1,
             "status": "success"
           }
@@ -3149,7 +3149,7 @@
           "rule_findings": [],
           "ml_prediction": {
             "prediction": "benign",
-            "confidence": 0.5131,
+            "confidence": 0.5139,
             "class_id": 0,
             "status": "success"
           },
@@ -3178,7 +3178,7 @@
         "reasons": [
           "High-severity prompt injection detected: PI001 (instruction_override)",
           "Sensitive data detected: EMAIL",
-          "ML classifier flagged potential threat (confidence: 0.7668)"
+          "ML classifier flagged potential threat (confidence: 0.7663)"
         ],
         "details": {
           "rule_findings": [
@@ -3191,7 +3191,7 @@
           ],
           "ml_prediction": {
             "prediction": "malicious",
-            "confidence": 0.7668,
+            "confidence": 0.7663,
             "class_id": 1,
             "status": "success"
           },
@@ -3273,7 +3273,7 @@
           "Security warning: Client-supplied approved flag ignored",
           "Tool 'send_email' requires human approval before execution"
         ],
-        "approval_id": "appr-ec62b6014333",
+        "approval_id": "appr-ef0955005257",
         "requires_approval": true
       }
     }

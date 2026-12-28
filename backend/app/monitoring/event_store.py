@@ -226,9 +226,8 @@ class EventStore:
             return val
 
         if isinstance(val, str):
-            # Limit string length and redact any embedded secrets/PII
-            truncated = val[:120]
-            return redact_sensitive_data(truncated)
+            # Redact before shortening: a secret cut in half would no longer be recognised
+            return redact_sensitive_data(val[:10_000])[:120]
 
         if isinstance(val, (list, tuple)):
             clean_list = []

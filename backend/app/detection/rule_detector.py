@@ -3,6 +3,7 @@ import re
 from typing import Any, NotRequired, TypedDict
 
 from backend.app.detection.normalizer import normalize
+from backend.app.privacy.pii_detector import redact_sensitive_data
 
 
 class Detection(TypedDict):
@@ -87,7 +88,8 @@ def match_rules(rules: list[dict[str, str]], text: str) -> list[Detection]:
             "rule_id": rule["rule_id"],
             "category": rule["category"],
             "severity": rule["severity"],
-            "matched_pattern": match.group(0),
+            # A match can span a secret that sits next to the attack
+            "matched_pattern": redact_sensitive_data(match.group(0)),
         }
         if disguised:
             finding["disguise"] = ", ".join(readable.disguises) or "punctuation"
