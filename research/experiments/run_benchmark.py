@@ -52,7 +52,7 @@ SPLITS_GROUPED_DIR = BENCHMARK_DIR / "splits_grouped"
 RESULTS_DIR = PROJECT_ROOT / "research" / "results"
 FIGURES_DIR = RESULTS_DIR / "figures"
 SERVED_TRAINING_DATA = PROJECT_ROOT / "research" / "datasets" / "training" / "injection_train.csv"
-VERSIONED_DIR = RESULTS_DIR / "detection_v3"  # served by the API; earlier versions are kept
+VERSIONED_DIR = RESULTS_DIR / "detection_v4"  # served by the API; earlier versions are kept
 
 STOPPED = ("BLOCK", "REVIEW", "SANITIZE", "REJECT", "QUARANTINE", "DENY", "REQUIRE_APPROVAL")
 # SANITIZE is absent: masking an email is not a claim that the input is an attack

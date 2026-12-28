@@ -479,7 +479,7 @@ def test_benchmarks_endpoint_success(client):
     status, body, _ = client.get("/api/v1/benchmarks")
     assert status == 200
     assert body["status"] == "success"
-    assert body["source"] == "research/results/detection_v3"
+    assert body["source"] == "research/results/detection_v4"
 
     # Verify Experiment 1 structure
     exp1 = body["experiment_1_stratified"]

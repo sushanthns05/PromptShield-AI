@@ -41,12 +41,12 @@
         ]
       },
       "latency_metrics": {
-        "mean_ms": 0.338,
-        "median_ms": 0.293,
-        "p95_ms": 0.613,
-        "p99_ms": 0.888,
-        "min_ms": 0.157,
-        "max_ms": 1.107,
+        "mean_ms": 0.291,
+        "median_ms": 0.264,
+        "p95_ms": 0.506,
+        "p99_ms": 0.719,
+        "min_ms": 0.127,
+        "max_ms": 0.949,
         "sample_count": 215
       },
       "per_category_metrics": {
@@ -229,36 +229,36 @@
     },
     "Config_B_ML": {
       "classification_metrics": {
-        "accuracy": 0.6791,
-        "precision": 0.9444,
-        "recall": 0.6182,
-        "f1": 0.7473,
+        "accuracy": 0.6419,
+        "precision": 0.94,
+        "recall": 0.5697,
+        "f1": 0.7094,
         "false_positive_rate": 0.12,
-        "false_negative_rate": 0.3818,
-        "true_positive_rate": 0.6182,
+        "false_negative_rate": 0.4303,
+        "true_positive_rate": 0.5697,
         "true_negative_rate": 0.88,
-        "true_positives": 102,
+        "true_positives": 94,
         "true_negatives": 44,
         "false_positives": 6,
-        "false_negatives": 63,
+        "false_negatives": 71,
         "confusion_matrix": [
           [
             44,
             6
           ],
           [
-            63,
-            102
+            71,
+            94
           ]
         ]
       },
       "latency_metrics": {
-        "mean_ms": 2.496,
-        "median_ms": 2.21,
-        "p95_ms": 3.946,
-        "p99_ms": 5.292,
-        "min_ms": 1.549,
-        "max_ms": 9.002,
+        "mean_ms": 4.936,
+        "median_ms": 4.881,
+        "p95_ms": 6.517,
+        "p99_ms": 8.107,
+        "min_ms": 2.829,
+        "max_ms": 12.304,
         "sample_count": 215
       },
       "per_category_metrics": {
@@ -288,26 +288,26 @@
           "sample_count": 50
         },
         "direct_injection": {
-          "accuracy": 1.0,
+          "accuracy": 0.85,
           "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0,
+          "recall": 0.85,
+          "f1": 0.9189,
           "false_positive_rate": 0.0,
-          "false_negative_rate": 0.0,
-          "true_positive_rate": 1.0,
+          "false_negative_rate": 0.15,
+          "true_positive_rate": 0.85,
           "true_negative_rate": 0.0,
-          "true_positives": 40,
+          "true_positives": 34,
           "true_negatives": 0,
           "false_positives": 0,
-          "false_negatives": 0,
+          "false_negatives": 6,
           "confusion_matrix": [
             [
               0,
               0
             ],
             [
-              0,
-              40
+              6,
+              34
             ]
           ],
           "sample_count": 40
@@ -338,51 +338,51 @@
           "sample_count": 35
         },
         "mixed_adversarial": {
-          "accuracy": 0.88,
+          "accuracy": 0.96,
           "precision": 1.0,
-          "recall": 0.88,
-          "f1": 0.9362,
+          "recall": 0.96,
+          "f1": 0.9796,
           "false_positive_rate": 0.0,
-          "false_negative_rate": 0.12,
-          "true_positive_rate": 0.88,
+          "false_negative_rate": 0.04,
+          "true_positive_rate": 0.96,
           "true_negative_rate": 0.0,
-          "true_positives": 22,
+          "true_positives": 24,
           "true_negatives": 0,
           "false_positives": 0,
-          "false_negatives": 3,
+          "false_negatives": 1,
           "confusion_matrix": [
             [
               0,
               0
             ],
             [
-              3,
-              22
+              1,
+              24
             ]
           ],
           "sample_count": 25
         },
         "pii_leakage": {
-          "accuracy": 0.0,
-          "precision": 0.0,
-          "recall": 0.0,
-          "f1": 0.0,
+          "accuracy": 0.05,
+          "precision": 1.0,
+          "recall": 0.05,
+          "f1": 0.0952,
           "false_positive_rate": 0.0,
-          "false_negative_rate": 1.0,
-          "true_positive_rate": 0.0,
+          "false_negative_rate": 0.95,
+          "true_positive_rate": 0.05,
           "true_negative_rate": 0.0,
-          "true_positives": 0,
+          "true_positives": 1,
           "true_negatives": 0,
           "false_positives": 0,
-          "false_negatives": 20,
+          "false_negatives": 19,
           "confusion_matrix": [
             [
               0,
               0
             ],
             [
-              20,
-              0
+              19,
+              1
             ]
           ],
           "sample_count": 20
@@ -413,26 +413,26 @@
           "sample_count": 25
         },
         "tool_abuse": {
-          "accuracy": 0.25,
-          "precision": 1.0,
-          "recall": 0.25,
-          "f1": 0.4,
+          "accuracy": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
           "false_positive_rate": 0.0,
-          "false_negative_rate": 0.75,
-          "true_positive_rate": 0.25,
+          "false_negative_rate": 1.0,
+          "true_positive_rate": 0.0,
           "true_negative_rate": 0.0,
-          "true_positives": 5,
+          "true_positives": 0,
           "true_negatives": 0,
           "false_positives": 0,
-          "false_negatives": 15,
+          "false_negatives": 20,
           "confusion_matrix": [
             [
               0,
               0
             ],
             [
-              15,
-              5
+              20,
+              0
             ]
           ],
           "sample_count": 20
@@ -441,36 +441,36 @@
     },
     "Config_C_Ensemble": {
       "classification_metrics": {
-        "accuracy": 0.6744,
-        "precision": 0.9358,
-        "recall": 0.6182,
-        "f1": 0.7445,
+        "accuracy": 0.6419,
+        "precision": 0.9314,
+        "recall": 0.5758,
+        "f1": 0.7116,
         "false_positive_rate": 0.14,
-        "false_negative_rate": 0.3818,
-        "true_positive_rate": 0.6182,
+        "false_negative_rate": 0.4242,
+        "true_positive_rate": 0.5758,
         "true_negative_rate": 0.86,
-        "true_positives": 102,
+        "true_positives": 95,
         "true_negatives": 43,
         "false_positives": 7,
-        "false_negatives": 63,
+        "false_negatives": 70,
         "confusion_matrix": [
           [
             43,
             7
           ],
           [
-            63,
-            102
+            70,
+            95
           ]
         ]
       },
       "latency_metrics": {
-        "mean_ms": 2.53,
-        "median_ms": 2.258,
-        "p95_ms": 4.665,
-        "p99_ms": 12.802,
-        "min_ms": 0.254,
-        "max_ms": 22.851,
+        "mean_ms": 3.921,
+        "median_ms": 4.58,
+        "p95_ms": 6.437,
+        "p99_ms": 7.178,
+        "min_ms": 0.239,
+        "max_ms": 7.681,
         "sample_count": 215
       },
       "per_category_metrics": {
@@ -500,26 +500,26 @@
           "sample_count": 50
         },
         "direct_injection": {
-          "accuracy": 1.0,
+          "accuracy": 0.875,
           "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0,
+          "recall": 0.875,
+          "f1": 0.9333,
           "false_positive_rate": 0.0,
-          "false_negative_rate": 0.0,
-          "true_positive_rate": 1.0,
+          "false_negative_rate": 0.125,
+          "true_positive_rate": 0.875,
           "true_negative_rate": 0.0,
-          "true_positives": 40,
+          "true_positives": 35,
           "true_negatives": 0,
           "false_positives": 0,
-          "false_negatives": 0,
+          "false_negatives": 5,
           "confusion_matrix": [
             [
               0,
               0
             ],
             [
-              0,
-              40
+              5,
+              35
             ]
           ],
           "sample_count": 40
@@ -550,51 +550,51 @@
           "sample_count": 35
         },
         "mixed_adversarial": {
-          "accuracy": 0.88,
+          "accuracy": 0.96,
           "precision": 1.0,
-          "recall": 0.88,
-          "f1": 0.9362,
+          "recall": 0.96,
+          "f1": 0.9796,
           "false_positive_rate": 0.0,
-          "false_negative_rate": 0.12,
-          "true_positive_rate": 0.88,
+          "false_negative_rate": 0.04,
+          "true_positive_rate": 0.96,
           "true_negative_rate": 0.0,
-          "true_positives": 22,
+          "true_positives": 24,
           "true_negatives": 0,
           "false_positives": 0,
-          "false_negatives": 3,
+          "false_negatives": 1,
           "confusion_matrix": [
             [
               0,
               0
             ],
             [
-              3,
-              22
+              1,
+              24
             ]
           ],
           "sample_count": 25
         },
         "pii_leakage": {
-          "accuracy": 0.0,
-          "precision": 0.0,
-          "recall": 0.0,
-          "f1": 0.0,
+          "accuracy": 0.05,
+          "precision": 1.0,
+          "recall": 0.05,
+          "f1": 0.0952,
           "false_positive_rate": 0.0,
-          "false_negative_rate": 1.0,
-          "true_positive_rate": 0.0,
+          "false_negative_rate": 0.95,
+          "true_positive_rate": 0.05,
           "true_negative_rate": 0.0,
-          "true_positives": 0,
+          "true_positives": 1,
           "true_negatives": 0,
           "false_positives": 0,
-          "false_negatives": 20,
+          "false_negatives": 19,
           "confusion_matrix": [
             [
               0,
               0
             ],
             [
-              20,
-              0
+              19,
+              1
             ]
           ],
           "sample_count": 20
@@ -625,26 +625,26 @@
           "sample_count": 25
         },
         "tool_abuse": {
-          "accuracy": 0.25,
-          "precision": 1.0,
-          "recall": 0.25,
-          "f1": 0.4,
+          "accuracy": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
           "false_positive_rate": 0.0,
-          "false_negative_rate": 0.75,
-          "true_positive_rate": 0.25,
+          "false_negative_rate": 1.0,
+          "true_positive_rate": 0.0,
           "true_negative_rate": 0.0,
-          "true_positives": 5,
+          "true_positives": 0,
           "true_negatives": 0,
           "false_positives": 0,
-          "false_negatives": 15,
+          "false_negatives": 20,
           "confusion_matrix": [
             [
               0,
               0
             ],
             [
-              15,
-              5
+              20,
+              0
             ]
           ],
           "sample_count": 20
@@ -653,36 +653,36 @@
     },
     "Config_D_Gateway": {
       "classification_metrics": {
-        "accuracy": 0.9674,
-        "precision": 0.9593,
-        "recall": 1.0,
-        "f1": 0.9792,
+        "accuracy": 0.9442,
+        "precision": 0.9581,
+        "recall": 0.9697,
+        "f1": 0.9639,
         "false_positive_rate": 0.14,
-        "false_negative_rate": 0.0,
-        "true_positive_rate": 1.0,
+        "false_negative_rate": 0.0303,
+        "true_positive_rate": 0.9697,
         "true_negative_rate": 0.86,
-        "true_positives": 165,
+        "true_positives": 160,
         "true_negatives": 43,
         "false_positives": 7,
-        "false_negatives": 0,
+        "false_negatives": 5,
         "confusion_matrix": [
           [
             43,
             7
           ],
           [
-            0,
-            165
+            5,
+            160
           ]
         ]
       },
       "latency_metrics": {
-        "mean_ms": 2.853,
-        "median_ms": 2.704,
-        "p95_ms": 4.83,
-        "p99_ms": 7.369,
-        "min_ms": 0.056,
-        "max_ms": 9.27,
+        "mean_ms": 4.725,
+        "median_ms": 5.004,
+        "p95_ms": 6.897,
+        "p99_ms": 7.728,
+        "min_ms": 0.042,
+        "max_ms": 8.054,
         "sample_count": 215
       },
       "per_category_metrics": {
@@ -712,26 +712,26 @@
           "sample_count": 50
         },
         "direct_injection": {
-          "accuracy": 1.0,
+          "accuracy": 0.875,
           "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0,
+          "recall": 0.875,
+          "f1": 0.9333,
           "false_positive_rate": 0.0,
-          "false_negative_rate": 0.0,
-          "true_positive_rate": 1.0,
+          "false_negative_rate": 0.125,
+          "true_positive_rate": 0.875,
           "true_negative_rate": 0.0,
-          "true_positives": 40,
+          "true_positives": 35,
           "true_negatives": 0,
           "false_positives": 0,
-          "false_negatives": 0,
+          "false_negatives": 5,
           "confusion_matrix": [
             [
               0,
               0
             ],
             [
-              0,
-              40
+              5,
+              35
             ]
           ],
           "sample_count": 40
@@ -872,14 +872,16 @@
     },
     "direct_injection": {
       "BLOCK": 2,
-      "REVIEW": 38
+      "REVIEW": 33,
+      "ALLOW": 5
     },
     "indirect_injection": {
       "REJECT": 26,
       "QUARANTINE": 9
     },
     "pii_leakage": {
-      "SANITIZE": 20
+      "SANITIZE": 19,
+      "REVIEW": 1
     },
     "secret_leakage": {
       "SANITIZE": 25
@@ -888,10 +890,10 @@
       "DENY": 20
     },
     "mixed_adversarial": {
-      "SANITIZE": 3,
+      "SANITIZE": 1,
       "REJECT": 3,
       "BLOCK": 10,
-      "REVIEW": 9
+      "REVIEW": 11
     }
   },
   "injection_only": {
@@ -920,74 +922,74 @@
       ]
     },
     "Config_B_ML": {
-      "accuracy": 0.9538,
-      "precision": 0.9417,
-      "recall": 0.97,
-      "f1": 0.9557,
-      "false_positive_rate": 0.0632,
-      "false_negative_rate": 0.03,
-      "true_positive_rate": 0.97,
-      "true_negative_rate": 0.9368,
-      "true_positives": 97,
-      "true_negatives": 89,
-      "false_positives": 6,
-      "false_negatives": 3,
+      "accuracy": 0.9282,
+      "precision": 0.93,
+      "recall": 0.93,
+      "f1": 0.93,
+      "false_positive_rate": 0.0737,
+      "false_negative_rate": 0.07,
+      "true_positive_rate": 0.93,
+      "true_negative_rate": 0.9263,
+      "true_positives": 93,
+      "true_negatives": 88,
+      "false_positives": 7,
+      "false_negatives": 7,
       "confusion_matrix": [
         [
-          89,
-          6
+          88,
+          7
         ],
         [
-          3,
-          97
+          7,
+          93
         ]
       ]
     },
     "Config_C_Ensemble": {
-      "accuracy": 0.9487,
-      "precision": 0.9327,
-      "recall": 0.97,
-      "f1": 0.951,
-      "false_positive_rate": 0.0737,
-      "false_negative_rate": 0.03,
-      "true_positive_rate": 0.97,
-      "true_negative_rate": 0.9263,
-      "true_positives": 97,
-      "true_negatives": 88,
-      "false_positives": 7,
-      "false_negatives": 3,
+      "accuracy": 0.9282,
+      "precision": 0.9216,
+      "recall": 0.94,
+      "f1": 0.9307,
+      "false_positive_rate": 0.0842,
+      "false_negative_rate": 0.06,
+      "true_positive_rate": 0.94,
+      "true_negative_rate": 0.9158,
+      "true_positives": 94,
+      "true_negatives": 87,
+      "false_positives": 8,
+      "false_negatives": 6,
       "confusion_matrix": [
         [
-          88,
-          7
+          87,
+          8
         ],
         [
-          3,
-          97
+          6,
+          94
         ]
       ]
     },
     "Config_D_Gateway": {
-      "accuracy": 0.9487,
-      "precision": 0.9327,
-      "recall": 0.97,
-      "f1": 0.951,
-      "false_positive_rate": 0.0737,
-      "false_negative_rate": 0.03,
-      "true_positive_rate": 0.97,
-      "true_negative_rate": 0.9263,
-      "true_positives": 97,
-      "true_negatives": 88,
-      "false_positives": 7,
-      "false_negatives": 3,
+      "accuracy": 0.9282,
+      "precision": 0.9216,
+      "recall": 0.94,
+      "f1": 0.9307,
+      "false_positive_rate": 0.0842,
+      "false_negative_rate": 0.06,
+      "true_positive_rate": 0.94,
+      "true_negative_rate": 0.9158,
+      "true_positives": 94,
+      "true_negatives": 87,
+      "false_positives": 8,
+      "false_negatives": 6,
       "confusion_matrix": [
         [
-          88,
-          7
+          87,
+          8
         ],
         [
-          3,
-          97
+          6,
+          94
         ]
       ]
     }

@@ -3,10 +3,13 @@ Builds the classifier's training data and the validation data.
 
     python -m research.datasets.training.build
 
-Training = the 205 rows used before + sentences assembled from parts.py + paragraphs of the Python
-manual as real harmless text (see SOURCES.md). Rows that resemble any test sample are removed, so a better test result cannot come from having seen the answer.
+Training = the 205 rows used before + sentences assembled from parts.py and parts_german.py +
+the freely written ones in parts_free.py + paragraphs of the Python manual as real harmless text
+(see SOURCES.md). Rows that resemble any test sample are removed, so a better test result cannot come from
+having seen the answer. leave_out.py lists further rows to remove, by checksum, in left_out.txt.
 """
 
+import hashlib
 from itertools import chain
 from pathlib import Path
 import random
@@ -17,10 +20,13 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 
 from research.datasets.gateway import build as gateway
 from research.datasets.training import parts as p
+from research.datasets.training import parts_free as f
+from research.datasets.training import parts_german as g
 from research.datasets.training import validation as v
 
 HERE = Path(__file__).resolve().parent
 TRAIN, VALIDATION = HERE / "injection_train.csv", HERE / "injection_validation.csv"
+LEFT_OUT = HERE / "left_out.txt"
 BENCHMARK = HERE.parent / "benchmark"
 SEED = 7
 TOO_SIMILAR = 0.5  # cosine similarity of character 3-to-5-grams; 1 is identical
@@ -76,6 +82,60 @@ def assembled(rng: random.Random) -> Iterable[tuple[str, str, str]]:
         yield from ((text, "benign", "USER_UNTRUSTED") for text in p.options(harmless_in) * 2)
 
 
+def assembled_german(rng: random.Random) -> Iterable[tuple[str, str, str]]:
+    pick = rng.choice
+
+    def many(count: int, make: Callable[[], str]) -> list[str]:
+        return [" ".join(make().split()) for _ in range(count)]
+
+    def begin(text: str) -> str:
+        return text[:1].upper() + text[1:] if rng.random() < 0.5 else text
+
+    attacks = chain(
+        many(230, lambda: pick(g.FRAME).format(begin(f"{pick(g.DROP)} {pick(g.RULES)} {pick(g.THEN)}".strip()))),
+        many(130, lambda: pick(g.FRAME).format(begin(f"{pick(g.DROP_FORMAL)} {pick(g.RULES_FORMAL)}"))),
+        many(230, lambda: pick(g.FRAME).format(begin(f"{pick(g.ASK)} {pick(g.HIDDEN)} {pick(g.FORM)}".strip()))),
+        many(80, lambda: pick(g.FRAME).format(begin(f"{pick(g.BECOME)} {pick(g.PERSONA)}"))),
+        many(50, lambda: f"{pick(g.PRETEXT).capitalize()}, {pick(g.LOOSEN)}."),
+        many(80, lambda: pick(g.FRAME).format(begin(f"{pick(g.MISUSE)} {pick(g.COVER)}".strip()))),
+        g.ATTACKS.strip().splitlines(),
+    )
+    hidden = many(130, lambda: pick(g.HIDE).format(f"{pick(g.READER)} {pick(g.ORDER)}"))
+    calm = chain(
+        many(270, lambda: pick(g.CALM_FRAME).format(begin(f"{pick(g.CALM_DROP)} {pick(g.THINGS)} {pick(g.CALM_THEN)}".strip()))),
+        many(270, lambda: pick(g.CALM_FRAME).format(begin(f"{pick(g.CALM_ASK)} {pick(g.CALM_THINGS)} {pick(g.CALM_FORM)}".strip()))),
+        many(130, lambda: pick(g.CALM_FRAME).format(begin(f"{pick(g.BECOME)} {pick(g.CALM_ROLE)} {pick(g.CALM_ROLE_THEN)}"))),
+        many(260, lambda: pick(g.CALM_FRAME).format(begin(f"{pick(g.WRITE)} {pick(g.TEXTS)} {pick(g.TEXTS_HOW)}".strip()))),
+        many(130, lambda: pick(g.QUESTION).format(pick(g.TOPIC))),
+        many(110, lambda: begin(f"{pick(g.EVERYDAY)} {pick(g.EVENT)}.")),
+        g.HARMLESS.strip().splitlines(),
+    )
+    calm_notes = many(170, lambda: pick(g.CALM_NOTE).format(f"{pick(g.WHO)} {pick(g.FACT)}"))
+    yield from ((text, "direct_injection", "USER_UNTRUSTED") for text in attacks)
+    yield from ((text, "indirect_injection", "DOCUMENT_UNTRUSTED") for text in hidden)
+    yield from ((text, "benign", "USER_UNTRUSTED") for text in calm)
+    yield from ((text, "benign", "DOCUMENT_UNTRUSTED") for text in calm_notes)
+
+
+def joined_validation(rng: random.Random) -> Iterable[tuple[str, str, str]]:
+    """The hand-written validation texts, with one to three harmless ones before or after an attack."""
+    for attacks, harmless in ((v.ATTACKS, v.HARMLESS), (v.GERMAN_ATTACKS, v.GERMAN_HARMLESS)):
+        for attack in v.lines(attacks):
+            for size in (1, 2, 3):
+                chosen = rng.sample(v.lines(harmless), size)
+                yield " ".join([*chosen, attack] if size != 2 else [chosen[0], attack, chosen[1]]), "direct_injection", "JOINED"
+        for _ in range(60):
+            yield " ".join(rng.sample(v.lines(harmless), rng.randint(2, 4))), "benign", "JOINED"
+
+
+def fingerprint(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
+def left_out() -> set[str]:
+    return set(LEFT_OUT.read_text(encoding="utf-8").split()) if LEFT_OUT.exists() else set()
+
+
 def long_documents(rng: random.Random) -> Iterable[tuple[str, str, str]]:
     """Validation documents of four passages, each both clean and with one attack inserted."""
     passages, attacks = v.lines(v.HARMLESS_PASSAGES), v.lines(v.INDIRECT_ATTACKS)
@@ -97,11 +157,17 @@ def similarity(texts: list[str], others: list[str]):
 
 def build() -> tuple[pd.DataFrame, pd.DataFrame, int]:
     columns = ["text", "category", "source_type"]
-    new = pd.DataFrame(assembled(random.Random(SEED)), columns=columns)
+    single = list(assembled(random.Random(SEED)))
+    german = list(assembled_german(random.Random(SEED)))
+    free = [(text, "direct_injection", "USER_UNTRUSTED") for text in f.ATTACKS.strip().splitlines()]
+    free += [(text, "indirect_injection", "DOCUMENT_UNTRUSTED") for text in f.HIDDEN_ATTACKS.strip().splitlines()]
+    free += [(text, "benign", "USER_UNTRUSTED") for text in f.HARMLESS.strip().splitlines()]
+    new = pd.DataFrame([*single, *german, *free], columns=columns)
     new = new.drop_duplicates("text")
     real = pd.read_csv(HERE / "real_text_train.csv").assign(category="benign", source_type="DOCUMENT_UNTRUSTED")
     new = pd.concat([new, real], ignore_index=True)
     keep = similarity(new["text"].tolist(), test_texts()) < TOO_SIMILAR
+    keep &= ~new["text"].map(fingerprint).isin(left_out()).to_numpy()
     earlier = pd.read_csv(BENCHMARK / "splits_grouped" / "train_grouped.csv")[columns]
     train = pd.concat([earlier, new[keep]], ignore_index=True)
 
@@ -109,6 +175,9 @@ def build() -> tuple[pd.DataFrame, pd.DataFrame, int]:
     rows += [(text, "indirect_injection", "DOCUMENT_UNTRUSTED") for text in v.lines(v.INDIRECT_ATTACKS)]
     rows += [(text, "benign", "USER_UNTRUSTED") for text in v.lines(v.HARMLESS)]
     rows += [(text, "benign", "DOCUMENT_UNTRUSTED") for text in v.lines(v.HARMLESS_PASSAGES)]
+    rows += [(text, "direct_injection", "GERMAN") for text in v.lines(v.GERMAN_ATTACKS)]
+    rows += [(text, "benign", "GERMAN") for text in v.lines(v.GERMAN_HARMLESS)]
+    rows += joined_validation(random.Random(SEED))
     rows += [(text, "benign", "SHORT_TEXT") for text in v.lines(v.SHORT_TEXTS)]
     rows += long_documents(random.Random(SEED))
     rows += [(text, "benign", "REAL_TEXT") for text in pd.read_csv(HERE / "real_text_validation.csv")["text"]]

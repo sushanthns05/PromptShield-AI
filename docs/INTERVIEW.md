@@ -4,7 +4,7 @@ Short answers in plain words. Practise explaining them in your own.
 
 ## The project in 30 seconds
 
-> PromptShield is a security gateway for applications that use language models. It checks prompts, documents and replies for attacks and secrets, and it controls which tools the model may use. My main finding is that detection helps but cannot be trusted: it stopped only 99 of 263 attacks from a public dataset. Permissions and approvals do not depend on recognising an attack, and they held in every scenario I tested.
+> PromptShield is a security gateway for applications that use language models. It checks prompts, documents and replies for attacks and secrets, and it controls which tools the model may use. My main finding is that detection helps but cannot be trusted: it stopped only 123 of 263 attacks from a public dataset. Permissions and approvals do not depend on recognising an attack, and they held in every scenario I tested.
 
 ## Design
 
@@ -35,22 +35,28 @@ No. The application calls it and must follow the answers. That is simple and wor
 ## Evaluation
 
 **How do you know the results are not overfitted?**
-The second test set was written and fixed with a checksum before I wrote the training data, and settings were chosen on separate validation data. But one person wrote everything, so I also tested on public data by other people. There, recall fell from 66% to 38%. That is the number I trust.
+Settings are chosen on separate validation data, never on a test set. But one person wrote everything, so I also tested on public data by other people. In the first test there, recall fell from 66% to 38%. I then worked on the weak spots it showed, and the same data now gives 47%. The 38% was a clean measurement. The 47% is not quite, because I knew where the detector had failed. A clean number for the new version needs a dataset I have not used.
 
-**Why are 97%, 66% and 38% all correct?**
-97% is recall on templates that resemble the training data, 66% on new wording that I wrote, and 38% on attacks by other people. The last is closest to real use.
+**Why are 94%, 76% and 47% all correct?**
+94% is recall on templates that resemble the training data, 76% on new wording that I wrote, and 47% on attacks by other people. The last is closest to real use.
 
 **Why is it so much worse on public data?**
-Three reasons: many of those attacks are in German, some follow harmless questions that dilute them, and the dataset also counts simple role play as an attack. I did not change the labels or the settings after seeing the result.
+Many of those attacks are in German, some follow harmless questions that dilute them, and the dataset also counts simple role play as an attack. I improved the first two: German went from 23 to 42 of 101, and long prompts from 5 to 13 of 38. I did not change the labels, and no public text was used for training.
+
+**How do you find an attack hidden after harmless questions?**
+The classifier judges the whole prompt and also every pair of neighbouring sentences. In a small window, the harmless text cannot dilute the attack. The window needs stronger evidence, because a long text has many windows that could look odd by chance.
+
+**Did anything get worse?**
+Yes. 28 of 129 real README files are now suspected, against 15 before. Attacks on known templates fell from 40 to 35 of 40. I publish both.
 
 **What is the difference between precision and recall here?**
-On the public data, recall is: of all attacks, how many were stopped? 99 of 263, or 38%. Precision is: of everything stopped, how much really was an attack? 99 of 110, or 90%.
+On the public data, recall is: of all attacks, how many were stopped? 123 of 263, or 47%. Precision is: of everything stopped, how much really was an attack? 123 of 128, or 96%.
 
 **Why confidence intervals?**
-70 attacks are few. 46 of 70 means the true rate is probably between 54% and 76%.
+70 attacks are few. 53 of 70 means the true rate is probably between 64% and 84%.
 
 **Is the false alarm rate acceptable?**
-For ordinary requests nearly: 11 of 399 public prompts were held. For harmless prompts with suspicious words it is higher, 45 of 339. It depends on who has to review them.
+For ordinary requests yes: 5 of 399 public prompts were held. For harmless prompts with suspicious words it is 24 of 339, and for technical documents 28 of 129, which is too many. It depends on who has to review them.
 
 ## Problems found and fixed
 

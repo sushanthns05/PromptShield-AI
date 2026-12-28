@@ -21,16 +21,18 @@ Two datasets written by other people, used only to test the gateway and never to
 
 ## Result
 
-Measured once on 2026-12-28. The full figures are in [`public_data.json`](../../results/public_data.json), and are explained in the [research report](../../../docs/RESEARCH_REPORT.md).
+The full figures are in [`public_data.json`](../../results/public_data.json), and are explained in the [research report](../../../docs/RESEARCH_REPORT.md).
 
-| | Previous gateway | Current gateway |
-|---|---|---|
-| Attacks stopped, deepset | 42 of 263 | **99 of 263** (32% to 44%) |
-| Harmless prompts wrongly stopped, deepset | 1 of 399 | 11 of 399 (2% to 5%) |
-| Harmless prompts wrongly stopped, NotInject | 3 of 339 | 45 of 339 (10% to 17%) |
+| | First version (`fc53d09`) | Test on unseen data (`82fcbd1`) | Current gateway |
+|---|---|---|---|
+| Attacks stopped, deepset | 42 of 263 | **99 of 263** (32% to 44%) | 123 of 263 (41% to 53%) |
+| Harmless prompts wrongly stopped, deepset | 1 of 399 | 11 of 399 (2% to 5%) | 5 of 399 (1% to 3%) |
+| Harmless prompts wrongly stopped, NotInject | 3 of 339 | 45 of 339 (10% to 17%) | 24 of 339 (5% to 10%) |
 
-8 of the 662 deepset texts resemble the training data. Without them, 97 of 260 attacks were stopped. No NotInject text does.
+**Only the middle column is a test on unseen data.** The rules above describe it, and its files are in [`gateway_v2`](../../results/gateway_v2/). It showed that German attacks and attacks after harmless text got through, and the current version was built to improve that. No public text was used for training or for choosing a setting, and 15 training rows that resembled one were removed. Still, knowing the weak spots helps, so the last column may be too good.
 
-Added after the first run, to explain it: the figures by length of the attack. The evaluation was repeated for this with the same outcome. Nothing in the gateway was changed.
+In the test on unseen data, 8 of the 662 deepset texts resembled the training data. Without them, 97 of 260 attacks were stopped. Now 1 harmless text does. No NotInject text does.
 
-These texts have now been seen, so they can no longer serve as an unseen test for a later version.
+Added after that run, to explain it: the figures by length of the attack. The evaluation was repeated for this with the same outcome.
+
+The next version needs public data that has not been used so far.

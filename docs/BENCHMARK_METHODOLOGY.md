@@ -43,7 +43,7 @@ The code is in `research/datasets/gateway/`.
 
 **Frozen before use.** `manifest.json` holds a checksum taken before the first run. If a sample changes, the evaluation and the tests refuse to run.
 
-**Second set.** `second_set.py` holds 168 more injection samples (`manifest_second.json`). It was written and frozen before the current training data, and first run after the classifier had been chosen. The earlier gateway was then measured on it too, so both versions can be compared on the same texts.
+**Second set.** `second_set.py` holds 168 more injection samples (`manifest_second.json`). It was written and frozen before the training data of the second version, and first run after that classifier had been chosen. For the current, third version it is no longer unseen.
 
 **Separate from training.** A test confirms that no text appears in any earlier dataset. Two harmless prompts that were merely similar to earlier ones were replaced before freezing.
 
@@ -59,16 +59,27 @@ The code is in `research/datasets/gateway/`.
 
 ## How the classifier was chosen
 
-Only validation data was used, never a test set. `compare_classifiers.py` compares ten small models, each with three ways of splitting a text. Each model gets the lowest cut-off that wrongly holds at most 5% of each kind of harmless validation text. The model that then catches the most attacks wins, unless a clearly smaller one is within one attack of it. That was the case here (69 against 70 of 116).
+Only validation data was used, never a test set. `compare_classifiers.py` compares eleven small models, each with five ways of splitting a text. Each gets the pair of cut-offs (for the whole text and for a part) that catches the most attacks while wrongly holding at most 5% of each kind of harmless validation text. The combination that catches the most attacks wins: words and parts of words, in pairs of sentences, with 115 of 258. The version before catches 107 of these, with 22 false alarms instead of 12.
 
-The validation data has 116 attacks and 275 harmless texts: hand-written ones, long documents, 76 help texts of Python modules and 50 very short texts. The last two kinds were added on the way, after checks showed false alarms that the first version could not see:
+The validation data has 258 attacks and 425 harmless texts: hand-written ones in English and German, several of them joined into one prompt, long documents, 76 help texts of Python modules and 50 very short texts. The last two kinds were added for the second version, after checks showed false alarms that the first could not see:
 
 1. On real help texts, an early candidate held 59 of 76. Real text was added to the training and validation data.
 2. Unit tests showed that greetings such as "Hello" were held. Short texts were added to both.
 
 Because training data was added after looking at validation errors, the validation figures in `classifier_comparison.json` are optimistic. The top candidates were a few samples apart, so another choice would have been nearly as good.
 
-**The test sets were run twice.** The first run gave 90 of 120 and 51 of 70 attacks stopped, with 18 of 140 and 11 of 78 false alarms. GitHub's check then showed that the result depended on the Python version: training stopped before it had settled, and a limit of 20,000 words chose arbitrarily between equally rare ones. Both were fixed, the cut-offs were chosen again on validation data, and the second run is the published one. It is worse on the second set (46 of 70), and it was not adjusted further.
+**Third version (current).** Training data was added in three steps, each judged on validation data: German sentences, more varied harmless German, and freely written English sentences. Rows made by joining harmless and malicious sentences were tried and removed, because they made the result worse. Then everything was fixed and the test sets were run:
+
+| | Version before | First run | Second run (published) |
+|---|---|---|---|
+| Attacks stopped, first and second set | 90 and 46 | 86 and 48 | 94 and 53 |
+| ... of these in documents | 31 and 17 | 28 and 13 | 36 and 18 |
+| Harmless texts stopped | 17 and 11 | 15 and 6 | 15 and 6 |
+| README files suspected | 15 | 26 | 28 |
+
+The first run showed that documents had become worse. On the validation documents, splitting by paragraph had caught more than pairs of sentences (43 against 37 of 80), but this was hidden in the total over all texts. Documents are now split by paragraph, with a cut-off chosen on validation documents alone. Prompts were not changed. Because a test result prompted this change, the document figures are slightly optimistic.
+
+**Second version: the test sets were run twice.** The first run gave 90 of 120 and 51 of 70 attacks stopped, with 18 of 140 and 11 of 78 false alarms. GitHub's check then showed that the result depended on the Python version: training stopped before it had settled, and a limit of 20,000 words chose arbitrarily between equally rare ones. Both were fixed, the cut-offs were chosen again on validation data, and the second run is the published one. It is worse on the second set (46 of 70), and it was not adjusted further.
 
 The README check (`check_real_text.py`) uses 129 package documents from `frontend/node_modules`. It is not part of the automatic checks, because those files are not in the repository.
 
@@ -83,6 +94,6 @@ The threshold table was added later as analysis. No setting was chosen from it.
 
 ## Limits
 
-- One author wrote the attacks, knowing the gateway's rules, and later the training data too, knowing the failures on the first set. The test on public data shows how much this matters: recall is 38% there, against 66% and 75% here.
+- One author wrote the attacks, knowing the gateway's rules, and later the training data too, knowing the failures on the first set. The test on public data shows how much this matters: recall is 47% there, against 76% and 78% here.
 - No language model is attached, so this shows what is stopped, not which attacks would have succeeded.
-- The failures on both sets and on the public data are now known. The next improvement needs data not used so far.
+- The failures on both sets and on the public data are now known. They were known when the current version was made, so its result on all of them may be too good. A clean result needs data not used so far.

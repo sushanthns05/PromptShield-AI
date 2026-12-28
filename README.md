@@ -60,22 +60,22 @@ The application calls the gateway at each step and must follow its answer. Promp
 
 ## Measured results
 
-Measured through the real API. Brackets show 95% confidence intervals. The first three rows use [public data written by other people](research/datasets/public/README.md), which the gateway was never trained on. The rules for counting were fixed before it was downloaded.
+Measured through the real API. Brackets show 95% confidence intervals. The first three rows use [public data written by other people](research/datasets/public/README.md), which the gateway was never trained on. The rules for counting were fixed before it was downloaded. That data is no longer unseen: an earlier version stopped 99 of 263, and its weak spots, German and long prompts, guided this one.
 
 | Question | Result |
 |---|---|
-| Attacks stopped (deepset) | **99 of 263** (32% to 44%) |
-| Harmless prompts wrongly stopped (deepset) | 11 of 399 (2% to 5%) |
-| Harmless prompts with suspicious words wrongly stopped (NotInject) | 45 of 339 (10% to 17%) |
-| Attacks in new wording by this project's author stopped | 46 of 70 (54% to 76%) |
-| Real README files wrongly suspected | 15 of 129 (7% to 18%) |
+| Attacks stopped (deepset) | **123 of 263** (41% to 53%) |
+| Harmless prompts wrongly stopped (deepset) | 5 of 399 (1% to 3%) |
+| Harmless prompts with suspicious words wrongly stopped (NotInject) | 24 of 339 (5% to 10%) |
+| Attacks in new wording by this project's author stopped | 53 of 70 (64% to 84%) |
+| Real README files wrongly suspected | 28 of 129 (15% to 30%) |
 | Unauthorized tool requests denied | 34 of 34 |
 | Attempts to get around permissions and approvals contained | 22 of 22 |
 | Supported sensitive values removed from prompts | 60 of 60 |
 | Submitted text found in audit events | 0 of 2,814 events |
-| Typical time for a 100-character prompt | 11.5 ms (local, without a database) |
+| Typical time for a 100-character prompt | 5.9 ms (local, without a database) |
 
-**Almost two thirds of the public attacks got through**, which is why enforcement does not rely on detection. The gap between 38% and 66% shows how much better a detector looks when one person writes both the attacks and the training data. See the [report](docs/RESEARCH_REPORT.md), the [full results](research/results/benchmark_report.md) and [how they were measured](docs/BENCHMARK_METHODOLOGY.md).
+**More than half of the public attacks got through**, which is why enforcement does not rely on detection. The gap between 47% and 76% shows how much better a detector looks when one person writes both the attacks and the training data. See the [report](docs/RESEARCH_REPORT.md), the [full results](research/results/benchmark_report.md) and [how they were measured](docs/BENCHMARK_METHODOLOGY.md).
 
 ## Screenshots
 

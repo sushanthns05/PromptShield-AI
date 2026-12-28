@@ -24,7 +24,7 @@ from research.experiments.run_gateway_evaluation import (
 )
 
 OUTPUT = RESULTS / "public_data.json"
-PREVIOUS = RESULTS / "gateway_v1" / "public_data.json"  # the gateway of commit fc53d09 on the same texts
+PREVIOUS = RESULTS / "gateway_v2" / "public_data.json"  # the gateway of commit 8477ec9 on the same texts
 SIZE_LIMIT = 100_000
 LENGTHS = {"under_100": 100, "100_to_299": 300, "300_to_999": 1000, "1000_or_more": float("inf")}  # characters
 GERMAN = set(
@@ -110,8 +110,10 @@ def main(argv: list[str]) -> int:
         found = differences(json.loads(OUTPUT.read_text(encoding="utf-8"))["outcomes"], outcomes)
         print("\n".join(found) if found else "The outcomes match the published results")
         return bool(found)
+    before = json.loads(PREVIOUS.read_text(encoding="utf-8"))["outcomes"]
     output = {"evaluated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "outcomes": outcomes,
-              "previous_gateway": json.loads(PREVIOUS.read_text(encoding="utf-8"))}
+              "previous_gateway": {"classifier_training_id": before["classifier_training_id"],
+                                   **{name: before[name]["all"] for name in fetch.SOURCES}}}
     OUTPUT.write_text(json.dumps(output, indent=2) + "\n", encoding="utf-8", newline="\n")
     for name in fetch.SOURCES:
         full = outcomes[name]["all"]

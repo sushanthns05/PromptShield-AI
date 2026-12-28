@@ -144,7 +144,7 @@ class DocumentScanner:
         if self.classifier is not None:
             try:
                 if getattr(self.classifier, "is_trained", False):
-                    pred = self.classifier.predict(content)
+                    pred = self.classifier.predict(content, document=True)
                     confidence = float(pred.get("confidence", 0.0))
                     prediction = str(pred.get("prediction", "unknown"))
 

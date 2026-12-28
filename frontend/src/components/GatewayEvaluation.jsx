@@ -105,7 +105,8 @@ export default function GatewayEvaluation({ data }) {
           ].map(([label, before, after]) => [label, count(before), count(after), range(after)])}
         />
         <p className="text-xs text-slate-400">
-          The best guide to real use. Of attacks containing German,{' '}
+          The best guide to real use, but no longer unseen: the results before showed what to improve, so the
+          results after may be too good. Of attacks containing German,{' '}
           {count(pub.deepset.by_language.german.attacks_stopped)} were stopped.
         </p>
       </Panel>
@@ -120,9 +121,8 @@ export default function GatewayEvaluation({ data }) {
           })}
         />
         <p className="text-xs text-slate-400">
-          Results are better here because one author wrote both these attacks and the training data. The second set
-          was fixed on {data.second_set.dataset.frozen_at.slice(0, 10)}, before the current training data was written.
-          The tables below use the larger first set.
+          Results are better here because one author wrote both these attacks and the training data. The failures on
+          both sets were known when the current classifier was made. The tables below use the larger first set.
         </p>
       </Panel>
 
