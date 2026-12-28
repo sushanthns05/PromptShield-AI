@@ -69,6 +69,23 @@ test('analysis shows decision, classifier confidence and findings', async () => 
   expect(screen.getByText('Sensitive data: EMAIL')).toBeTruthy();
 });
 
+test('a prompt held for review says a person should check it', async () => {
+  const user = userEvent.setup();
+  const [finding] = fixtures.analyzeReview.details.rule_findings;
+  mockGateway({
+    'POST /api/v1/analyze': {
+      ...fixtures.analyzeReview,
+      details: { ...fixtures.analyzeReview.details, rule_findings: [{ ...finding, disguise: 'encoded_text' }] },
+    },
+  });
+  render(<App />);
+  await openTab(user, 'Playground');
+  await user.click(screen.getByRole('button', { name: 'Analyze Runtime Threat' }));
+  expect(await screen.findByText('DECISION: REVIEW')).toBeTruthy();
+  expect(screen.getByText(/A person should check this prompt/)).toBeTruthy();
+  expect(screen.getByText('PI005: role manipulation (medium), disguised with encoded text')).toBeTruthy();
+});
+
 test('empty prompt cannot be submitted and failures are shown', async () => {
   const user = userEvent.setup();
   mockGateway({ 'POST /api/v1/analyze': fail });
@@ -239,10 +256,31 @@ test('benchmark table shows exactly what the API returned', async () => {
 
   const categories = screen.getByRole('table', { name: 'Attacks stopped by category' });
   const direct = d.per_category_metrics.direct_injection;
-  expect(within(categories).getByText(`${direct.true_positives} of ${direct.sample_count}`)).toBeTruthy();
+  const held = altered.experiment_2_grouped_ood.gateway_decisions.direct_injection.REVIEW;
+  expect(
+    within(categories).getByText(`${direct.true_positives} of ${direct.sample_count} (${held} held for review)`)
+  ).toBeTruthy();
+
+  const everyday = altered.everyday_benign_evaluation.USER_UNTRUSTED;
+  expect(
+    screen.getByText(`Everyday messages wrongly stopped: ${everyday.stopped} of ${everyday.sample_count}`)
+  ).toBeTruthy();
 
   await user.click(screen.getByRole('button', { name: 'Same templates as training' }));
   expect(screen.getByText(/^81 synthetic samples/)).toBeTruthy();
+});
+
+test('says whether the running classifier is the measured one', async () => {
+  const user = userEvent.setup();
+  mockGateway();
+  const { unmount } = render(<App />);
+  await openTab(user, 'Benchmarks');
+  expect(await screen.findByText(/uses the classifier measured/)).toBeTruthy();
+  unmount();
+  mockGateway({ 'GET /health': { ...fixtures.health, classifier_training_id: undefined } });
+  render(<App />);
+  await openTab(user, 'Benchmarks');
+  expect(await screen.findByText(/uses a different classifier/)).toBeTruthy();
 });
 
 test('no benchmark numbers appear when results cannot be loaded', async () => {

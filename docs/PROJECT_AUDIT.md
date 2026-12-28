@@ -156,8 +156,11 @@ Well covered: approvals, tool authorization, intent binding, event sanitization.
 
 | Item | Status |
 |---|---|
-| 1: authentication (S1, S2, S4) | **Implemented and tested in the backend.** See [AUTHENTICATION.md](AUTHENTICATION.md). Not yet deployed, and takes effect only once `PROMPTSHIELD_API_KEYS` is set. S2 is fixed only in that mode; S4 is fixed in every mode |
-| 2: dashboard | **Repaired and tested; not yet deployed.** Every integration in section 6 is fixed, benchmark figures come from the API, and key sign-in works. Checked in a browser against a local gateway requiring sign-in and against the live backend |
-| 3-9 | Not started |
+| 1: authentication (S1, S2, S4) | **Implemented and deployed**, but takes effect only once `PROMPTSHIELD_API_KEYS` is set on Render. See [AUTHENTICATION.md](AUTHENTICATION.md). S4 is fixed in every mode |
+| 2: dashboard | **Repaired and deployed.** Every integration in section 6 is fixed and benchmark figures come from the API |
+| 3: detection (S3) | **Implemented and tested; not yet deployed.** Unseen direct injections stopped: 2 of 40 before, 24 of 40 after. See [DETECTION.md](DETECTION.md) and [RESULTS.md](../research/RESULTS.md) |
+| 4-9 | Not started |
 
-Tests after these changes: 274 backend tests (273 passed; the one failure is the Windows-only message mismatch in section 8) and 20 frontend tests (all passed). `tests/test_frontend_contract.py` fails if the dashboard and backend drift apart again.
+**S11 (High), found and fixed during item 3:** three patterns (email, `IND003`, `IND004`) took time proportional to the square of the input size. A 125 KB request took 80 seconds, so one caller could stall the server. The same input now takes 0.3 seconds. Request size limits (S5) are still missing.
+
+Tests after these changes: 318 backend tests (317 passed; the one failure is the Windows-only message mismatch in section 8) and 22 frontend tests (all passed).

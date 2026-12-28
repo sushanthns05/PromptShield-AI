@@ -18,6 +18,11 @@ const EXPERIMENTS = [
 // The stored results have four decimals; show them unrounded
 const metric = (value) => value.toFixed(4);
 
+const TEST_SET_LABELS = {
+  USER_UNTRUSTED: 'Everyday messages',
+  DOCUMENT_UNTRUSTED: 'Ordinary documents',
+};
+
 const headClass = 'py-2.5 px-3 font-medium';
 const cellClass = 'py-2.5 px-3 text-slate-300';
 
@@ -73,6 +78,46 @@ function Experiment({ data }) {
             </tbody>
           </table>
         </div>
+        <p className="text-xs text-slate-400">
+          The classifier looks only for injection. Personal data, secrets and tool calls count as malicious here
+          but are handled by other layers, so B and C miss them by design.
+        </p>
+      </section>
+
+      <section className="rounded-2xl glass-panel p-5 border border-slate-800 space-y-4">
+        <h3 className="text-sm font-semibold text-white">Injection only</h3>
+        <div className="overflow-x-auto">
+          <table aria-label="Injection only" className="w-full text-left text-xs font-mono">
+            <thead className="bg-slate-900 text-slate-400 border-b border-slate-800">
+              <tr>
+                {['Configuration', 'Precision', 'Recall', 'F1', 'False-positive rate'].map((h) => (
+                  <th key={h} scope="col" className={headClass}>
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800/60">
+              {CONFIGURATIONS.map(([id, label]) => {
+                const m = data.injection_only[id];
+                return (
+                  <tr key={id}>
+                    <th scope="row" className="py-2.5 px-3 font-sans font-medium text-slate-200">
+                      {label}
+                    </th>
+                    <td className={cellClass}>{metric(m.precision)}</td>
+                    <td className={cellClass}>{metric(m.recall)}</td>
+                    <td className={cellClass}>{metric(m.f1)}</td>
+                    <td className={cellClass}>{metric(m.false_positive_rate)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-xs text-slate-400">
+          Positive: injection attempts. Negative: benign text and messages containing personal data or secrets.
+        </p>
       </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -94,6 +139,7 @@ function Experiment({ data }) {
                   </th>
                   <td className={cellClass}>
                     {m.true_positives} of {m.sample_count}
+                    {data.gateway_decisions[name].REVIEW > 0 && ` (${data.gateway_decisions[name].REVIEW} held for review)`}
                   </td>
                   <td className={m.recall < 0.5 ? 'py-2.5 px-3 text-rose-400 font-bold' : cellClass}>
                     {metric(m.recall)}
@@ -133,7 +179,42 @@ function Experiment({ data }) {
   );
 }
 
-export default function Benchmarks() {
+/** Checks that do not depend on which test split is selected. */
+function ExtraChecks({ everyday, disguised }) {
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <section className="rounded-2xl glass-panel p-5 border border-slate-800 space-y-4">
+        <h3 className="text-sm font-semibold text-white">Unseen injections, disguised</h3>
+        <table aria-label="Disguised attacks stopped" className="w-full text-left text-xs font-mono">
+          <tbody className="divide-y divide-slate-800/60">
+            {Object.entries(disguised).map(([name, m]) => (
+              <tr key={name}>
+                <th scope="row" className="py-2 px-3 font-sans font-medium text-slate-200">
+                  {name === 'none' ? 'No disguise' : name.replaceAll('_', ' ')}
+                  {!m.handled_by_design && ' (not handled)'}
+                </th>
+                <td className="py-2 px-3 text-slate-300">
+                  {m.stopped} of {m.sample_count}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+      <section className="rounded-2xl glass-panel p-5 border border-slate-800 space-y-4 text-xs text-slate-300">
+        <h3 className="text-sm font-semibold text-white">False alarms on everyday text</h3>
+        {Object.entries(everyday).map(([source, m]) => (
+          <p key={source}>
+            {TEST_SET_LABELS[source]} wrongly stopped: {m.stopped} of {m.sample_count}
+          </p>
+        ))}
+        <p className="text-slate-400">Written for this project and held out from training and tuning.</p>
+      </section>
+    </div>
+  );
+}
+
+export default function Benchmarks({ health }) {
   const [benchmarks, setBenchmarks] = useState(null);
   const [experiment, setExperiment] = useState(EXPERIMENTS[0][0]);
   const [loading, setLoading] = useState(false);
@@ -169,10 +250,19 @@ export default function Benchmarks() {
             {benchmarks &&
               ` Run ${new Date(benchmarks.metadata.evaluation_timestamp).toLocaleDateString()} on ${benchmarks.metadata.hardware_platform}.`}
           </p>
-          <p className="text-xs text-amber-300 mt-1">
-            The benchmark trains its own classifier on a larger dataset than the running gateway uses, so live
-            ML results are weaker than configurations B and C.
-          </p>
+          {benchmarks && health && (
+            <p
+              className={`text-xs mt-1 ${
+                health.classifier_training_id === benchmarks.metadata.classifier_training_id
+                  ? 'text-emerald-300'
+                  : 'text-amber-300'
+              }`}
+            >
+              {health.classifier_training_id === benchmarks.metadata.classifier_training_id
+                ? 'The running gateway uses the classifier measured under "Unseen attack templates".'
+                : 'The running gateway uses a different classifier, so live results will differ from these.'}
+            </p>
+          )}
         </div>
         <button
           onClick={loadBenchmarks}
@@ -206,6 +296,10 @@ export default function Benchmarks() {
             ))}
           </div>
           <Experiment data={benchmarks[experiment]} />
+          <ExtraChecks
+            everyday={benchmarks.everyday_benign_evaluation}
+            disguised={benchmarks.disguised_attack_evaluation}
+          />
         </>
       )}
     </div>

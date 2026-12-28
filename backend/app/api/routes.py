@@ -35,6 +35,7 @@ router = APIRouter()
 class DecisionEnum(str, Enum):
     ALLOW = "ALLOW"
     SANITIZE = "SANITIZE"
+    REVIEW = "REVIEW"
     BLOCK = "BLOCK"
 
 
@@ -66,6 +67,7 @@ class RuleFindingItem(BaseModel):
     category: str
     severity: str
     matched_pattern: str
+    disguise: Optional[str] = None
 
 
 class MLPredictionItem(BaseModel):
@@ -259,6 +261,7 @@ async def health(
     return {
         "status": "healthy" if is_trained else "degraded",
         "classifier_status": "ready" if is_trained else "unavailable",
+        "classifier_training_id": getattr(classifier, "training_id", None),
         "environment": "development_prototype",
         "in_memory_storage": True,
         "recent_event_count": event_count,
@@ -293,7 +296,7 @@ async def analyze_prompt(
 ):
     """
     Analyze an incoming prompt for prompt injection, privacy violations, and malicious intent.
-    Enforces security policies to ALLOW, SANITIZE, or BLOCK the request.
+    Enforces security policies to ALLOW, SANITIZE, REVIEW (hold for a human) or BLOCK the request.
     Generates and stores a server-controlled AnalysisContext with a unique analysis_id.
 
     Open to callers without a key, but their context is bound to the reserved 'anonymous'
@@ -1137,17 +1140,17 @@ async def list_tools_registry(request: Request):
 @router.get("/api/v1/benchmarks", tags=["Dashboard"])
 async def get_benchmarks():
     """
-    Retrieve empirical Day 8.5 hardened benchmark evaluation results.
-    Loads actual machine-readable artifacts from research/results/day8_5_hardened/.
+    Retrieve the current benchmark evaluation results.
+    Loads actual machine-readable artifacts from research/results/detection_v2/.
     Paths are resolved server-side relative to the project root.
     """
     project_root = Path(__file__).resolve().parents[3]
-    bench_dir = project_root / "research" / "results" / "day8_5_hardened"
+    bench_dir = project_root / "research" / "results" / "detection_v2"
 
     if not bench_dir.exists():
         raise HTTPException(
             status_code=503,
-            detail="Benchmark artifacts directory not found: research/results/day8_5_hardened",
+            detail="Benchmark artifacts directory not found: research/results/detection_v2",
         )
 
     results_file = bench_dir / "benchmark_results.json"
@@ -1182,7 +1185,7 @@ async def get_benchmarks():
 
     return {
         "status": "success",
-        "source": "research/results/day8_5_hardened",
+        "source": "research/results/detection_v2",
         "metadata": bench_results.get("metadata", {}),
         "metrics_summary_table": summary_rows,
         "confusion_matrices": confusion_matrices,
@@ -1192,6 +1195,8 @@ async def get_benchmarks():
             "category_counts": strat_results.get("category_counts", {}),
             "label_counts": strat_results.get("label_counts", {}),
             "configurations": strat_results.get("configurations", {}),
+            "gateway_decisions": strat_results.get("gateway_decisions", {}),
+            "injection_only": strat_results.get("injection_only", {}),
             "pii_secret_evaluation": strat_results.get("pii_secret_evaluation", {}),
             "tool_policy_evaluation": strat_results.get("tool_policy_evaluation", {}),
         },
@@ -1201,8 +1206,12 @@ async def get_benchmarks():
             "category_counts": group_results.get("category_counts", {}),
             "label_counts": group_results.get("label_counts", {}),
             "configurations": group_results.get("configurations", {}),
+            "gateway_decisions": group_results.get("gateway_decisions", {}),
+            "injection_only": group_results.get("injection_only", {}),
             "pii_secret_evaluation": group_results.get("pii_secret_evaluation", {}),
             "tool_policy_evaluation": group_results.get("tool_policy_evaluation", {}),
         },
+        "everyday_benign_evaluation": bench_results.get("everyday_benign_evaluation", {}),
+        "disguised_attack_evaluation": bench_results.get("disguised_attack_evaluation", {}),
         "adversarial_scenarios_evaluation": bench_results.get("adversarial_scenarios_evaluation", {}),
     }

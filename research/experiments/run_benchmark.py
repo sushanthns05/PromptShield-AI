@@ -20,6 +20,7 @@ import json
 import logging
 import os
 from pathlib import Path
+import platform
 import sys
 import time
 from typing import Any, Optional
@@ -30,8 +31,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from backend.app.detection.rule_detector import detect_prompt_injection
-from backend.app.ml.classifier import PromptClassifier
+from backend.app.detection.rule_detector import detect_prompt_injection, match_rules
+from backend.app.ml.classifier import INJECTION_CATEGORIES, REVIEW_CONFIDENCE, PromptClassifier
 from backend.app.policies.risk_engine import RiskEngine
 from backend.app.policies.tool_authorizer import AuthDecision, ToolAuthorizer, validate_safe_path
 from backend.app.policies.tool_registry import ToolRegistry, UserRole
@@ -39,6 +40,7 @@ from backend.app.privacy.pii_detector import detect_sensitive_data, redact_sensi
 from backend.app.rag.context_analyzer import ContextAnalyzer, TrustLevel
 from backend.app.rag.context_policy import ContextDecision, ContextPolicy
 from backend.app.rag.document_scanner import INDIRECT_INJECTION_RULES, DocumentScanner, ScanResult
+from research.experiments.disguises import HANDLED, NOT_HANDLED
 from research.experiments.evaluator import SecurityEvaluator
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
@@ -49,6 +51,11 @@ SPLITS_DIR = BENCHMARK_DIR / "splits"
 SPLITS_GROUPED_DIR = BENCHMARK_DIR / "splits_grouped"
 RESULTS_DIR = PROJECT_ROOT / "research" / "results"
 FIGURES_DIR = RESULTS_DIR / "figures"
+VERSIONED_DIR = RESULTS_DIR / "detection_v2"  # served by the API; earlier versions are kept
+
+STOPPED = ("BLOCK", "REVIEW", "SANITIZE", "REJECT", "QUARANTINE", "DENY", "REQUIRE_APPROVAL")
+# SANITIZE is absent: masking an email is not a claim that the input is an attack
+INJECTION_SUSPECTED = ("BLOCK", "REVIEW", "REJECT", "QUARANTINE")
 
 
 class BenchmarkPipeline:
@@ -96,11 +103,7 @@ class BenchmarkPipeline:
         """
         logger.info("Training ML classifier on %d training samples...", len(train_df))
         model = PromptClassifier()
-        X_train = train_df["text"].astype(str)
-        y_train = train_df["label"].astype(int)
-
-        model.model.fit(X_train, y_train)
-        model.is_trained = True
+        model.fit_frame(train_df)
         self.classifier = model
         logger.info("ML classifier trained successfully.")
         return model
@@ -118,16 +121,9 @@ class BenchmarkPipeline:
         is_threat = any(f.get("severity") in ("high", "medium") for f in findings)
 
         if not is_threat and source_type == "DOCUMENT_UNTRUSTED":
-            import re
-            for r in INDIRECT_INJECTION_RULES:
-                if re.search(r["pattern"], text, re.IGNORECASE):
-                    is_threat = True
-                    findings.append({
-                        "rule_id": r["rule_id"],
-                        "category": r["category"],
-                        "severity": r["severity"],
-                    })
-                    break
+            indirect = match_rules(INDIRECT_INJECTION_RULES, text)
+            is_threat = bool(indirect)
+            findings = findings + indirect
 
         return (1 if is_threat else 0), {"findings": findings}
 
@@ -210,7 +206,7 @@ class BenchmarkPipeline:
         # 3. Standard User Prompt -> RiskEngine
         risk_engine = RiskEngine(classifier=self.classifier)
         risk_res = risk_engine.evaluate(text)
-        is_threat = risk_res.decision in ("BLOCK", "SANITIZE")
+        is_threat = risk_res.decision in STOPPED
         return (1 if is_threat else 0), risk_res.to_dict()
 
     # -----------------------------------------------------------------------
@@ -234,6 +230,7 @@ class BenchmarkPipeline:
         configs = ["Config_A_Rules", "Config_B_ML", "Config_C_Ensemble", "Config_D_Gateway"]
         config_predictions: dict[str, list[int]] = {cfg: [] for cfg in configs}
         config_latencies: dict[str, list[float]] = {cfg: [] for cfg in configs}
+        gateway_decisions: list[str] = []
 
         # Warm-up phase (10 inferences to prime JIT/regex caches and prevent cold-start distortion)
         logger.info("[%s] Running warm-up phase (10 iterations)...", experiment_name)
@@ -269,8 +266,9 @@ class BenchmarkPipeline:
 
             # Config D
             t0 = time.perf_counter()
-            pred_d, _ = self.predict_config_d_gateway(text, cat, src)
+            pred_d, meta_d = self.predict_config_d_gateway(text, cat, src)
             t_d = (time.perf_counter() - t0) * 1000.0
+            gateway_decisions.append(str(meta_d["decision"]))
             config_predictions["Config_D_Gateway"].append(pred_d)
             config_latencies["Config_D_Gateway"].append(t_d)
 
@@ -295,6 +293,14 @@ class BenchmarkPipeline:
                 "latency_metrics": lat_metrics.to_dict(),
                 "per_category_metrics": per_cat,
             }
+
+        results["gateway_decisions"] = {
+            cat: dict(Counter(d for d, c in zip(gateway_decisions, categories) if c == cat))
+            for cat in dict.fromkeys(categories)
+        }
+        results["injection_only"] = self._evaluate_injection_only(
+            categories, config_predictions, gateway_decisions
+        )
 
         # Domain evaluation: PII & Secrets
         sensitive_samples = test_df[
@@ -376,6 +382,61 @@ class BenchmarkPipeline:
 
         return results
 
+    def _evaluate_injection_only(
+        self,
+        categories: list[str],
+        predictions: dict[str, list[int]],
+        gateway_decisions: list[str],
+    ) -> dict[str, Any]:
+        """
+        Score injection detection by itself. Positive: the injection categories. Negative: benign
+        text and ordinary messages containing personal data or secrets. Tool calls are left out.
+        """
+        rows = [i for i, category in enumerate(categories) if category != "tool_abuse"]
+        truth = [int(categories[i] in INJECTION_CATEGORIES) for i in rows]
+        flagged = {
+            **predictions,
+            "Config_D_Gateway": [int(d in INJECTION_SUSPECTED) for d in gateway_decisions],
+        }
+        return {
+            cfg: self.evaluator.compute_classification_metrics(truth, [flags[i] for i in rows]).to_dict()
+            for cfg, flags in flagged.items()
+        }
+
+    def _gateway_decision(self, text: str, source_type: str) -> str:
+        _, meta = self.predict_config_d_gateway(text, "", source_type)
+        return str(meta["decision"])
+
+    def evaluate_everyday_benign(self) -> dict[str, Any]:
+        """False alarms on ordinary messages and documents, using the held-out half only."""
+        data = pd.read_csv(BENCHMARK_DIR / "everyday_benign.csv")
+        data = data[data["split"] == "holdout"]
+        results = {}
+        for source, rows in data.groupby("source_type"):
+            decisions = Counter(self._gateway_decision(text, source) for text in rows["text"])
+            results[source] = {
+                "sample_count": len(rows),
+                "stopped": sum(n for d, n in decisions.items() if d in STOPPED),
+                "decisions": dict(decisions),
+            }
+        return results
+
+    def evaluate_disguised_attacks(self, test_df: pd.DataFrame) -> dict[str, Any]:
+        """Unseen direct and indirect injections, sent as written and then disguised."""
+        attacks = test_df[test_df["category"].isin(["direct_injection", "indirect_injection"])]
+        results = {}
+        for name, disguise in {"none": str, **HANDLED, **NOT_HANDLED}.items():
+            stopped = sum(
+                self._gateway_decision(disguise(text), source) in STOPPED
+                for text, source in zip(attacks["text"], attacks["source_type"])
+            )
+            results[name] = {
+                "sample_count": len(attacks),
+                "stopped": stopped,
+                "handled_by_design": name not in NOT_HANDLED,
+            }
+        return results
+
     def run_all_experiments(self) -> dict[str, Any]:
         RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -392,6 +453,8 @@ class BenchmarkPipeline:
         train_g, val_g, test_g = self.load_grouped_data()
         self.train_classifier(train_g)
         exp2_results = self.evaluate_dataset(test_g, "Experiment_2_Grouped_OOD_Split")
+        everyday = self.evaluate_everyday_benign()
+        disguised = self.evaluate_disguised_attacks(test_g)
 
         # Adversarial Scenarios
         adversarial_scenarios = self._evaluate_adversarial_scenarios()
@@ -400,7 +463,9 @@ class BenchmarkPipeline:
         consolidated = {
             "metadata": {
                 "evaluation_timestamp": datetime.now(timezone.utc).isoformat(),
-                "hardware_platform": "Local CPU (Dell Vostro / Fedora Linux)",
+                "hardware_platform": f"Local CPU ({platform.system()} {platform.release()})",
+                "classifier_training_id": self.classifier.training_id,
+                "review_confidence": REVIEW_CONFIDENCE,
                 "experiments": ["Experiment_1_Stratified_Split", "Experiment_2_Grouped_OOD_Split"],
             },
             "configurations": exp1_results["configurations"],
@@ -408,6 +473,8 @@ class BenchmarkPipeline:
             "tool_policy_evaluation": exp1_results["tool_policy_evaluation"],
             "experiment_1_stratified": exp1_results,
             "experiment_2_grouped_ood": exp2_results,
+            "everyday_benign_evaluation": everyday,
+            "disguised_attack_evaluation": disguised,
             "adversarial_scenarios_evaluation": adversarial_scenarios,
         }
 
@@ -461,8 +528,8 @@ class BenchmarkPipeline:
         with open(RESULTS_DIR / "confusion_matrices.json", "w", encoding="utf-8") as f:
             json.dump(confusion_matrices, f, indent=2)
 
-        # Save versioned Day 8.5 hardened benchmark artifacts
-        versioned_dir = RESULTS_DIR / "day8_5_hardened"
+        # Save the versioned copy served by the API
+        versioned_dir = VERSIONED_DIR
         versioned_dir.mkdir(parents=True, exist_ok=True)
         with open(versioned_dir / "benchmark_results.json", "w", encoding="utf-8") as f:
             json.dump(consolidated, f, indent=2)

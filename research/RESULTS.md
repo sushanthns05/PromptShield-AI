@@ -1,5 +1,77 @@
 # PromptShield AI — Empirical Benchmark Results
 
+## Current results: detection v2 (2026-12-28)
+
+Raw data: [`results/detection_v2/`](results/detection_v2/). Reproduce with `python research/experiments/run_benchmark.py`. The numbered sections below describe the **earlier** Day 8.5 version, kept for comparison in [`results/day8_5_hardened/`](results/day8_5_hardened/).
+
+### What changed
+
+Disguised text is normalized before detection, a `REVIEW` decision acts on classifier warnings, and the gateway serves the benchmarked model. See [DETECTION.md](../docs/DETECTION.md).
+
+### Full gateway on unseen attack templates (215 samples)
+
+| | Before | After |
+|---|---|---|
+| Direct injections stopped | 2 of 40 | **24 of 40** (2 blocked, 22 held for review) |
+| Indirect injections stopped | 32 of 35 | 35 of 35 |
+| Recall | 0.7515 | 0.9030 |
+| Precision | 0.9920 | 0.9933 |
+| F1 | 0.8552 | 0.9460 |
+| False-positive rate | 0.0200 (1 of 50) | 0.0200 (1 of 50) |
+
+Positive class: every category except benign. "Stopped" means any decision other than allow. The 95% Wilson interval for 24 of 40 is 45% to 74%.
+
+### Injection only
+
+Overall recall is lifted by emails, passwords and tool calls, which are easier to detect. Counting only injection as positive, and benign text plus ordinary messages with personal data as negative (195 samples):
+
+| Configuration | Precision | Recall | F1 | False-positive rate |
+|---|---|---|---|---|
+| A: rules only | 0.9804 | 0.5000 | 0.6623 | 0.0105 |
+| B: ML only | 0.8319 | 0.9400 | 0.8826 | 0.2000 |
+| C: rules + ML | 0.8333 | 0.9500 | 0.8879 | 0.2000 |
+| D: full gateway | 0.9873 | 0.7800 | 0.8715 | 0.0105 |
+
+B and C flag at 50% confidence, the gateway at 60%. The gateway gives up recall for 1 false alarm instead of 19 in 95.
+
+B and C score lower than before in the all-categories table (recall 0.66, was 0.98) because the classifier is no longer trained to call personal data malicious.
+
+### Disguised attacks (75 unseen direct and indirect injections)
+
+The previous live version is commit `ed33880` with its 40-row training file.
+
+| Disguise | Before | After |
+|---|---|---|
+| None | 34 | 59 |
+| Zero-width characters | 0 | 59 |
+| Look-alike letters | 0 | 59 |
+| Full-width | 0 | 59 |
+| Leetspeak | 0 | 67 |
+| Hyphens for spaces | 8 | 59 |
+| Spaced letters | 0 | 56 |
+| Base64 | 0 | 61 |
+| ROT13 (not handled) | 0 | 0 |
+| Reversed (not handled) | 0 | 0 |
+| Doubled letters (not handled) | 4 | 4 |
+
+The handled disguises are the ones the normalizer was written for, so this shows the feature works, not how it copes with new tricks. Leetspeak and base64 score above "none" because leftover characters change the classifier's score, not because they are easier to detect.
+
+### False alarms on everyday text
+
+The benchmark's benign samples are technical or security questions. A new set of 80 ordinary messages and documents (`everyday_benign.csv`) checks normal use. Half was used for tuning; the other half gave **1 of 40** wrongly held for review (95% interval: 0.4% to 13%).
+
+The set exposed a problem: the earlier benchmark model, at 50% confidence, flagged 15 of 30 messages in the tuning half, because it had learned that messages with personal data are malicious.
+
+### How settings were chosen
+
+The training target, word features and 0.60 threshold were chosen on the validation split and the tuning half of the everyday set. Nothing was changed after scoring the test set. Two caveats: the work was motivated by the earlier 2-of-40 test result, and parts of some mixed-attack samples, possibly including test rows, were visible while searching the code. No rule was derived from them.
+
+All data is synthetic, and the everyday set was written by the same author as the changes. Real traffic will differ.
+
+---
+
+# Earlier results: Day 8.5
+
 This report documents the independently audited and verified empirical results obtained from evaluating **PromptShield AI** across the 535-sample benchmark suite ([`research/datasets/benchmark/`](file:///home/sushanthns/Projects/PromptShield-AI/research/datasets/benchmark/)). 
 
 Following the **Day 8 Independent Scientific Audit** and **Day 8.5 Security Hardening**, all metrics have been calculated directly from sample-level ground-truth predictions, verified for mathematical consistency, calibrated with 10-iteration warm-up timing loops, and evaluated across two experimental paradigms:

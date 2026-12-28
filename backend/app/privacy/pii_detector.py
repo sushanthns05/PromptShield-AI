@@ -124,7 +124,7 @@ CREDENTIAL_SPECIFICATIONS = [
         "category": "PII",
         "format": "standard",
         "pattern": re.compile(
-            r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"
+            r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"
         ),
     },
     {

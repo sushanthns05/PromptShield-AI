@@ -88,7 +88,7 @@ export default function Overview({ overview, gateway, loading, onRefresh, onNavi
             <span className="text-3xl font-extrabold text-white font-mono">{count(stats.total_analyzed_prompts)}</span>
             <span className="text-xs text-slate-500">session total</span>
           </div>
-          <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono">
+          <div className="mt-4 pt-3 border-t border-slate-800/80 grid grid-cols-2 gap-1 text-xs font-mono">
             <span className="text-emerald-400 flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
               {count(stats.allow_decisions)} Allow
@@ -96,6 +96,10 @@ export default function Overview({ overview, gateway, loading, onRefresh, onNavi
             <span className="text-amber-400 flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
               {count(stats.sanitize_decisions)} Sanitize
+            </span>
+            <span className="text-orange-400 flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-orange-400"></span>
+              {count(stats.review_decisions)} Review
             </span>
             <span className="text-rose-400 flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-rose-400"></span>

@@ -472,13 +472,13 @@ def test_tools_registry_endpoint(client):
 
 def test_benchmarks_endpoint_success(client):
     """
-    GET /api/v1/benchmarks returns empirical Day 8.5 hardened benchmark results
+    GET /api/v1/benchmarks returns the current benchmark results
     from actual machine-readable artifacts.
     """
     status, body, _ = client.get("/api/v1/benchmarks")
     assert status == 200
     assert body["status"] == "success"
-    assert body["source"] == "research/results/day8_5_hardened"
+    assert body["source"] == "research/results/detection_v2"
 
     # Verify Experiment 1 structure
     exp1 = body["experiment_1_stratified"]

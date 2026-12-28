@@ -277,7 +277,7 @@ export default function App() {
         )}
 
         {currentTab === 'benchmarks' && (
-          <Benchmarks key={getBackendUrl()} />
+          <Benchmarks key={getBackendUrl()} health={gateway.health} />
         )}
       </main>
 

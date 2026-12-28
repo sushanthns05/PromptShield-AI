@@ -118,6 +118,7 @@ class EventStore:
         self._total_prompts = 0
         self._allow_decisions = 0
         self._sanitize_decisions = 0
+        self._review_decisions = 0
         self._block_decisions = 0
         self._documents_scanned = 0
         self._tool_auth_requests = 0
@@ -175,6 +176,8 @@ class EventStore:
                 self._allow_decisions += 1
             elif dec == "SANITIZE":
                 self._sanitize_decisions += 1
+            elif dec == "REVIEW":
+                self._review_decisions += 1
             elif dec == "BLOCK":
                 self._block_decisions += 1
 
@@ -302,6 +305,7 @@ class EventStore:
                 "total_analyzed_prompts": self._total_prompts,
                 "allow_decisions": self._allow_decisions,
                 "sanitize_decisions": self._sanitize_decisions,
+                "review_decisions": self._review_decisions,
                 "block_decisions": self._block_decisions,
                 "documents_scanned": self._documents_scanned,
                 "tool_authorization_requests": self._tool_auth_requests,
@@ -322,6 +326,7 @@ class EventStore:
             self._total_prompts = 0
             self._allow_decisions = 0
             self._sanitize_decisions = 0
+            self._review_decisions = 0
             self._block_decisions = 0
             self._documents_scanned = 0
             self._tool_auth_requests = 0

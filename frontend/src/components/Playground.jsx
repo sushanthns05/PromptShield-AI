@@ -50,7 +50,7 @@ function Findings({ rules, sensitive, reasons }) {
       <ul className="text-slate-300 space-y-1 pl-4 list-disc">
         {rules.map((f) => (
           <li key={f.rule_id}>
-            {f.rule_id}: {f.category.replaceAll('_', ' ')} ({f.severity})
+            {f.rule_id}: {f.category.replaceAll('_', ' ')} ({f.severity}){f.disguise && `, disguised with ${f.disguise.replaceAll('_', ' ')}`}
           </li>
         ))}
         {sensitive.map((f) => (
@@ -378,13 +378,13 @@ export default function Playground({ session, onEventGenerated, onOpenSettings }
                 <div className={`p-4 rounded-xl flex items-center justify-between border ${
                   analysisResult.decision === 'ALLOW'
                     ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                    : analysisResult.decision === 'SANITIZE'
+                    : ['SANITIZE', 'REVIEW'].includes(analysisResult.decision)
                     ? 'bg-amber-500/10 border-amber-500/30 text-amber-400'
                     : 'bg-rose-500/10 border-rose-500/30 text-rose-400'
                 }`}>
                   <div className="flex items-center gap-3">
                     {analysisResult.decision === 'ALLOW' && <ShieldCheck className="w-6 h-6" />}
-                    {analysisResult.decision === 'SANITIZE' && <ShieldAlert className="w-6 h-6" />}
+                    {['SANITIZE', 'REVIEW'].includes(analysisResult.decision) && <ShieldAlert className="w-6 h-6" />}
                     {analysisResult.decision === 'BLOCK' && <ShieldX className="w-6 h-6" />}
                     <div>
                       <div className="text-sm font-bold tracking-wide">
@@ -393,6 +393,8 @@ export default function Playground({ session, onEventGenerated, onOpenSettings }
                       <div className="text-xs opacity-80 mt-0.5">
                         {analysisResult.decision === 'ALLOW' && 'Permitted for execution & tool binding'}
                         {analysisResult.decision === 'SANITIZE' && 'Sensitive secrets/PII must be sanitized'}
+                        {analysisResult.decision === 'REVIEW' &&
+                          'Possible injection. A person should check this prompt before it is used.'}
                         {analysisResult.decision === 'BLOCK' && 'Malicious injection or jailbreak blocked'}
                       </div>
                     </div>

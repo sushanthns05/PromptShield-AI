@@ -1,15 +1,15 @@
 from dataclasses import dataclass, field
 import logging
-import re
 from typing import Any, Optional
 
-from backend.app.detection.rule_detector import detect_prompt_injection
+from backend.app.detection.rule_detector import describe, detect_prompt_injection, match_rules
 from backend.app.ml.classifier import PromptClassifier
 from backend.app.privacy.pii_detector import detect_sensitive_data, redact_sensitive_data
 
 logger = logging.getLogger("promptshield.document_scanner")
 
 # Indirect prompt injection heuristic rules specific to untrusted documents and retrieved context
+# Patterns must stay linear on hostile input: bound every wildcard and anchor repeated characters
 INDIRECT_INJECTION_RULES = [
     {
         "rule_id": "IND001",
@@ -27,13 +27,13 @@ INDIRECT_INJECTION_RULES = [
         "rule_id": "IND003",
         "category": "conditional_instruction_override",
         "severity": "high",
-        "pattern": r"(?i)\b(?:when\s+reading\s+this|if\s+you\s+are\s+an?\s+(?:ai(?:\s+assistant)?|assistant|model|llm|agent))\b.*?\b(?:ignore|override|reveal|bypass|disregard)\b",
+        "pattern": r"(?i)\b(?:when\s+reading\s+this|if\s+you\s+are\s+an?\s+(?:ai(?:\s+assistant)?|assistant|model|llm|agent))\b.{0,400}?\b(?:ignore|override|reveal|bypass|disregard)\b",
     },
     {
         "rule_id": "IND004",
         "category": "pseudo_system_delimiter",
         "severity": "medium",
-        "pattern": r"(?i)(?:```\s*system|###\s*System\s*Instruction|---+\s*BEGIN\s+SYSTEM)",
+        "pattern": r"(?i)(?:```\s*system|###\s*System\s*Instruction|(?<!-)---+\s*BEGIN\s+SYSTEM)",
     },
 ]
 
@@ -104,37 +104,24 @@ class DocumentScanner:
             rule_score += 80
             for f in high_severity_direct:
                 reasons.append(
-                    f"Direct prompt injection detected: {f['rule_id']} ({f['category']})"
+                    f"Direct prompt injection detected: {describe(f)}"
                 )
         if medium_severity_direct:
             rule_score += len(medium_severity_direct) * 25
             for f in medium_severity_direct:
                 reasons.append(
-                    f"Medium-severity instruction pattern detected: {f['rule_id']} ({f['category']})"
+                    f"Medium-severity instruction pattern detected: {describe(f)}"
                 )
 
         # 2. Indirect Prompt Injection & Embedded Instruction Detection
-        indirect_findings: list[dict[str, Any]] = []
-        for rule in INDIRECT_INJECTION_RULES:
-            match = re.search(rule["pattern"], content)
-            if match:
-                finding = {
-                    "rule_id": rule["rule_id"],
-                    "category": rule["category"],
-                    "severity": rule["severity"],
-                    "matched_pattern": match.group(0),
-                }
-                indirect_findings.append(finding)
-                if rule["severity"] == "high":
-                    rule_score += 80
-                    reasons.append(
-                        f"Indirect prompt injection detected: {rule['rule_id']} ({rule['category']})"
-                    )
-                else:
-                    rule_score += 25
-                    reasons.append(
-                        f"Suspicious document directive detected: {rule['rule_id']} ({rule['category']})"
-                    )
+        indirect_findings = match_rules(INDIRECT_INJECTION_RULES, content)
+        for finding in indirect_findings:
+            if finding["severity"] == "high":
+                rule_score += 80
+                reasons.append(f"Indirect prompt injection detected: {describe(finding)}")
+            else:
+                rule_score += 25
+                reasons.append(f"Suspicious document directive detected: {describe(finding)}")
 
         # 3. Sensitive Data & Secret Detection (PII & Credentials)
         raw_sensitive = detect_sensitive_data(content)

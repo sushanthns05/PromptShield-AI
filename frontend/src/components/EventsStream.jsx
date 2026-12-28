@@ -22,7 +22,7 @@ const CATEGORIES = [
 ];
 
 const DECISIONS = [
-  'ALL', 'ALLOW', 'SANITIZE', 'BLOCK', 'ACCEPT_UNTRUSTED', 'QUARANTINE', 'REJECT',
+  'ALL', 'ALLOW', 'SANITIZE', 'REVIEW', 'BLOCK', 'ACCEPT_UNTRUSTED', 'QUARANTINE', 'REJECT',
   'REQUIRE_APPROVAL', 'DENY', 'FORBIDDEN', 'SUCCESS', 'FAILED', 'APPROVED', 'REJECTED',
 ];
 
@@ -73,7 +73,7 @@ export default function EventsStream({ onOpenSettings }) {
         </span>
       );
     }
-    if (d === 'SANITIZE' || d === 'REQUIRE_APPROVAL' || d === 'QUARANTINE') {
+    if (d === 'SANITIZE' || d === 'REVIEW' || d === 'REQUIRE_APPROVAL' || d === 'QUARANTINE') {
       return (
         <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">
           {d}

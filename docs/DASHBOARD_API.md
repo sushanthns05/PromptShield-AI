@@ -35,6 +35,7 @@ PromptShield AI provides an adaptive runtime security gateway for LLM applicatio
 
 ### 2.1 Server-Controlled Analysis Context & Decision Policy (`AnalysisContextStore`)
 - **ALLOW-Only Policy**: Only analysis contexts with an authoritative `ALLOW` decision may authorize or execute tool operations.
+  - `REVIEW` contexts are rejected: a possible injection cannot authorize tools.
   - `SANITIZE` contexts are strictly rejected: prompts containing sensitive data or credentials must be resubmitted as sanitized prompts for a fresh analysis.
   - `BLOCK` contexts are strictly rejected: prompt injection, high severity threats, and policy violations permanently block tool invocation.
   - Unknown or invalid decisions fail closed.
@@ -231,7 +232,7 @@ Paginated audit log of sanitized security gateway events in reverse-chronologica
 - `offset` (integer, default 0)
 - `category` (optional string, e.g., `PROMPT_ANALYSIS`, `DOCUMENT_SCAN`, `TOOL_AUTHORIZATION`, `TOOL_EXECUTION`, `APPROVAL`)
 - `event_type` (optional string, e.g., `PROMPT_EVALUATED`, `TOOL_AUTHORIZED`, `TOOL_DENIED`)
-- `decision` (optional string, e.g., `ALLOW`, `SANITIZE`, `BLOCK`, `DENY`)
+- `decision` (optional string, e.g., `ALLOW`, `SANITIZE`, `REVIEW`, `BLOCK`, `DENY`)
 
 **Response (HTTP 200)**:
 ```json

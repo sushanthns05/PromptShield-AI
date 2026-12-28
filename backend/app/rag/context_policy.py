@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Any, Optional
 
+from backend.app.ml.classifier import needs_review
 from backend.app.rag.context_analyzer import ContextObject, TrustLevel
 from backend.app.rag.document_scanner import ScanResult
 
@@ -69,17 +70,20 @@ class ContextPolicy:
             for f in (scan_result.rule_findings + scan_result.indirect_findings)
         )
         has_sensitive_data = len(scan_result.sensitive_findings) > 0
+        ml_review = needs_review(scan_result.ml_prediction)
 
         # Policy decision enforcement
         if has_high_severity or scan_result.risk_score >= 70:
             decision = ContextDecision.REJECT
             reasons.append("Document rejected due to high-severity injection or critical risk")
-        elif has_sensitive_data or has_medium_threats or scan_result.risk_score >= 35:
+        elif has_sensitive_data or has_medium_threats or ml_review or scan_result.risk_score >= 35:
             decision = ContextDecision.QUARANTINE
             if has_sensitive_data:
                 reasons.append("Document quarantined: contains sensitive data or credentials")
             elif has_medium_threats:
                 reasons.append("Document quarantined: contains suspicious instruction patterns")
+            elif ml_review:
+                reasons.append("Document quarantined: classifier suspects embedded instructions")
             else:
                 reasons.append("Document quarantined: elevated risk threshold exceeded")
         else:

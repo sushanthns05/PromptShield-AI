@@ -200,6 +200,8 @@ class ToolAuthorizer:
             if norm_dec != "ALLOW":
                 if norm_dec == "BLOCK":
                     reasons.append("Denied: Upstream prompt analysis resulted in BLOCK decision")
+                elif norm_dec == "REVIEW":
+                    reasons.append("Denied: Upstream prompt analysis resulted in REVIEW decision")
                 elif norm_dec == "SANITIZE":
                     reasons.append(
                         "Denied: Upstream prompt analysis resulted in SANITIZE decision. "

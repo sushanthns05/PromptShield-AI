@@ -75,7 +75,7 @@ The Tool Permission Registry (`backend/app/policies/tool_registry.py`) enforces 
 | User Inputs | Untrusted | Cannot grant permissions or bypass RBAC controls. |
 | Retrieved RAG Documents | Untrusted | `DOCUMENT_UNTRUSTED` context cannot invoke or approve `CRITICAL` tools. |
 | Tool Outputs | Untrusted | Outputs from tool executions retain `TOOL_UNTRUSTED` classification. |
-| Analysis Decision | Server-Authoritative | Only `ALLOW` analysis contexts may authorize tools. `SANITIZE` and `BLOCK` fail closed. |
+| Analysis Decision | Server-Authoritative | Only `ALLOW` analysis contexts may authorize tools. `SANITIZE`, `REVIEW` and `BLOCK` fail closed. |
 | Context Intent Binding | Server-Authoritative | `AnalysisContextStore` binds context to tool name and canonical arguments hash; prevents reuse for unrelated tools. |
 | Backend Policy Engine | Trusted | Evaluates and enforces all decisions server-side. |
 | Approval Store | Trusted | Server-generated token verification bound to cryptographic parameter hashes. |
@@ -147,7 +147,7 @@ For `HIGH` and `CRITICAL` risk tools, tool authorization transitions to `REQUIRE
 ## 8. Fail-Closed Behavior
 
 The authorization engine adheres strictly to **fail-closed** security:
-- If analysis decision is `BLOCK`, `SANITIZE`, or unrecognized $\rightarrow$ `DENY`.
+- If analysis decision is `BLOCK`, `REVIEW`, `SANITIZE`, or unrecognized $\rightarrow$ `DENY`.
 - If analysis intent does not match previously bound tool or arguments $\rightarrow$ `DENY`.
 - If a tool name is missing or unrecognized $\rightarrow$ `DENY`.
 - If an argument is missing or invalid $\rightarrow$ `DENY`.

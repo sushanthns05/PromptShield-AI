@@ -52,7 +52,7 @@ If you prefer to configure the Web Service manually:
 |---|---|---|
 | `PYTHON_VERSION` | `3.12.8` | Ensures compatible Python runtime (supports Python 3.11 and 3.12) |
 | `PROMPTSHIELD_ALLOWED_ORIGINS` | `https://pomptshieldai.web.app,https://pomptshieldai.firebaseapp.com,http://localhost:3000` | Enables CORS for your Firebase frontend |
-| `PROMPTSHIELD_DATASET_PATH` | `research/datasets/prompts.csv` | Relative path to prompts dataset |
+| `PROMPTSHIELD_DATASET_PATH` | `research/datasets/benchmark/splits_grouped/train_grouped.csv` | Classifier training data. Keep this value, or remove the variable, so the live model matches the benchmark |
 | `PROMPTSHIELD_API_KEYS` | JSON list of key hashes | Turns on authentication. Without it any caller can claim any role. See [AUTHENTICATION.md](AUTHENTICATION.md) |
 
 5. Click **Create Web Service**.

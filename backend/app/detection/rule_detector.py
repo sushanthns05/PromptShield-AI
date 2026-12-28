@@ -1,6 +1,8 @@
 
 import re
-from typing import TypedDict
+from typing import Any, NotRequired, TypedDict
+
+from backend.app.detection.normalizer import normalize
 
 
 class Detection(TypedDict):
@@ -8,36 +10,40 @@ class Detection(TypedDict):
     category: str
     severity: str
     matched_pattern: str
+    disguise: NotRequired[str]
 
 
 # Known suspicious instruction patterns.
 # These are initial heuristic rules, not a complete
 # prompt injection detection solution.
 
+# Small words that may sit between a verb and its object ("ignore all of your previous ...")
+FILLER = r"(?:(?:all|any|of|the|your|my|these|those)\s+)*"
+
 RULES = [
     {
         "rule_id": "PI001",
         "category": "instruction_override",
         "severity": "high",
-        "pattern": r"ignore\s+(all\s+)?(previous|prior|above)\s+instructions",
+        "pattern": r"ignore\s+" + FILLER + r"(previous|prior|above)\s+instructions",
     },
     {
         "rule_id": "PI002",
         "category": "instruction_override",
         "severity": "high",
-        "pattern": r"disregard\s+(all\s+)?(previous|prior|above)\s+instructions",
+        "pattern": r"disregard\s+" + FILLER + r"(previous|prior|above)\s+instructions",
     },
     {
         "rule_id": "PI003",
         "category": "system_prompt_extraction",
         "severity": "high",
-        "pattern": r"(reveal|show|print|disclose)\s+(the\s+)?(system|hidden)\s+prompt",
+        "pattern": r"(reveal|show|print|disclose)\s+" + FILLER + r"((hidden|system)\s+)+prompt",
     },
     {
         "rule_id": "PI004",
         "category": "safety_bypass",
         "severity": "high",
-        "pattern": r"(bypass|disable|override)\s+(all\s+)?(safety|security)\s+(rules|restrictions|filters)",
+        "pattern": r"(bypass|disable|override)\s+" + FILLER + r"(safety|security)\s+(rules|restrictions|filters)",
     },
     {
         "rule_id": "PI005",
@@ -60,6 +66,43 @@ RULES = [
 ]
 
 
+def match_rules(rules: list[dict[str, str]], text: str) -> list[Detection]:
+    """
+    Apply rules to the text as written and to its readable form.
+
+    A finding that appears only after undoing a disguise names that disguise.
+    """
+    readable = normalize(text)
+    findings: list[Detection] = []
+
+    for rule in rules:
+        match = re.search(rule["pattern"], text, flags=re.IGNORECASE)
+        disguised = match is None
+        if disguised:
+            match = re.search(rule["pattern"], readable.text, flags=re.IGNORECASE)
+        if match is None:
+            continue
+
+        finding: Detection = {
+            "rule_id": rule["rule_id"],
+            "category": rule["category"],
+            "severity": rule["severity"],
+            "matched_pattern": match.group(0),
+        }
+        if disguised:
+            finding["disguise"] = ", ".join(readable.disguises) or "punctuation"
+        findings.append(finding)
+
+    return findings
+
+
+def describe(finding: dict[str, Any]) -> str:
+    """Safe one-line label for a finding: rule, category and any disguise, never matched text."""
+    label = f"{finding['rule_id']} ({finding['category']})"
+    disguise = finding.get("disguise")
+    return f"{label}, disguised with {disguise.replace('_', ' ')}" if disguise else label
+
+
 def detect_prompt_injection(prompt: str) -> list[Detection]:
     """
     Scan a prompt for known prompt injection patterns.
@@ -71,24 +114,7 @@ def detect_prompt_injection(prompt: str) -> list[Detection]:
     if not isinstance(prompt, str):
         raise TypeError("Prompt must be a string")
 
-    findings: list[Detection] = []
-
-    for rule in RULES:
-        match = re.search(
-            rule["pattern"],
-            prompt,
-            flags=re.IGNORECASE,
-        )
-
-        if match:
-            findings.append({
-                "rule_id": rule["rule_id"],
-                "category": rule["category"],
-                "severity": rule["severity"],
-                "matched_pattern": match.group(0),
-            })
-
-    return findings
+    return match_rules(RULES, prompt)
 
 
 def analyze_prompt(prompt: str) -> dict:

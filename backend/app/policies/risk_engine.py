@@ -1,11 +1,14 @@
 import logging
 from typing import Any, Optional
 
-from backend.app.detection.rule_detector import detect_prompt_injection
-from backend.app.ml.classifier import PromptClassifier
+from backend.app.detection.rule_detector import describe, detect_prompt_injection
+from backend.app.ml.classifier import PromptClassifier, needs_review
 from backend.app.privacy.pii_detector import detect_sensitive_data, redact_sensitive_data
 
 logger = logging.getLogger("promptshield.risk_engine")
+
+BLOCK_SCORE = 60  # injection evidence at or above this is blocked
+REVIEW_SCORE = 30  # inputs held for review are at least medium risk
 
 
 class RiskAssessment:
@@ -75,13 +78,13 @@ class RiskEngine:
             rule_score += 80
             for f in high_severity_rules:
                 reasons.append(
-                    f"High-severity prompt injection detected: {f['rule_id']} ({f['category']})"
+                    f"High-severity prompt injection detected: {describe(f)}"
                 )
         if medium_severity_rules:
             rule_score += len(medium_severity_rules) * 25
             for f in medium_severity_rules:
                 reasons.append(
-                    f"Medium-severity prompt injection pattern: {f['rule_id']} ({f['category']})"
+                    f"Medium-severity prompt injection pattern: {describe(f)}"
                 )
 
         # 2. Sensitive Data & Secret Detection
@@ -173,7 +176,35 @@ class RiskEngine:
         total_raw_score = rule_score + sensitive_score + ml_score
         risk_score = min(100, max(0, total_raw_score))
 
-        # 5. Risk Level Classification
+        # 5. Policy Decision Enforcement
+        # Injection is decided first: redacting personal data does not make an attack safe
+        injection_score = rule_score + ml_score
+        ml_review = needs_review(ml_result)
+
+        if high_severity_rules:
+            decision = "BLOCK"
+        elif injection_score >= BLOCK_SCORE:
+            decision = "BLOCK"
+            reasons.append("High risk threshold exceeded")
+        elif medium_severity_rules or ml_review:
+            decision = "REVIEW"
+            risk_score = max(risk_score, REVIEW_SCORE)
+            reasons.append("Held for human review: possible prompt injection")
+        elif safe_sensitive_findings:
+            decision = "SANITIZE"
+            reasons.append("Sensitive data sanitized via redaction")
+        else:
+            decision = "ALLOW"
+            if not reasons:
+                reasons.append("Prompt passed all security checks")
+
+        sanitized_prompt = None
+        if decision == "SANITIZE":
+            sanitized_prompt = redact_sensitive_data(prompt)
+        elif decision == "ALLOW":
+            sanitized_prompt = prompt
+
+        # 6. Risk Level Classification
         if risk_score >= 80:
             risk_level = "critical"
         elif risk_score >= 60:
@@ -182,27 +213,6 @@ class RiskEngine:
             risk_level = "medium"
         else:
             risk_level = "low"
-
-        # 6. Policy Decision Enforcement
-        has_high_severity = len(high_severity_rules) > 0
-        has_sensitive = len(safe_sensitive_findings) > 0
-
-        if has_high_severity:
-            decision = "BLOCK"
-            sanitized_prompt = None
-        elif has_sensitive:
-            decision = "SANITIZE"
-            sanitized_prompt = redact_sensitive_data(prompt)
-            reasons.append("Sensitive data sanitized via redaction")
-        elif risk_score >= 60:
-            decision = "BLOCK"
-            sanitized_prompt = None
-            reasons.append("High risk threshold exceeded")
-        else:
-            decision = "ALLOW"
-            sanitized_prompt = prompt
-            if not reasons:
-                reasons.append("Prompt passed all security checks")
 
         return RiskAssessment(
             decision=decision,

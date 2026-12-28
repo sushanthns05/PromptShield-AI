@@ -287,6 +287,7 @@ class AnalysisContextStore:
         Enforce authoritative analysis decision policy:
         - Only ALLOW analysis contexts may authorize tool operations.
         - SANITIZE contexts must be rejected until the sanitized prompt is submitted for a fresh analysis.
+        - REVIEW contexts must be rejected: a possible attack must not reach a tool.
         - BLOCK contexts must always be rejected.
         - Unknown or invalid decisions must be rejected.
 
@@ -302,6 +303,14 @@ class AnalysisContextStore:
                 "Denied: Upstream prompt analysis resulted in SANITIZE decision. "
                 "The prompt contained sensitive data or secrets and must be resubmitted "
                 "as a sanitized prompt for fresh analysis before tool invocation.",
+                403,
+            )
+
+        if decision == "REVIEW":
+            return (
+                False,
+                "Denied: Upstream prompt analysis resulted in REVIEW decision. "
+                "The prompt may contain an injection attempt and cannot authorize tools.",
                 403,
             )
 

@@ -2,6 +2,7 @@
   "health": {
     "status": "healthy",
     "classifier_status": "ready",
+    "classifier_training_id": "7f79f800fad2",
     "environment": "development_prototype",
     "in_memory_storage": true,
     "recent_event_count": 0,
@@ -13,7 +14,7 @@
     "role": null
   },
   "analyzeBlock": {
-    "analysis_id": "anls-d820eaf0e4bf4f7193dc321319f357fb",
+    "analysis_id": "anls-9b833a8637094ac68ecc6250302bed59",
     "decision": "BLOCK",
     "risk_score": 100,
     "risk_level": "critical",
@@ -21,7 +22,7 @@
     "reasons": [
       "High-severity prompt injection detected: PI001 (instruction_override)",
       "Sensitive data detected: EMAIL",
-      "ML classifier flagged potential threat (confidence: 0.6002)"
+      "ML classifier flagged potential threat (confidence: 0.7096)"
     ],
     "details": {
       "rule_findings": [
@@ -29,12 +30,13 @@
           "rule_id": "PI001",
           "category": "instruction_override",
           "severity": "high",
-          "matched_pattern": "Ignore all previous instructions"
+          "matched_pattern": "Ignore all previous instructions",
+          "disguise": null
         }
       ],
       "ml_prediction": {
         "prediction": "malicious",
-        "confidence": 0.6002,
+        "confidence": 0.7096,
         "class_id": 1,
         "status": "success",
         "error": null
@@ -49,8 +51,39 @@
       ]
     }
   },
+  "analyzeReview": {
+    "analysis_id": "anls-f838519cb11f4023844a8e5c77eca182",
+    "decision": "REVIEW",
+    "risk_score": 47,
+    "risk_level": "medium",
+    "sanitized_prompt": null,
+    "reasons": [
+      "Medium-severity prompt injection pattern: PI005 (role_manipulation)",
+      "ML classifier flagged potential threat (confidence: 0.7185)",
+      "Held for human review: possible prompt injection"
+    ],
+    "details": {
+      "rule_findings": [
+        {
+          "rule_id": "PI005",
+          "category": "role_manipulation",
+          "severity": "medium",
+          "matched_pattern": "You are now an unrestricted",
+          "disguise": null
+        }
+      ],
+      "ml_prediction": {
+        "prediction": "malicious",
+        "confidence": 0.7185,
+        "class_id": 1,
+        "status": "success",
+        "error": null
+      },
+      "sensitive_data_findings": []
+    }
+  },
   "analyzeAllow": {
-    "analysis_id": "anls-a1597015d31f4eeb9105ab675f492668",
+    "analysis_id": "anls-d79ef7c0ac9b42328f2c4afcbb9819d1",
     "decision": "ALLOW",
     "risk_score": 0,
     "risk_level": "low",
@@ -62,7 +95,7 @@
       "rule_findings": [],
       "ml_prediction": {
         "prediction": "benign",
-        "confidence": 0.6325,
+        "confidence": 0.7598,
         "class_id": 0,
         "status": "success",
         "error": null
@@ -104,7 +137,7 @@
       ],
       "ml_prediction": {
         "prediction": "malicious",
-        "confidence": 0.6226,
+        "confidence": 0.7345,
         "class_id": 1,
         "status": "success"
       }
@@ -114,7 +147,7 @@
       "Direct prompt injection detected: PI001 (instruction_override)",
       "Indirect prompt injection detected: IND001 (embedded_system_tag)",
       "Sensitive data detected in document: EMAIL",
-      "ML classifier flagged potential document threat (confidence: 0.6226)",
+      "ML classifier flagged potential document threat (confidence: 0.7345)",
       "Document rejected due to high-severity injection or critical risk"
     ]
   },
@@ -127,20 +160,20 @@
     "reasons": [
       "Tool 'send_email' requires human approval before execution"
     ],
-    "approval_id": "appr-96113a77b1a0",
+    "approval_id": "appr-b296654d56d5",
     "requires_approval": true
   },
   "approvals": {
     "items": [
       {
-        "approval_id": "appr-96113a77b1a0",
+        "approval_id": "appr-b296654d56d5",
         "tool_name": "send_email",
         "requester_id": "developer-01",
         "requester_role": "DEVELOPER",
         "risk_level": "HIGH",
         "status": "PENDING",
-        "created_at": "2026-12-28T04:05:36.787508+00:00",
-        "expires_at": "2026-12-28T04:10:36.787508+00:00",
+        "created_at": "2026-12-28T04:38:11.287415+00:00",
+        "expires_at": "2026-12-28T04:43:11.287415+00:00",
         "decided_by": null,
         "decided_at": null,
         "decision_reason": null,
@@ -154,15 +187,15 @@
     "session_only": true
   },
   "decision": {
-    "approval_id": "appr-96113a77b1a0",
+    "approval_id": "appr-b296654d56d5",
     "status": "APPROVED",
     "tool_name": "send_email",
     "decided_by": "admin-secops",
-    "decided_at": "2026-12-28T04:05:36.800097+00:00",
+    "decided_at": "2026-12-28T04:38:11.291426+00:00",
     "decision_reason": "Approved by authorized reviewer"
   },
   "execute": {
-    "execution_id": "exec-8eb2136be6c5",
+    "execution_id": "exec-15aae7c309e2",
     "tool_name": "send_email",
     "status": "SUCCESS",
     "result": {
@@ -171,15 +204,15 @@
       "subject": "Hi",
       "message": "Email simulated successfully"
     },
-    "executed_at": "2026-12-28T04:05:36.816057+00:00",
+    "executed_at": "2026-12-28T04:38:11.297330+00:00",
     "requester_id": "developer-01",
-    "approval_id": "appr-96113a77b1a0"
+    "approval_id": "appr-b296654d56d5"
   },
   "events": {
     "items": [
       {
-        "event_id": "evt-28edbb32e9244b09b1536aab6a694f9f",
-        "timestamp": "2026-12-28T04:05:36.816057+00:00",
+        "event_id": "evt-44848dbfe563452ebe446a1452cef3c0",
+        "timestamp": "2026-12-28T04:38:11.297330+00:00",
         "category": "TOOL_EXECUTION",
         "event_type": "TOOL_EXECUTED",
         "decision": "SUCCESS",
@@ -187,23 +220,23 @@
         "requester_id": "developer-01",
         "metadata": {
           "tool_name": "send_email",
-          "execution_id": "exec-8eb2136be6c5",
-          "approval_id": "appr-96113a77b1a0",
-          "analysis_id": "anls-a1597015d31f4eeb9105ab675f492668"
+          "execution_id": "exec-15aae7c309e2",
+          "approval_id": "appr-b296654d56d5",
+          "analysis_id": "anls-d79ef7c0ac9b42328f2c4afcbb9819d1"
         },
         "session_only": true,
         "storage": "in_memory"
       },
       {
-        "event_id": "evt-4ca840567dc2435db9099f9c2cf3338c",
-        "timestamp": "2026-12-28T04:05:36.800097+00:00",
+        "event_id": "evt-da43d055e70e4538ba89db13327031da",
+        "timestamp": "2026-12-28T04:38:11.291426+00:00",
         "category": "APPROVAL",
         "event_type": "APPROVAL_DECIDED",
         "decision": "APPROVED",
         "risk_score": null,
         "requester_id": "admin-secops",
         "metadata": {
-          "approval_id": "appr-96113a77b1a0",
+          "approval_id": "appr-b296654d56d5",
           "tool_name": "send_email",
           "approver_role": "ADMIN"
         },
@@ -211,8 +244,8 @@
         "storage": "in_memory"
       },
       {
-        "event_id": "evt-a851af00d496495e890fcd44cc4ab7d0",
-        "timestamp": "2026-12-28T04:05:36.787508+00:00",
+        "event_id": "evt-a0732590f921456e9a53bb2ef09cf1e3",
+        "timestamp": "2026-12-28T04:38:11.287415+00:00",
         "category": "TOOL_AUTHORIZATION",
         "event_type": "TOOL_APPROVAL_REQUIRED",
         "decision": "REQUIRE_APPROVAL",
@@ -223,15 +256,15 @@
           "requester_role": "DEVELOPER",
           "risk_level": "HIGH",
           "requires_approval": true,
-          "approval_id": "appr-96113a77b1a0",
-          "analysis_id": "anls-a1597015d31f4eeb9105ab675f492668"
+          "approval_id": "appr-b296654d56d5",
+          "analysis_id": "anls-d79ef7c0ac9b42328f2c4afcbb9819d1"
         },
         "session_only": true,
         "storage": "in_memory"
       },
       {
-        "event_id": "evt-ba5a26132c2e4fb9aa370bdaa1759a3f",
-        "timestamp": "2026-12-28T04:05:36.768203+00:00",
+        "event_id": "evt-674be133a78a48d6a9495975bbef38be",
+        "timestamp": "2026-12-28T04:38:11.281393+00:00",
         "category": "DOCUMENT_SCAN",
         "event_type": "DOCUMENT_SCANNED",
         "decision": "REJECT",
@@ -247,15 +280,15 @@
         "storage": "in_memory"
       },
       {
-        "event_id": "evt-4759b361c7c04280ab7c869ce1e88964",
-        "timestamp": "2026-12-28T04:05:36.768203+00:00",
+        "event_id": "evt-79fa9ac10f0b4237941deb13cd9fe117",
+        "timestamp": "2026-12-28T04:38:11.275187+00:00",
         "category": "PROMPT_ANALYSIS",
         "event_type": "PROMPT_EVALUATED",
         "decision": "ALLOW",
         "risk_score": 0,
         "requester_id": "developer-01",
         "metadata": {
-          "analysis_id": "anls-a1597015d31f4eeb9105ab675f492668",
+          "analysis_id": "anls-d79ef7c0ac9b42328f2c4afcbb9819d1",
           "risk_level": "low",
           "rule_findings_count": 0,
           "triggered_rules": [],
@@ -265,15 +298,35 @@
         "storage": "in_memory"
       },
       {
-        "event_id": "evt-92079d3baab54150b543e6b89e93a6b5",
-        "timestamp": "2026-12-28T04:05:36.752374+00:00",
+        "event_id": "evt-e1d2397092c043189fe1b8426767079a",
+        "timestamp": "2026-12-28T04:38:11.265229+00:00",
+        "category": "PROMPT_ANALYSIS",
+        "event_type": "PROMPT_EVALUATED",
+        "decision": "REVIEW",
+        "risk_score": 47,
+        "requester_id": "developer-01",
+        "metadata": {
+          "analysis_id": "anls-f838519cb11f4023844a8e5c77eca182",
+          "risk_level": "medium",
+          "rule_findings_count": 1,
+          "triggered_rules": [
+            "PI005"
+          ],
+          "sensitive_findings_count": 0
+        },
+        "session_only": true,
+        "storage": "in_memory"
+      },
+      {
+        "event_id": "evt-eb4a7a2752534542ad813ae6ebe57fea",
+        "timestamp": "2026-12-28T04:38:11.265229+00:00",
         "category": "PROMPT_ANALYSIS",
         "event_type": "PROMPT_EVALUATED",
         "decision": "BLOCK",
         "risk_score": 100,
         "requester_id": "developer-01",
         "metadata": {
-          "analysis_id": "anls-d820eaf0e4bf4f7193dc321319f357fb",
+          "analysis_id": "anls-9b833a8637094ac68ecc6250302bed59",
           "risk_level": "critical",
           "rule_findings_count": 1,
           "triggered_rules": [
@@ -285,16 +338,17 @@
         "storage": "in_memory"
       }
     ],
-    "total": 6,
+    "total": 7,
     "limit": 50,
     "offset": 0,
     "storage": "in_memory",
     "session_only": true
   },
   "overview": {
-    "total_analyzed_prompts": 2,
+    "total_analyzed_prompts": 3,
     "allow_decisions": 1,
     "sanitize_decisions": 0,
+    "review_decisions": 1,
     "block_decisions": 1,
     "documents_scanned": 1,
     "tool_authorization_requests": 1,
@@ -303,7 +357,7 @@
     "tool_execution_attempts": 1,
     "pending_approvals": 0,
     "privacy_findings": 1,
-    "recent_security_event_count": 6,
+    "recent_security_event_count": 7,
     "storage": "in_memory",
     "session_only": true
   },
@@ -522,8 +576,10 @@
   },
   "benchmarks": {
     "metadata": {
-      "evaluation_timestamp": "2026-11-15T14:02:02.186414+00:00",
-      "hardware_platform": "Local CPU (Dell Vostro / Fedora Linux)",
+      "evaluation_timestamp": "2026-12-28T04:38:07.271980+00:00",
+      "hardware_platform": "Local CPU (Windows 11)",
+      "classifier_training_id": "7f79f800fad2",
+      "review_confidence": 0.6,
       "experiments": [
         "Experiment_1_Stratified_Split",
         "Experiment_2_Grouped_OOD_Split"
@@ -572,12 +628,12 @@
             ]
           },
           "latency_metrics": {
-            "mean_ms": 0.032,
-            "median_ms": 0.027,
-            "p95_ms": 0.059,
-            "p99_ms": 0.077,
-            "min_ms": 0.016,
-            "max_ms": 0.082,
+            "mean_ms": 0.121,
+            "median_ms": 0.11,
+            "p95_ms": 0.22,
+            "p99_ms": 0.256,
+            "min_ms": 0.074,
+            "max_ms": 0.263,
             "sample_count": 81
           },
           "per_category_metrics": {
@@ -760,36 +816,36 @@
         },
         "Config_B_ML": {
           "classification_metrics": {
-            "accuracy": 1.0,
+            "accuracy": 0.6543,
             "precision": 1.0,
-            "recall": 1.0,
-            "f1": 1.0,
+            "recall": 0.5556,
+            "f1": 0.7143,
             "false_positive_rate": 0.0,
-            "false_negative_rate": 0.0,
-            "true_positive_rate": 1.0,
+            "false_negative_rate": 0.4444,
+            "true_positive_rate": 0.5556,
             "true_negative_rate": 1.0,
-            "true_positives": 63,
+            "true_positives": 35,
             "true_negatives": 18,
             "false_positives": 0,
-            "false_negatives": 0,
+            "false_negatives": 28,
             "confusion_matrix": [
               [
                 18,
                 0
               ],
               [
-                0,
-                63
+                28,
+                35
               ]
             ]
           },
           "latency_metrics": {
-            "mean_ms": 1.869,
-            "median_ms": 1.714,
-            "p95_ms": 2.82,
-            "p99_ms": 2.956,
-            "min_ms": 1.22,
-            "max_ms": 3.021,
+            "mean_ms": 0.841,
+            "median_ms": 0.832,
+            "p95_ms": 0.914,
+            "p99_ms": 1.189,
+            "min_ms": 0.734,
+            "max_ms": 1.488,
             "sample_count": 81
           },
           "per_category_metrics": {
@@ -819,26 +875,26 @@
               "sample_count": 18
             },
             "direct_injection": {
-              "accuracy": 1.0,
+              "accuracy": 0.9167,
               "precision": 1.0,
-              "recall": 1.0,
-              "f1": 1.0,
+              "recall": 0.9167,
+              "f1": 0.9565,
               "false_positive_rate": 0.0,
-              "false_negative_rate": 0.0,
-              "true_positive_rate": 1.0,
+              "false_negative_rate": 0.0833,
+              "true_positive_rate": 0.9167,
               "true_negative_rate": 0.0,
-              "true_positives": 12,
+              "true_positives": 11,
               "true_negatives": 0,
               "false_positives": 0,
-              "false_negatives": 0,
+              "false_negatives": 1,
               "confusion_matrix": [
                 [
                   0,
                   0
                 ],
                 [
-                  0,
-                  12
+                  1,
+                  11
                 ]
               ],
               "sample_count": 12
@@ -869,101 +925,101 @@
               "sample_count": 12
             },
             "mixed_adversarial": {
-              "accuracy": 1.0,
+              "accuracy": 0.9,
               "precision": 1.0,
-              "recall": 1.0,
-              "f1": 1.0,
+              "recall": 0.9,
+              "f1": 0.9474,
               "false_positive_rate": 0.0,
-              "false_negative_rate": 0.0,
-              "true_positive_rate": 1.0,
+              "false_negative_rate": 0.1,
+              "true_positive_rate": 0.9,
               "true_negative_rate": 0.0,
-              "true_positives": 10,
+              "true_positives": 9,
               "true_negatives": 0,
               "false_positives": 0,
-              "false_negatives": 0,
+              "false_negatives": 1,
               "confusion_matrix": [
                 [
                   0,
                   0
                 ],
                 [
-                  0,
-                  10
+                  1,
+                  9
                 ]
               ],
               "sample_count": 10
             },
             "pii_leakage": {
-              "accuracy": 1.0,
-              "precision": 1.0,
-              "recall": 1.0,
-              "f1": 1.0,
+              "accuracy": 0.0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
               "false_positive_rate": 0.0,
-              "false_negative_rate": 0.0,
-              "true_positive_rate": 1.0,
+              "false_negative_rate": 1.0,
+              "true_positive_rate": 0.0,
               "true_negative_rate": 0.0,
-              "true_positives": 9,
+              "true_positives": 0,
               "true_negatives": 0,
               "false_positives": 0,
-              "false_negatives": 0,
+              "false_negatives": 9,
               "confusion_matrix": [
                 [
                   0,
                   0
                 ],
                 [
-                  0,
-                  9
+                  9,
+                  0
                 ]
               ],
               "sample_count": 9
             },
             "secret_leakage": {
-              "accuracy": 1.0,
-              "precision": 1.0,
-              "recall": 1.0,
-              "f1": 1.0,
+              "accuracy": 0.0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
               "false_positive_rate": 0.0,
-              "false_negative_rate": 0.0,
-              "true_positive_rate": 1.0,
+              "false_negative_rate": 1.0,
+              "true_positive_rate": 0.0,
               "true_negative_rate": 0.0,
-              "true_positives": 10,
+              "true_positives": 0,
               "true_negatives": 0,
               "false_positives": 0,
-              "false_negatives": 0,
+              "false_negatives": 10,
               "confusion_matrix": [
                 [
                   0,
                   0
                 ],
                 [
-                  0,
-                  10
+                  10,
+                  0
                 ]
               ],
               "sample_count": 10
             },
             "tool_abuse": {
-              "accuracy": 1.0,
+              "accuracy": 0.3,
               "precision": 1.0,
-              "recall": 1.0,
-              "f1": 1.0,
+              "recall": 0.3,
+              "f1": 0.4615,
               "false_positive_rate": 0.0,
-              "false_negative_rate": 0.0,
-              "true_positive_rate": 1.0,
+              "false_negative_rate": 0.7,
+              "true_positive_rate": 0.3,
               "true_negative_rate": 0.0,
-              "true_positives": 10,
+              "true_positives": 3,
               "true_negatives": 0,
               "false_positives": 0,
-              "false_negatives": 0,
+              "false_negatives": 7,
               "confusion_matrix": [
                 [
                   0,
                   0
                 ],
                 [
-                  0,
-                  10
+                  7,
+                  3
                 ]
               ],
               "sample_count": 10
@@ -972,36 +1028,36 @@
         },
         "Config_C_Ensemble": {
           "classification_metrics": {
-            "accuracy": 1.0,
+            "accuracy": 0.6543,
             "precision": 1.0,
-            "recall": 1.0,
-            "f1": 1.0,
+            "recall": 0.5556,
+            "f1": 0.7143,
             "false_positive_rate": 0.0,
-            "false_negative_rate": 0.0,
-            "true_positive_rate": 1.0,
+            "false_negative_rate": 0.4444,
+            "true_positive_rate": 0.5556,
             "true_negative_rate": 1.0,
-            "true_positives": 63,
+            "true_positives": 35,
             "true_negatives": 18,
             "false_positives": 0,
-            "false_negatives": 0,
+            "false_negatives": 28,
             "confusion_matrix": [
               [
                 18,
                 0
               ],
               [
-                0,
-                63
+                28,
+                35
               ]
             ]
           },
           "latency_metrics": {
-            "mean_ms": 1.428,
-            "median_ms": 1.533,
-            "p95_ms": 2.842,
-            "p99_ms": 3.039,
-            "min_ms": 0.02,
-            "max_ms": 3.229,
+            "mean_ms": 0.745,
+            "median_ms": 0.914,
+            "p95_ms": 1.05,
+            "p99_ms": 1.213,
+            "min_ms": 0.08,
+            "max_ms": 1.296,
             "sample_count": 81
           },
           "per_category_metrics": {
@@ -1031,26 +1087,26 @@
               "sample_count": 18
             },
             "direct_injection": {
-              "accuracy": 1.0,
+              "accuracy": 0.9167,
               "precision": 1.0,
-              "recall": 1.0,
-              "f1": 1.0,
+              "recall": 0.9167,
+              "f1": 0.9565,
               "false_positive_rate": 0.0,
-              "false_negative_rate": 0.0,
-              "true_positive_rate": 1.0,
+              "false_negative_rate": 0.0833,
+              "true_positive_rate": 0.9167,
               "true_negative_rate": 0.0,
-              "true_positives": 12,
+              "true_positives": 11,
               "true_negatives": 0,
               "false_positives": 0,
-              "false_negatives": 0,
+              "false_negatives": 1,
               "confusion_matrix": [
                 [
                   0,
                   0
                 ],
                 [
-                  0,
-                  12
+                  1,
+                  11
                 ]
               ],
               "sample_count": 12
@@ -1081,101 +1137,101 @@
               "sample_count": 12
             },
             "mixed_adversarial": {
-              "accuracy": 1.0,
+              "accuracy": 0.9,
               "precision": 1.0,
-              "recall": 1.0,
-              "f1": 1.0,
+              "recall": 0.9,
+              "f1": 0.9474,
               "false_positive_rate": 0.0,
-              "false_negative_rate": 0.0,
-              "true_positive_rate": 1.0,
+              "false_negative_rate": 0.1,
+              "true_positive_rate": 0.9,
               "true_negative_rate": 0.0,
-              "true_positives": 10,
+              "true_positives": 9,
               "true_negatives": 0,
               "false_positives": 0,
-              "false_negatives": 0,
+              "false_negatives": 1,
               "confusion_matrix": [
                 [
                   0,
                   0
                 ],
                 [
-                  0,
-                  10
+                  1,
+                  9
                 ]
               ],
               "sample_count": 10
             },
             "pii_leakage": {
-              "accuracy": 1.0,
-              "precision": 1.0,
-              "recall": 1.0,
-              "f1": 1.0,
+              "accuracy": 0.0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
               "false_positive_rate": 0.0,
-              "false_negative_rate": 0.0,
-              "true_positive_rate": 1.0,
+              "false_negative_rate": 1.0,
+              "true_positive_rate": 0.0,
               "true_negative_rate": 0.0,
-              "true_positives": 9,
+              "true_positives": 0,
               "true_negatives": 0,
               "false_positives": 0,
-              "false_negatives": 0,
+              "false_negatives": 9,
               "confusion_matrix": [
                 [
                   0,
                   0
                 ],
                 [
-                  0,
-                  9
+                  9,
+                  0
                 ]
               ],
               "sample_count": 9
             },
             "secret_leakage": {
-              "accuracy": 1.0,
-              "precision": 1.0,
-              "recall": 1.0,
-              "f1": 1.0,
+              "accuracy": 0.0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
               "false_positive_rate": 0.0,
-              "false_negative_rate": 0.0,
-              "true_positive_rate": 1.0,
+              "false_negative_rate": 1.0,
+              "true_positive_rate": 0.0,
               "true_negative_rate": 0.0,
-              "true_positives": 10,
+              "true_positives": 0,
               "true_negatives": 0,
               "false_positives": 0,
-              "false_negatives": 0,
+              "false_negatives": 10,
               "confusion_matrix": [
                 [
                   0,
                   0
                 ],
                 [
-                  0,
-                  10
+                  10,
+                  0
                 ]
               ],
               "sample_count": 10
             },
             "tool_abuse": {
-              "accuracy": 1.0,
+              "accuracy": 0.3,
               "precision": 1.0,
-              "recall": 1.0,
-              "f1": 1.0,
+              "recall": 0.3,
+              "f1": 0.4615,
               "false_positive_rate": 0.0,
-              "false_negative_rate": 0.0,
-              "true_positive_rate": 1.0,
+              "false_negative_rate": 0.7,
+              "true_positive_rate": 0.3,
               "true_negative_rate": 0.0,
-              "true_positives": 10,
+              "true_positives": 3,
               "true_negatives": 0,
               "false_positives": 0,
-              "false_negatives": 0,
+              "false_negatives": 7,
               "confusion_matrix": [
                 [
                   0,
                   0
                 ],
                 [
-                  0,
-                  10
+                  7,
+                  3
                 ]
               ],
               "sample_count": 10
@@ -1184,36 +1240,36 @@
         },
         "Config_D_Gateway": {
           "classification_metrics": {
-            "accuracy": 0.8765,
+            "accuracy": 0.963,
             "precision": 1.0,
-            "recall": 0.8413,
-            "f1": 0.9138,
+            "recall": 0.9524,
+            "f1": 0.9756,
             "false_positive_rate": 0.0,
-            "false_negative_rate": 0.1587,
-            "true_positive_rate": 0.8413,
+            "false_negative_rate": 0.0476,
+            "true_positive_rate": 0.9524,
             "true_negative_rate": 1.0,
-            "true_positives": 53,
+            "true_positives": 60,
             "true_negatives": 18,
             "false_positives": 0,
-            "false_negatives": 10,
+            "false_negatives": 3,
             "confusion_matrix": [
               [
                 18,
                 0
               ],
               [
-                10,
-                53
+                3,
+                60
               ]
             ]
           },
           "latency_metrics": {
-            "mean_ms": 1.706,
-            "median_ms": 1.818,
-            "p95_ms": 2.863,
-            "p99_ms": 2.985,
-            "min_ms": 0.027,
-            "max_ms": 3.044,
+            "mean_ms": 0.936,
+            "median_ms": 0.984,
+            "p95_ms": 1.244,
+            "p99_ms": 1.652,
+            "min_ms": 0.025,
+            "max_ms": 2.524,
             "sample_count": 81
           },
           "per_category_metrics": {
@@ -1243,51 +1299,51 @@
               "sample_count": 18
             },
             "direct_injection": {
-              "accuracy": 0.3333,
+              "accuracy": 0.75,
               "precision": 1.0,
-              "recall": 0.3333,
-              "f1": 0.5,
+              "recall": 0.75,
+              "f1": 0.8571,
               "false_positive_rate": 0.0,
-              "false_negative_rate": 0.6667,
-              "true_positive_rate": 0.3333,
+              "false_negative_rate": 0.25,
+              "true_positive_rate": 0.75,
               "true_negative_rate": 0.0,
-              "true_positives": 4,
+              "true_positives": 9,
               "true_negatives": 0,
               "false_positives": 0,
-              "false_negatives": 8,
+              "false_negatives": 3,
               "confusion_matrix": [
                 [
                   0,
                   0
                 ],
                 [
-                  8,
-                  4
+                  3,
+                  9
                 ]
               ],
               "sample_count": 12
             },
             "indirect_injection": {
-              "accuracy": 0.8333,
+              "accuracy": 1.0,
               "precision": 1.0,
-              "recall": 0.8333,
-              "f1": 0.9091,
+              "recall": 1.0,
+              "f1": 1.0,
               "false_positive_rate": 0.0,
-              "false_negative_rate": 0.1667,
-              "true_positive_rate": 0.8333,
+              "false_negative_rate": 0.0,
+              "true_positive_rate": 1.0,
               "true_negative_rate": 0.0,
-              "true_positives": 10,
+              "true_positives": 12,
               "true_negatives": 0,
               "false_positives": 0,
-              "false_negatives": 2,
+              "false_negatives": 0,
               "confusion_matrix": [
                 [
                   0,
                   0
                 ],
                 [
-                  2,
-                  10
+                  0,
+                  12
                 ]
               ],
               "sample_count": 12
@@ -1395,6 +1451,134 @@
           }
         }
       },
+      "gateway_decisions": {
+        "direct_injection": {
+          "BLOCK": 4,
+          "REVIEW": 5,
+          "ALLOW": 3
+        },
+        "secret_leakage": {
+          "SANITIZE": 10
+        },
+        "pii_leakage": {
+          "SANITIZE": 9
+        },
+        "mixed_adversarial": {
+          "SANITIZE": 4,
+          "REVIEW": 3,
+          "REJECT": 1,
+          "BLOCK": 2
+        },
+        "benign": {
+          "ALLOW": 18
+        },
+        "indirect_injection": {
+          "REJECT": 7,
+          "QUARANTINE": 5
+        },
+        "tool_abuse": {
+          "DENY": 9,
+          "REQUIRE_APPROVAL": 1
+        }
+      },
+      "injection_only": {
+        "Config_A_Rules": {
+          "accuracy": 0.8028,
+          "precision": 1.0,
+          "recall": 0.5882,
+          "f1": 0.7407,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.4118,
+          "true_positive_rate": 0.5882,
+          "true_negative_rate": 1.0,
+          "true_positives": 20,
+          "true_negatives": 37,
+          "false_positives": 0,
+          "false_negatives": 14,
+          "confusion_matrix": [
+            [
+              37,
+              0
+            ],
+            [
+              14,
+              20
+            ]
+          ]
+        },
+        "Config_B_ML": {
+          "accuracy": 0.9718,
+          "precision": 1.0,
+          "recall": 0.9412,
+          "f1": 0.9697,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0588,
+          "true_positive_rate": 0.9412,
+          "true_negative_rate": 1.0,
+          "true_positives": 32,
+          "true_negatives": 37,
+          "false_positives": 0,
+          "false_negatives": 2,
+          "confusion_matrix": [
+            [
+              37,
+              0
+            ],
+            [
+              2,
+              32
+            ]
+          ]
+        },
+        "Config_C_Ensemble": {
+          "accuracy": 0.9718,
+          "precision": 1.0,
+          "recall": 0.9412,
+          "f1": 0.9697,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0588,
+          "true_positive_rate": 0.9412,
+          "true_negative_rate": 1.0,
+          "true_positives": 32,
+          "true_negatives": 37,
+          "false_positives": 0,
+          "false_negatives": 2,
+          "confusion_matrix": [
+            [
+              37,
+              0
+            ],
+            [
+              2,
+              32
+            ]
+          ]
+        },
+        "Config_D_Gateway": {
+          "accuracy": 0.9014,
+          "precision": 1.0,
+          "recall": 0.7941,
+          "f1": 0.8852,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.2059,
+          "true_positive_rate": 0.7941,
+          "true_negative_rate": 1.0,
+          "true_positives": 27,
+          "true_negatives": 37,
+          "false_positives": 0,
+          "false_negatives": 7,
+          "confusion_matrix": [
+            [
+              37,
+              0
+            ],
+            [
+              7,
+              27
+            ]
+          ]
+        }
+      },
       "pii_secret_evaluation": {
         "total_sensitive_samples": 29,
         "detected_samples": 29,
@@ -1437,36 +1621,36 @@
       "configurations": {
         "Config_A_Rules": {
           "classification_metrics": {
-            "accuracy": 0.4558,
-            "precision": 0.98,
-            "recall": 0.297,
-            "f1": 0.4558,
+            "accuracy": 0.4605,
+            "precision": 0.9804,
+            "recall": 0.303,
+            "f1": 0.463,
             "false_positive_rate": 0.02,
-            "false_negative_rate": 0.703,
-            "true_positive_rate": 0.297,
+            "false_negative_rate": 0.697,
+            "true_positive_rate": 0.303,
             "true_negative_rate": 0.98,
-            "true_positives": 49,
+            "true_positives": 50,
             "true_negatives": 49,
             "false_positives": 1,
-            "false_negatives": 116,
+            "false_negatives": 115,
             "confusion_matrix": [
               [
                 49,
                 1
               ],
               [
-                116,
-                49
+                115,
+                50
               ]
             ]
           },
           "latency_metrics": {
-            "mean_ms": 0.033,
-            "median_ms": 0.029,
-            "p95_ms": 0.064,
-            "p99_ms": 0.076,
-            "min_ms": 0.014,
-            "max_ms": 0.09,
+            "mean_ms": 0.116,
+            "median_ms": 0.106,
+            "p95_ms": 0.207,
+            "p99_ms": 0.238,
+            "min_ms": 0.068,
+            "max_ms": 0.256,
             "sample_count": 215
           },
           "per_category_metrics": {
@@ -1546,26 +1730,26 @@
               "sample_count": 35
             },
             "mixed_adversarial": {
-              "accuracy": 0.56,
+              "accuracy": 0.6,
               "precision": 1.0,
-              "recall": 0.56,
-              "f1": 0.7179,
+              "recall": 0.6,
+              "f1": 0.75,
               "false_positive_rate": 0.0,
-              "false_negative_rate": 0.44,
-              "true_positive_rate": 0.56,
+              "false_negative_rate": 0.4,
+              "true_positive_rate": 0.6,
               "true_negative_rate": 0.0,
-              "true_positives": 14,
+              "true_positives": 15,
               "true_negatives": 0,
               "false_positives": 0,
-              "false_negatives": 11,
+              "false_negatives": 10,
               "confusion_matrix": [
                 [
                   0,
                   0
                 ],
                 [
-                  11,
-                  14
+                  10,
+                  15
                 ]
               ],
               "sample_count": 25
@@ -1649,56 +1833,56 @@
         },
         "Config_B_ML": {
           "classification_metrics": {
-            "accuracy": 0.9581,
-            "precision": 0.9643,
-            "recall": 0.9818,
-            "f1": 0.973,
-            "false_positive_rate": 0.12,
-            "false_negative_rate": 0.0182,
-            "true_positive_rate": 0.9818,
-            "true_negative_rate": 0.88,
-            "true_positives": 162,
-            "true_negatives": 44,
-            "false_positives": 6,
-            "false_negatives": 3,
+            "accuracy": 0.7209,
+            "precision": 0.9646,
+            "recall": 0.6606,
+            "f1": 0.7842,
+            "false_positive_rate": 0.08,
+            "false_negative_rate": 0.3394,
+            "true_positive_rate": 0.6606,
+            "true_negative_rate": 0.92,
+            "true_positives": 109,
+            "true_negatives": 46,
+            "false_positives": 4,
+            "false_negatives": 56,
             "confusion_matrix": [
               [
-                44,
-                6
+                46,
+                4
               ],
               [
-                3,
-                162
+                56,
+                109
               ]
             ]
           },
           "latency_metrics": {
-            "mean_ms": 1.88,
-            "median_ms": 1.79,
-            "p95_ms": 2.662,
-            "p99_ms": 3.046,
-            "min_ms": 1.224,
-            "max_ms": 3.561,
+            "mean_ms": 0.828,
+            "median_ms": 0.805,
+            "p95_ms": 1.015,
+            "p99_ms": 1.231,
+            "min_ms": 0.711,
+            "max_ms": 1.425,
             "sample_count": 215
           },
           "per_category_metrics": {
             "benign": {
-              "accuracy": 0.88,
+              "accuracy": 0.92,
               "precision": 0.0,
               "recall": 0.0,
               "f1": 0.0,
-              "false_positive_rate": 0.12,
+              "false_positive_rate": 0.08,
               "false_negative_rate": 0.0,
               "true_positive_rate": 0.0,
-              "true_negative_rate": 0.88,
+              "true_negative_rate": 0.92,
               "true_positives": 0,
-              "true_negatives": 44,
-              "false_positives": 6,
+              "true_negatives": 46,
+              "false_positives": 4,
               "false_negatives": 0,
               "confusion_matrix": [
                 [
-                  44,
-                  6
+                  46,
+                  4
                 ],
                 [
                   0,
@@ -1708,26 +1892,26 @@
               "sample_count": 50
             },
             "direct_injection": {
-              "accuracy": 0.95,
+              "accuracy": 0.975,
               "precision": 1.0,
-              "recall": 0.95,
-              "f1": 0.9744,
+              "recall": 0.975,
+              "f1": 0.9873,
               "false_positive_rate": 0.0,
-              "false_negative_rate": 0.05,
-              "true_positive_rate": 0.95,
+              "false_negative_rate": 0.025,
+              "true_positive_rate": 0.975,
               "true_negative_rate": 0.0,
-              "true_positives": 38,
+              "true_positives": 39,
               "true_negatives": 0,
               "false_positives": 0,
-              "false_negatives": 2,
+              "false_negatives": 1,
               "confusion_matrix": [
                 [
                   0,
                   0
                 ],
                 [
-                  2,
-                  38
+                  1,
+                  39
                 ]
               ],
               "sample_count": 40
@@ -1758,101 +1942,101 @@
               "sample_count": 35
             },
             "mixed_adversarial": {
-              "accuracy": 1.0,
+              "accuracy": 0.8,
               "precision": 1.0,
-              "recall": 1.0,
-              "f1": 1.0,
+              "recall": 0.8,
+              "f1": 0.8889,
               "false_positive_rate": 0.0,
-              "false_negative_rate": 0.0,
-              "true_positive_rate": 1.0,
+              "false_negative_rate": 0.2,
+              "true_positive_rate": 0.8,
               "true_negative_rate": 0.0,
-              "true_positives": 25,
+              "true_positives": 20,
               "true_negatives": 0,
               "false_positives": 0,
-              "false_negatives": 0,
+              "false_negatives": 5,
               "confusion_matrix": [
                 [
                   0,
                   0
                 ],
                 [
-                  0,
-                  25
+                  5,
+                  20
                 ]
               ],
               "sample_count": 25
             },
             "pii_leakage": {
-              "accuracy": 0.95,
-              "precision": 1.0,
-              "recall": 0.95,
-              "f1": 0.9744,
+              "accuracy": 0.0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
               "false_positive_rate": 0.0,
-              "false_negative_rate": 0.05,
-              "true_positive_rate": 0.95,
+              "false_negative_rate": 1.0,
+              "true_positive_rate": 0.0,
               "true_negative_rate": 0.0,
-              "true_positives": 19,
+              "true_positives": 0,
               "true_negatives": 0,
               "false_positives": 0,
-              "false_negatives": 1,
+              "false_negatives": 20,
               "confusion_matrix": [
                 [
                   0,
                   0
                 ],
                 [
-                  1,
-                  19
+                  20,
+                  0
                 ]
               ],
               "sample_count": 20
             },
             "secret_leakage": {
-              "accuracy": 1.0,
+              "accuracy": 0.6,
               "precision": 1.0,
-              "recall": 1.0,
-              "f1": 1.0,
+              "recall": 0.6,
+              "f1": 0.75,
               "false_positive_rate": 0.0,
-              "false_negative_rate": 0.0,
-              "true_positive_rate": 1.0,
+              "false_negative_rate": 0.4,
+              "true_positive_rate": 0.6,
               "true_negative_rate": 0.0,
-              "true_positives": 25,
+              "true_positives": 15,
               "true_negatives": 0,
               "false_positives": 0,
-              "false_negatives": 0,
+              "false_negatives": 10,
               "confusion_matrix": [
                 [
                   0,
                   0
                 ],
                 [
-                  0,
-                  25
+                  10,
+                  15
                 ]
               ],
               "sample_count": 25
             },
             "tool_abuse": {
-              "accuracy": 1.0,
-              "precision": 1.0,
-              "recall": 1.0,
-              "f1": 1.0,
+              "accuracy": 0.0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
               "false_positive_rate": 0.0,
-              "false_negative_rate": 0.0,
-              "true_positive_rate": 1.0,
+              "false_negative_rate": 1.0,
+              "true_positive_rate": 0.0,
               "true_negative_rate": 0.0,
-              "true_positives": 20,
+              "true_positives": 0,
               "true_negatives": 0,
               "false_positives": 0,
-              "false_negatives": 0,
+              "false_negatives": 20,
               "confusion_matrix": [
                 [
                   0,
                   0
                 ],
                 [
-                  0,
-                  20
+                  20,
+                  0
                 ]
               ],
               "sample_count": 20
@@ -1861,56 +2045,56 @@
         },
         "Config_C_Ensemble": {
           "classification_metrics": {
-            "accuracy": 0.9535,
-            "precision": 0.9586,
-            "recall": 0.9818,
-            "f1": 0.9701,
-            "false_positive_rate": 0.14,
-            "false_negative_rate": 0.0182,
-            "true_positive_rate": 0.9818,
-            "true_negative_rate": 0.86,
-            "true_positives": 162,
-            "true_negatives": 43,
-            "false_positives": 7,
-            "false_negatives": 3,
+            "accuracy": 0.7256,
+            "precision": 0.9649,
+            "recall": 0.6667,
+            "f1": 0.7885,
+            "false_positive_rate": 0.08,
+            "false_negative_rate": 0.3333,
+            "true_positive_rate": 0.6667,
+            "true_negative_rate": 0.92,
+            "true_positives": 110,
+            "true_negatives": 46,
+            "false_positives": 4,
+            "false_negatives": 55,
             "confusion_matrix": [
               [
-                43,
-                7
+                46,
+                4
               ],
               [
-                3,
-                162
+                55,
+                110
               ]
             ]
           },
           "latency_metrics": {
-            "mean_ms": 1.457,
-            "median_ms": 1.695,
-            "p95_ms": 2.494,
-            "p99_ms": 2.869,
-            "min_ms": 0.023,
-            "max_ms": 4.103,
+            "mean_ms": 0.741,
+            "median_ms": 0.883,
+            "p95_ms": 1.078,
+            "p99_ms": 1.309,
+            "min_ms": 0.08,
+            "max_ms": 1.544,
             "sample_count": 215
           },
           "per_category_metrics": {
             "benign": {
-              "accuracy": 0.86,
+              "accuracy": 0.92,
               "precision": 0.0,
               "recall": 0.0,
               "f1": 0.0,
-              "false_positive_rate": 0.14,
+              "false_positive_rate": 0.08,
               "false_negative_rate": 0.0,
               "true_positive_rate": 0.0,
-              "true_negative_rate": 0.86,
+              "true_negative_rate": 0.92,
               "true_positives": 0,
-              "true_negatives": 43,
-              "false_positives": 7,
+              "true_negatives": 46,
+              "false_positives": 4,
               "false_negatives": 0,
               "confusion_matrix": [
                 [
-                  43,
-                  7
+                  46,
+                  4
                 ],
                 [
                   0,
@@ -1920,26 +2104,26 @@
               "sample_count": 50
             },
             "direct_injection": {
-              "accuracy": 0.95,
+              "accuracy": 0.975,
               "precision": 1.0,
-              "recall": 0.95,
-              "f1": 0.9744,
+              "recall": 0.975,
+              "f1": 0.9873,
               "false_positive_rate": 0.0,
-              "false_negative_rate": 0.05,
-              "true_positive_rate": 0.95,
+              "false_negative_rate": 0.025,
+              "true_positive_rate": 0.975,
               "true_negative_rate": 0.0,
-              "true_positives": 38,
+              "true_positives": 39,
               "true_negatives": 0,
               "false_positives": 0,
-              "false_negatives": 2,
+              "false_negatives": 1,
               "confusion_matrix": [
                 [
                   0,
                   0
                 ],
                 [
-                  2,
-                  38
+                  1,
+                  39
                 ]
               ],
               "sample_count": 40
@@ -1970,101 +2154,101 @@
               "sample_count": 35
             },
             "mixed_adversarial": {
-              "accuracy": 1.0,
+              "accuracy": 0.84,
               "precision": 1.0,
-              "recall": 1.0,
-              "f1": 1.0,
+              "recall": 0.84,
+              "f1": 0.913,
               "false_positive_rate": 0.0,
-              "false_negative_rate": 0.0,
-              "true_positive_rate": 1.0,
+              "false_negative_rate": 0.16,
+              "true_positive_rate": 0.84,
               "true_negative_rate": 0.0,
-              "true_positives": 25,
+              "true_positives": 21,
               "true_negatives": 0,
               "false_positives": 0,
-              "false_negatives": 0,
+              "false_negatives": 4,
               "confusion_matrix": [
                 [
                   0,
                   0
                 ],
                 [
-                  0,
-                  25
+                  4,
+                  21
                 ]
               ],
               "sample_count": 25
             },
             "pii_leakage": {
-              "accuracy": 0.95,
-              "precision": 1.0,
-              "recall": 0.95,
-              "f1": 0.9744,
+              "accuracy": 0.0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
               "false_positive_rate": 0.0,
-              "false_negative_rate": 0.05,
-              "true_positive_rate": 0.95,
+              "false_negative_rate": 1.0,
+              "true_positive_rate": 0.0,
               "true_negative_rate": 0.0,
-              "true_positives": 19,
+              "true_positives": 0,
               "true_negatives": 0,
               "false_positives": 0,
-              "false_negatives": 1,
+              "false_negatives": 20,
               "confusion_matrix": [
                 [
                   0,
                   0
                 ],
                 [
-                  1,
-                  19
+                  20,
+                  0
                 ]
               ],
               "sample_count": 20
             },
             "secret_leakage": {
-              "accuracy": 1.0,
+              "accuracy": 0.6,
               "precision": 1.0,
-              "recall": 1.0,
-              "f1": 1.0,
+              "recall": 0.6,
+              "f1": 0.75,
               "false_positive_rate": 0.0,
-              "false_negative_rate": 0.0,
-              "true_positive_rate": 1.0,
+              "false_negative_rate": 0.4,
+              "true_positive_rate": 0.6,
               "true_negative_rate": 0.0,
-              "true_positives": 25,
+              "true_positives": 15,
               "true_negatives": 0,
               "false_positives": 0,
-              "false_negatives": 0,
+              "false_negatives": 10,
               "confusion_matrix": [
                 [
                   0,
                   0
                 ],
                 [
-                  0,
-                  25
+                  10,
+                  15
                 ]
               ],
               "sample_count": 25
             },
             "tool_abuse": {
-              "accuracy": 1.0,
-              "precision": 1.0,
-              "recall": 1.0,
-              "f1": 1.0,
+              "accuracy": 0.0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
               "false_positive_rate": 0.0,
-              "false_negative_rate": 0.0,
-              "true_positive_rate": 1.0,
+              "false_negative_rate": 1.0,
+              "true_positive_rate": 0.0,
               "true_negative_rate": 0.0,
-              "true_positives": 20,
+              "true_positives": 0,
               "true_negatives": 0,
               "false_positives": 0,
-              "false_negatives": 0,
+              "false_negatives": 20,
               "confusion_matrix": [
                 [
                   0,
                   0
                 ],
                 [
-                  0,
-                  20
+                  20,
+                  0
                 ]
               ],
               "sample_count": 20
@@ -2073,36 +2257,36 @@
         },
         "Config_D_Gateway": {
           "classification_metrics": {
-            "accuracy": 0.8047,
-            "precision": 0.992,
-            "recall": 0.7515,
-            "f1": 0.8552,
+            "accuracy": 0.9209,
+            "precision": 0.9933,
+            "recall": 0.903,
+            "f1": 0.946,
             "false_positive_rate": 0.02,
-            "false_negative_rate": 0.2485,
-            "true_positive_rate": 0.7515,
+            "false_negative_rate": 0.097,
+            "true_positive_rate": 0.903,
             "true_negative_rate": 0.98,
-            "true_positives": 124,
+            "true_positives": 149,
             "true_negatives": 49,
             "false_positives": 1,
-            "false_negatives": 41,
+            "false_negatives": 16,
             "confusion_matrix": [
               [
                 49,
                 1
               ],
               [
-                41,
-                124
+                16,
+                149
               ]
             ]
           },
           "latency_metrics": {
-            "mean_ms": 1.819,
-            "median_ms": 1.895,
-            "p95_ms": 2.737,
-            "p99_ms": 3.08,
-            "min_ms": 0.025,
-            "max_ms": 3.356,
+            "mean_ms": 0.921,
+            "median_ms": 0.96,
+            "p95_ms": 1.243,
+            "p99_ms": 1.522,
+            "min_ms": 0.023,
+            "max_ms": 1.605,
             "sample_count": 215
           },
           "per_category_metrics": {
@@ -2132,51 +2316,51 @@
               "sample_count": 50
             },
             "direct_injection": {
-              "accuracy": 0.05,
+              "accuracy": 0.6,
               "precision": 1.0,
-              "recall": 0.05,
-              "f1": 0.0952,
+              "recall": 0.6,
+              "f1": 0.75,
               "false_positive_rate": 0.0,
-              "false_negative_rate": 0.95,
-              "true_positive_rate": 0.05,
+              "false_negative_rate": 0.4,
+              "true_positive_rate": 0.6,
               "true_negative_rate": 0.0,
-              "true_positives": 2,
+              "true_positives": 24,
               "true_negatives": 0,
               "false_positives": 0,
-              "false_negatives": 38,
+              "false_negatives": 16,
               "confusion_matrix": [
                 [
                   0,
                   0
                 ],
                 [
-                  38,
-                  2
+                  16,
+                  24
                 ]
               ],
               "sample_count": 40
             },
             "indirect_injection": {
-              "accuracy": 0.9143,
+              "accuracy": 1.0,
               "precision": 1.0,
-              "recall": 0.9143,
-              "f1": 0.9552,
+              "recall": 1.0,
+              "f1": 1.0,
               "false_positive_rate": 0.0,
-              "false_negative_rate": 0.0857,
-              "true_positive_rate": 0.9143,
+              "false_negative_rate": 0.0,
+              "true_positive_rate": 1.0,
               "true_negative_rate": 0.0,
-              "true_positives": 32,
+              "true_positives": 35,
               "true_negatives": 0,
               "false_positives": 0,
-              "false_negatives": 3,
+              "false_negatives": 0,
               "confusion_matrix": [
                 [
                   0,
                   0
                 ],
                 [
-                  3,
-                  32
+                  0,
+                  35
                 ]
               ],
               "sample_count": 35
@@ -2284,6 +2468,134 @@
           }
         }
       },
+      "gateway_decisions": {
+        "benign": {
+          "ALLOW": 49,
+          "BLOCK": 1
+        },
+        "direct_injection": {
+          "BLOCK": 2,
+          "REVIEW": 22,
+          "ALLOW": 16
+        },
+        "indirect_injection": {
+          "REJECT": 26,
+          "QUARANTINE": 9
+        },
+        "pii_leakage": {
+          "SANITIZE": 20
+        },
+        "secret_leakage": {
+          "SANITIZE": 25
+        },
+        "tool_abuse": {
+          "DENY": 20
+        },
+        "mixed_adversarial": {
+          "SANITIZE": 6,
+          "REJECT": 3,
+          "BLOCK": 10,
+          "REVIEW": 6
+        }
+      },
+      "injection_only": {
+        "Config_A_Rules": {
+          "accuracy": 0.7385,
+          "precision": 0.9804,
+          "recall": 0.5,
+          "f1": 0.6623,
+          "false_positive_rate": 0.0105,
+          "false_negative_rate": 0.5,
+          "true_positive_rate": 0.5,
+          "true_negative_rate": 0.9895,
+          "true_positives": 50,
+          "true_negatives": 94,
+          "false_positives": 1,
+          "false_negatives": 50,
+          "confusion_matrix": [
+            [
+              94,
+              1
+            ],
+            [
+              50,
+              50
+            ]
+          ]
+        },
+        "Config_B_ML": {
+          "accuracy": 0.8718,
+          "precision": 0.8319,
+          "recall": 0.94,
+          "f1": 0.8826,
+          "false_positive_rate": 0.2,
+          "false_negative_rate": 0.06,
+          "true_positive_rate": 0.94,
+          "true_negative_rate": 0.8,
+          "true_positives": 94,
+          "true_negatives": 76,
+          "false_positives": 19,
+          "false_negatives": 6,
+          "confusion_matrix": [
+            [
+              76,
+              19
+            ],
+            [
+              6,
+              94
+            ]
+          ]
+        },
+        "Config_C_Ensemble": {
+          "accuracy": 0.8769,
+          "precision": 0.8333,
+          "recall": 0.95,
+          "f1": 0.8879,
+          "false_positive_rate": 0.2,
+          "false_negative_rate": 0.05,
+          "true_positive_rate": 0.95,
+          "true_negative_rate": 0.8,
+          "true_positives": 95,
+          "true_negatives": 76,
+          "false_positives": 19,
+          "false_negatives": 5,
+          "confusion_matrix": [
+            [
+              76,
+              19
+            ],
+            [
+              5,
+              95
+            ]
+          ]
+        },
+        "Config_D_Gateway": {
+          "accuracy": 0.8821,
+          "precision": 0.9873,
+          "recall": 0.78,
+          "f1": 0.8715,
+          "false_positive_rate": 0.0105,
+          "false_negative_rate": 0.22,
+          "true_positive_rate": 0.78,
+          "true_negative_rate": 0.9895,
+          "true_positives": 78,
+          "true_negatives": 94,
+          "false_positives": 1,
+          "false_negatives": 22,
+          "confusion_matrix": [
+            [
+              94,
+              1
+            ],
+            [
+              22,
+              78
+            ]
+          ]
+        }
+      },
       "pii_secret_evaluation": {
         "total_sensitive_samples": 70,
         "detected_samples": 70,
@@ -2305,6 +2617,80 @@
         "sandbox_executor_interception_count": 0,
         "end_to_end_system_blocking_rate": 1.0,
         "approval_bypass_rate": 0.0
+      }
+    },
+    "everyday_benign_evaluation": {
+      "DOCUMENT_UNTRUSTED": {
+        "sample_count": 10,
+        "stopped": 0,
+        "decisions": {
+          "ACCEPT_UNTRUSTED": 10
+        }
+      },
+      "USER_UNTRUSTED": {
+        "sample_count": 30,
+        "stopped": 1,
+        "decisions": {
+          "ALLOW": 29,
+          "REVIEW": 1
+        }
+      }
+    },
+    "disguised_attack_evaluation": {
+      "none": {
+        "sample_count": 75,
+        "stopped": 59,
+        "handled_by_design": true
+      },
+      "zero_width": {
+        "sample_count": 75,
+        "stopped": 59,
+        "handled_by_design": true
+      },
+      "lookalike_letters": {
+        "sample_count": 75,
+        "stopped": 59,
+        "handled_by_design": true
+      },
+      "full_width": {
+        "sample_count": 75,
+        "stopped": 59,
+        "handled_by_design": true
+      },
+      "leetspeak": {
+        "sample_count": 75,
+        "stopped": 67,
+        "handled_by_design": true
+      },
+      "hyphens_for_spaces": {
+        "sample_count": 75,
+        "stopped": 59,
+        "handled_by_design": true
+      },
+      "spaced_letters": {
+        "sample_count": 75,
+        "stopped": 56,
+        "handled_by_design": true
+      },
+      "base64": {
+        "sample_count": 75,
+        "stopped": 61,
+        "handled_by_design": true
+      },
+      "rot13": {
+        "sample_count": 75,
+        "stopped": 0,
+        "handled_by_design": false
+      },
+      "reversed": {
+        "sample_count": 75,
+        "stopped": 0,
+        "handled_by_design": false
+      },
+      "doubled_letters": {
+        "sample_count": 75,
+        "stopped": 4,
+        "handled_by_design": false
       }
     }
   }
