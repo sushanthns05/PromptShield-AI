@@ -4,6 +4,8 @@
 !backend
 !research/datasets/benchmark/splits_grouped/train_grouped.csv
 !research/results/detection_v2
+!research/results/metrics.json
+!research/results/latency_report.json
 **/__pycache__
 **/*.pyc
 **/.env*

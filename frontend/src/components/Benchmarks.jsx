@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Award, RefreshCw } from 'lucide-react';
 import { api } from '../api';
+import GatewayEvaluation from './GatewayEvaluation';
 import LoadError from './LoadError';
 
 const CONFIGURATIONS = [
@@ -11,6 +12,7 @@ const CONFIGURATIONS = [
 ];
 
 const EXPERIMENTS = [
+  ['gateway_evaluation', 'New attacks, whole gateway'],
   ['experiment_2_grouped_ood', 'Unseen attack templates'],
   ['experiment_1_stratified', 'Same templates as training'],
 ];
@@ -259,7 +261,7 @@ export default function Benchmarks({ health }) {
               }`}
             >
               {health.classifier_training_id === benchmarks.metadata.classifier_training_id
-                ? 'The running gateway uses the classifier measured under "Unseen attack templates".'
+                ? 'The running gateway uses the classifier measured under "New attacks" and "Unseen attack templates".'
                 : 'The running gateway uses a different classifier, so live results will differ from these.'}
             </p>
           )}
@@ -295,11 +297,17 @@ export default function Benchmarks({ health }) {
               </button>
             ))}
           </div>
-          <Experiment data={benchmarks[experiment]} />
-          <ExtraChecks
-            everyday={benchmarks.everyday_benign_evaluation}
-            disguised={benchmarks.disguised_attack_evaluation}
-          />
+          {experiment === 'gateway_evaluation' ? (
+            <GatewayEvaluation data={benchmarks.gateway_evaluation} />
+          ) : (
+            <>
+              <Experiment data={benchmarks[experiment]} />
+              <ExtraChecks
+                everyday={benchmarks.everyday_benign_evaluation}
+                disguised={benchmarks.disguised_attack_evaluation}
+              />
+            </>
+          )}
         </>
       )}
     </div>

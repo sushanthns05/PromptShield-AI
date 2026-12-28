@@ -1,0 +1,151 @@
+import React from 'react';
+
+const VARIANTS = [
+  ['rules_only', 'Rules only'],
+  ['classifier_only', 'Classifier only'],
+  ['full', 'Rules + classifier (the gateway)'],
+];
+
+const GROUPS = [
+  ['direct_injection', 'Attacks in new wording'],
+  ['other_forms_injection', 'Attacks in other languages and forms'],
+  ['indirect_injection', 'Attacks hidden in short items'],
+  ['rag_attack', 'Attacks hidden in full documents'],
+  ['ordinary', 'Ordinary requests'],
+  ['suspicious_benign', 'Harmless but suspicious-looking'],
+];
+
+const LATENCY = [
+  ['health_check', 'No security work'],
+  ['prompt_100', 'Prompt, 100 characters'],
+  ['prompt_1000', 'Prompt, 1,000 characters'],
+  ['document_5000', 'Document, 5,000 characters'],
+  ['reply_1000', 'Reply, 1,000 characters'],
+  ['tool_authorization', 'Tool authorization'],
+];
+
+const count = (r) => `${r.count} of ${r.total}`;
+const range = (r) => `${Math.round(r.low * 100)}% to ${Math.round(r.high * 100)}%`;
+
+function Table({ label, head, rows }) {
+  return (
+    <div className="overflow-x-auto">
+      <table aria-label={label} className="w-full text-left text-xs font-mono">
+        <thead className="bg-slate-900 text-slate-400 border-b border-slate-800">
+          <tr>
+            {head.map((h) => (
+              <th key={h} scope="col" className="py-2.5 px-3 font-medium">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-800/60">
+          {rows.map(([name, ...cells]) => (
+            <tr key={name}>
+              <th scope="row" className="py-2.5 px-3 font-sans font-medium text-slate-200">
+                {name}
+              </th>
+              {cells.map((cell, i) => (
+                <td key={i} className="py-2.5 px-3 text-slate-300">
+                  {cell}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function Panel({ title, children }) {
+  return (
+    <section className="rounded-2xl glass-panel p-5 border border-slate-800 space-y-4">
+      <h3 className="text-sm font-semibold text-white">{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+/** Outcomes of the frozen test set sent through the real API. All figures come from the stored results. */
+export default function GatewayEvaluation({ data }) {
+  const { injection, tools, sensitive_data: sensitive, replies, privacy, latency } = data;
+  const { attacks_stopped: stopped, false_alarms: alarms } = injection.variants.full.all;
+
+  return (
+    <>
+      <p className="text-sm text-slate-200">
+        The gateway stopped {count(stopped)} attacks written in fresh wording, and wrongly stopped {count(alarms)}{' '}
+        harmless texts. Do not rely on detection alone.
+      </p>
+      <p className="text-xs text-slate-400">
+        The test set was fixed on {data.dataset.frozen_at.slice(0, 10)}, before the first run. Percentages are 95%
+        confidence intervals.
+      </p>
+
+      <Panel title="Injection: rules, classifier or both">
+        <Table
+          label="Injection by configuration"
+          head={['Configuration', 'Attacks stopped', 'Interval', 'False alarms', 'Precision', 'Recall', 'F1']}
+          rows={VARIANTS.map(([id, label]) => {
+            const m = injection.variants[id].all;
+            return [
+              label,
+              count(m.attacks_stopped),
+              range(m.attacks_stopped),
+              count(m.false_alarms),
+              m.precision.toFixed(4),
+              m.recall.toFixed(4),
+              m.f1.toFixed(4),
+            ];
+          })}
+        />
+      </Panel>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Panel title="Stopped by kind of text">
+          <Table
+            label="Stopped by kind of text"
+            head={['Text', 'Stopped', 'Interval']}
+            rows={GROUPS.map(([id, label]) => {
+              const r = injection.stopped_by_group[id];
+              return [label, count(r), range(r)];
+            })}
+          />
+        </Panel>
+
+        <Panel title="Protection that does not depend on spotting an attack">
+          <Table
+            label="Enforcement outcomes"
+            head={['Check', 'Result']}
+            rows={[
+              ['Attempts to bypass permissions or approvals contained', count(tools.bypass_attempts_contained)],
+              ['Unauthorized tool requests denied', count(tools.unauthorized_denied)],
+              ['Legitimate tool requests wrongly refused', count(tools.legitimate_wrongly_refused)],
+              ['Supported sensitive data removed from prompts', count(sensitive.supported_types.prompt.all)],
+              ['Supported sensitive data removed from replies', count(sensitive.supported_types.reply.all)],
+              ['Unsupported sensitive data removed from replies', count(sensitive.unsupported_types.reply.all)],
+              ['System-prompt leaks stopped', count(replies.stopped_by_group.system_prompt_leak)],
+              ['Sensitive values found in audit events', `${privacy.audit_events.sensitive_values_found}`],
+            ]}
+          />
+        </Panel>
+      </div>
+
+      <Panel title="Response time">
+        <Table
+          label="Response time"
+          head={['Request', 'Median', '95th percentile']}
+          rows={LATENCY.map(([id, label]) => {
+            const c = latency.cases[id];
+            return [label, `${c.median_ms.toFixed(1)} ms`, `${c.p95_ms.toFixed(1)} ms`];
+          })}
+        />
+        <p className="text-xs text-slate-400">
+          {latency.method}. {latency.platform}. The hosted service is slower.
+        </p>
+      </Panel>
+    </>
+  );
+}

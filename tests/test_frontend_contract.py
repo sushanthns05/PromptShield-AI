@@ -92,6 +92,7 @@ def capture() -> dict:
             "experiment_2_grouped_ood",
             "everyday_benign_evaluation",
             "disguised_attack_evaluation",
+            "gateway_evaluation",
         )
     }
     return out

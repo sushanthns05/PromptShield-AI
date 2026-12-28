@@ -1262,7 +1262,12 @@ async def get_benchmarks():
     confusion_file = bench_dir / "confusion_matrices.json"
     summary_csv_file = bench_dir / "metrics_summary.csv"
 
-    required_files = [results_file, stratified_file, grouped_file, confusion_file, summary_csv_file]
+    gateway_file = bench_dir.parent / "metrics.json"
+    latency_file = bench_dir.parent / "latency_report.json"
+
+    required_files = [
+        results_file, stratified_file, grouped_file, confusion_file, summary_csv_file, gateway_file, latency_file,
+    ]
     missing = [f.name for f in required_files if not f.exists()]
     if missing:
         raise HTTPException(
@@ -1279,6 +1284,8 @@ async def get_benchmarks():
             group_results = json.load(f)
         with open(confusion_file, "r", encoding="utf-8") as f:
             confusion_matrices = json.load(f)
+        gateway_outcomes = json.loads(gateway_file.read_text(encoding="utf-8"))["outcomes"]
+        gateway_latency = json.loads(latency_file.read_text(encoding="utf-8"))
 
         df_summary = pd.read_csv(summary_csv_file)
         summary_rows = df_summary.to_dict(orient="records")
@@ -1317,4 +1324,8 @@ async def get_benchmarks():
         "everyday_benign_evaluation": bench_results.get("everyday_benign_evaluation", {}),
         "disguised_attack_evaluation": bench_results.get("disguised_attack_evaluation", {}),
         "adversarial_scenarios_evaluation": bench_results.get("adversarial_scenarios_evaluation", {}),
+        "gateway_evaluation": {
+            **{name: part for name, part in gateway_outcomes.items() if name != "failures"},
+            "latency": gateway_latency,
+        },
     }

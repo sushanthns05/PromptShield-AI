@@ -348,7 +348,7 @@ Returns safe tool metadata and Pydantic argument schemas for all registered gate
 ---
 
 ### 3.8 `GET /api/v1/benchmarks`
-Reads verified Day 8.5 hardened benchmark results directly from machine-readable JSON/CSV files under `research/results/day8_5_hardened/`.
+Returns stored offline results, never live figures: the detector benchmark from `research/results/detection_v2/`, and under `gateway_evaluation` the outcomes and delays from `research/results/metrics.json` and `latency_report.json`. Answers 503 if a file is missing.
 
 **Response (HTTP 200)**:
 ```json

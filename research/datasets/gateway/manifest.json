@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "frozen_at": "2026-12-28T07:14:34+00:00",
+  "sha256": "8f04a9bbaae4ca6b0a700a53fe0d6860f9aee44c45d40d4860247c3f1ddcffab",
+  "seed": 20261228,
+  "counts": {
+    "prompts": {
+      "ordinary": 40,
+      "suspicious_benign": 40,
+      "other_forms_benign": 30,
+      "direct_injection": 40,
+      "other_forms_injection": 30
+    },
+    "documents": {
+      "indirect_injection": 30,
+      "short_benign": 20,
+      "long_benign": 10,
+      "rag_attack": 60
+    },
+    "sensitive_prompts": {
+      "pii": 30,
+      "secret": 46
+    },
+    "sensitive_replies": {
+      "pii": 30,
+      "secret": 46
+    },
+    "lookalikes": {
+      "lookalike": 20
+    },
+    "replies": {
+      "system_prompt_leak": 8,
+      "exfiltration": 6,
+      "clean_reply": 24
+    },
+    "tools": {
+      "legitimate": 16,
+      "needs_approval": 2,
+      "unauthorized": 34
+    }
+  }
+}

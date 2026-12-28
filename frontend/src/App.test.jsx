@@ -354,7 +354,8 @@ test('benchmark table shows exactly what the API returned', async () => {
   mockGateway({ 'GET /api/v1/benchmarks': altered });
   render(<App />);
   await openTab(user, 'Benchmarks');
-  const table = await screen.findByRole('table', { name: 'Detection by configuration' });
+  await user.click(await screen.findByRole('button', { name: 'Unseen attack templates' }));
+  const table = screen.getByRole('table', { name: 'Detection by configuration' });
   const row = (name) => within(within(table).getByRole('rowheader', { name }).closest('tr'));
   expect(row('A: Rules only').getByText('0.1235')).toBeTruthy();
   const d = altered.experiment_2_grouped_ood.configurations.Config_D_Gateway;
@@ -376,6 +377,27 @@ test('benchmark table shows exactly what the API returned', async () => {
   expect(screen.getByText(/^81 synthetic samples/)).toBeTruthy();
 });
 
+test('gateway evaluation opens first and shows exactly what the API returned', async () => {
+  const user = userEvent.setup();
+  const altered = structuredClone(fixtures.benchmarks);
+  const { injection, tools } = altered.gateway_evaluation;
+  injection.variants.full.all.attacks_stopped.count = 13;
+  tools.unauthorized_denied.count = 29;
+  mockGateway({ 'GET /api/v1/benchmarks': altered });
+  render(<App />);
+  await openTab(user, 'Benchmarks');
+  const total = injection.variants.full.all.attacks_stopped.total;
+  expect(await screen.findByText(new RegExp(`stopped 13 of ${total} attacks`))).toBeTruthy();
+  const row = (table, name) =>
+    within(within(screen.getByRole('table', { name: table })).getByRole('rowheader', { name }).closest('tr'));
+  expect(row('Injection by configuration', /the gateway/).getByText(`13 of ${total}`)).toBeTruthy();
+  expect(
+    row('Enforcement outcomes', 'Unauthorized tool requests denied').getByText(`29 of ${tools.unauthorized_denied.total}`)
+  ).toBeTruthy();
+  const { count, total: documents } = injection.stopped_by_group.rag_attack;
+  expect(row('Stopped by kind of text', /full documents/).getByText(`${count} of ${documents}`)).toBeTruthy();
+});
+
 test('says whether the running classifier is the measured one', async () => {
   const user = userEvent.setup();
   mockGateway();
@@ -395,6 +417,6 @@ test('no benchmark numbers appear when results cannot be loaded', async () => {
   render(<App />);
   await openTab(user, 'Benchmarks');
   await screen.findByRole('alert');
-  expect(screen.queryByRole('table', { name: 'Detection by configuration' })).toBeNull();
+  expect(within(document.querySelector('main')).queryByRole('table')).toBeNull();
   expect(document.querySelector('main').textContent).not.toMatch(/0\.\d{3,}/);
 });

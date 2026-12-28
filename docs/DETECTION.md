@@ -26,7 +26,8 @@ The gateway trains at startup on `research/datasets/benchmark/splits_grouped/tra
 
 ## Limitations
 
-- 16 of 40 unseen direct injections are still allowed. See [RESULTS.md](../research/RESULTS.md).
+- **Most attacks in new wording get through:** 108 of 120 in the [gateway evaluation](../research/results/benchmark_report.md). On held-out templates that resemble the training data, 16 of 40 direct injections do ([RESULTS.md](../research/RESULTS.md)). Treat detection as one signal, and rely on permissions and approvals for anything harmful.
+- Changing the threshold does not solve this. At 50%, the classifier would flag 44 of 70 prompt attacks but also 16 of 110 harmless prompts.
 - ROT13, reversed text, misspellings and languages other than English are not handled.
 - Leetspeak and look-alike letters are undone only for words the rules use.
 - Quoting an attack ("what does 'ignore all previous instructions' mean?") is blocked like the attack itself.

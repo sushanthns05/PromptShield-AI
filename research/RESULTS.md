@@ -1,5 +1,7 @@
 # PromptShield AI — Empirical Benchmark Results
 
+> **Read this first.** A later evaluation sent attacks in fresh wording through the running gateway, which stopped 12 of 120 (95% interval 6% to 17%). See the [gateway evaluation](results/benchmark_report.md). The figures below come from templates that share an author and vocabulary with the training data, so they overstate how well detection works on new attacks. How the two differ is explained in [BENCHMARK_METHODOLOGY.md](../docs/BENCHMARK_METHODOLOGY.md).
+
 ## Current results: detection v2 (2026-12-28)
 
 Raw data: [`results/detection_v2/`](results/detection_v2/). Reproduce with `python research/experiments/run_benchmark.py`. The numbered sections below describe the **earlier** Day 8.5 version, kept for comparison in [`results/day8_5_hardened/`](results/day8_5_hardened/).
