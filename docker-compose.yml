@@ -1,0 +1,49 @@
+# The gateway, dashboard and database on one computer. See docs/DOCKER.md.
+# Ports are open to this computer only.
+
+services:
+  database:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: promptshield
+      POSTGRES_DB: promptshield
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env and set POSTGRES_PASSWORD}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: while the database is first being set up, it answers on its socket only
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "promptshield"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  gateway:
+    build: .
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      PROMPTSHIELD_DATABASE_URL: postgresql://promptshield:${POSTGRES_PASSWORD}@database/promptshield
+      PROMPTSHIELD_API_KEYS: ${PROMPTSHIELD_API_KEYS:-}
+      PROMPTSHIELD_RETENTION_DAYS: ${PROMPTSHIELD_RETENTION_DAYS:-}
+      PROMPTSHIELD_RATE_LIMIT_SCANS: ${PROMPTSHIELD_RATE_LIMIT_SCANS:-}
+    ports: ["127.0.0.1:8000:8000"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  dashboard:
+    build: frontend
+    ports: ["127.0.0.1:3000:8080"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+volumes:
+  database:

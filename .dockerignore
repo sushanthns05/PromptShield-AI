@@ -1,0 +1,9 @@
+# Nothing enters the image unless it is listed here, so secrets such as .env stay out
+*
+!requirements.txt
+!backend
+!research/datasets/benchmark/splits_grouped/train_grouped.csv
+!research/results/detection_v2
+**/__pycache__
+**/*.pyc
+**/.env*
