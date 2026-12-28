@@ -1191,22 +1191,27 @@ def list_dashboard_events(
     }
 
 
-@router.get("/api/v1/dashboard/approvals", tags=["Dashboard"], dependencies=[Depends(require_admin)])
+@router.get("/api/v1/dashboard/approvals", tags=["Dashboard"])
 def list_dashboard_approvals(
     request: Request,
     status: Optional[str] = Query(default=None, description="Filter by approval status (PENDING, APPROVED, etc.)"),
     limit: int = Query(default=50, ge=1, le=200, description="Max requests to return"),
     offset: int = Query(default=0, ge=0, description="Pagination offset"),
+    principal: Optional[Principal] = Depends(require_admin),
 ):
     """
     List human approval requests for the dashboard.
-    CRITICAL PRIVACY GUARANTEE: Never exposes stored tool arguments.
+
+    `arguments_preview` shows a signed-in administrator what a waiting call would do, without secrets.
+    It is null in development mode, where the caller is not verified, and after the decision.
     """
     manager: Optional[ApprovalManager] = getattr(request.app.state, "approval_manager", None)
     if manager is None:
         return {"items": [], "total": 0, "limit": limit, "offset": offset}
 
-    items, total = manager.list_requests(status=status, limit=limit, offset=offset)
+    items, total = manager.list_requests(
+        status=status, limit=limit, offset=offset, include_preview=principal is not None
+    )
     return {
         "items": items,
         "total": total,

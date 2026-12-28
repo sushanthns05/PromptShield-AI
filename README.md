@@ -82,7 +82,7 @@ Measured through the real API. Brackets show 95% confidence intervals. The first
 | | |
 |---|---|
 | ![A retrieved document with hidden instructions is rejected](docs/images/document-rejected.png) Hidden instructions in a document | ![A tool call waits for approval](docs/images/tool-needs-approval.png) A tool call that needs approval |
-| ![An administrator sees the waiting request](docs/images/approvals.png) The approval queue | ![Audit events list decisions, not text](docs/images/events.png) Audit events without the text |
+| ![An administrator sees the recipient and text of a waiting email, with its password hidden](docs/images/approvals.png) What an administrator sees before approving | ![Audit events list decisions, not text](docs/images/events.png) Audit events without the text |
 | ![A reply containing a database password is withheld](docs/images/reply-withheld.png) A leaking reply is withheld | ![Measured results before and after the classifier was improved](docs/images/benchmarks.png) Measured results |
 
 ## Run it
@@ -157,5 +157,4 @@ Python, FastAPI, scikit-learn, SQLAlchemy and Alembic, PostgreSQL, React, Vite, 
 
 1. Improve detection in other languages and of attacks that follow harmless text, then test on public data not used so far.
 2. Attach a real model and measure which attacks succeed, not only which texts are stopped.
-3. Show approvers the arguments of the call they are approving.
-4. Try a small multilingual model for the languages that TF-IDF handles poorly.
+3. Try a small multilingual model for the languages that TF-IDF handles poorly.

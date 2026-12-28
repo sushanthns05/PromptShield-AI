@@ -20,10 +20,10 @@ The gateway creates and updates its tables at startup. If the address is wrong o
 | Table | Contents | Kept for |
 |---|---|---|
 | `audit_events` | The allowlisted event fields described in [DASHBOARD_API.md](DASHBOARD_API.md) | The retention time, and at most the newest 100,000 |
-| `approvals` | Tool, requester, status, reviewer, reason and a hash of the arguments | The retention time |
+| `approvals` | Tool, requester, status, reviewer, reason and a hash of the arguments. While waiting for a decision, also the arguments without secrets | The retention time. The arguments only until the decision |
 | `analysis_contexts` | Score, decision, requester and a hash of the bound tool call | Until they expire, after 5 minutes |
 
-Prompts, documents, replies and tool arguments are never stored. The reviewer's reason is free text, so sensitive data that the detector recognises is redacted first.
+Prompts, documents and replies are never stored. An administrator must see what a waiting call would do, so its arguments are stored for that time with secrets removed. They are deleted with the decision, or by the next clean-up after the request has expired. The reviewer's reason is free text, so sensitive data that the detector recognises is redacted first.
 
 Old records are deleted while the gateway handles requests, at most once a minute.
 
@@ -40,7 +40,7 @@ Old records are deleted while the gateway handles requests, at most once a minut
 
 1. Edit `backend/app/database/tables.py`.
 2. Set `PROMPTSHIELD_DATABASE_URL` to an empty local database and run `alembic upgrade head`.
-3. Run `alembic revision --autogenerate --rev-id 0002 -m "what changed"` and read the generated file before using it.
+3. Run `alembic revision --autogenerate --rev-id 0003 -m "what changed"` and read the generated file before using it.
 
 A test fails if the migrations and the tables differ.
 
@@ -54,7 +54,13 @@ pip install -r requirements-dev.txt
 
 Alternatively, set `PROMPTSHIELD_TEST_DATABASE_URL`. The tests create a separate database on that server and drop it afterwards.
 
+## Going back to an older version
+
+A gateway refuses to start on a database that a newer version has changed. Undo the change first, for example with `alembic downgrade 0001` before returning to a version from before `arguments_preview`. The approvals themselves are kept.
+
 ## Limitations
+
+- Text without a known secret format, such as a name in an email, is stored while the approval waits. If the gateway is idle, an expired request keeps it until the next request or start.
 
 - The trigger stops the gateway from changing events, but not someone who has the database owner's password. That needs a separate, append-only copy.
 - An argument hash hides the text, but a short, predictable argument can be guessed by hashing candidates.

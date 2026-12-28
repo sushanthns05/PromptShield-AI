@@ -1,5 +1,5 @@
 import re
-from typing import Any
+from typing import Any, Container
 import unicodedata
 
 
@@ -297,12 +297,13 @@ def _readable(text: str) -> tuple[str, list[int] | None]:
     return "".join(characters), origins
 
 
-def detect_sensitive_data(text: str) -> list[dict[str, Any]]:
+def detect_sensitive_data(text: str, skip: Container[str] = ()) -> list[dict[str, Any]]:
     """
     Detect sensitive credentials and PII in text across documented provider formats,
     synthetic development tokens, and generic secret assignments.
 
     Strictly filters out benign dictionary lookalikes, library names, and short strings.
+    Types in `skip` are not looked for.
 
     Returns findings containing the type, matched value, character positions,
     format classification ('documented', 'synthetic', 'standard', 'generic'), and category.
@@ -315,6 +316,8 @@ def detect_sensitive_data(text: str) -> list[dict[str, Any]]:
 
     for spec in CREDENTIAL_SPECIFICATIONS:
         data_type = spec["type"]
+        if data_type in skip:
+            continue
         pattern = spec["pattern"]
         category = spec["category"]
         cred_format = spec["format"]
@@ -367,8 +370,11 @@ def redact_sensitive_data(text: str) -> str:
     Replace detected sensitive values with safe placeholders.
     Never exposes raw secrets or PII in sanitized output.
     """
-    findings = detect_sensitive_data(text)
+    return replace_findings(text, detect_sensitive_data(text))
 
+
+def replace_findings(text: str, findings: list[dict[str, Any]]) -> str:
+    """Put a placeholder where each finding of detect_sensitive_data is."""
     redacted_text = text
 
     # Replace from right to left so earlier positions remain valid

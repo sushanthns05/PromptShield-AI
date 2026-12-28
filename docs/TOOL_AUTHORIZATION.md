@@ -125,7 +125,8 @@ For `HIGH` and `CRITICAL` risk tools, tool authorization transitions to `REQUIRE
 3. **Parameter Binding & Tamper Detection**: The approval record stores a canonical copy of `tool_name`, `arguments`, `requester_id`, and `risk_level`. When execution is requested, arguments are checked against the approved state using unified canonical serialization. Any modification (e.g. changing an email recipient from `client@corp.com` to `attacker@evil.com`) is rejected as argument tampering.
 4. **Replay Attack Prevention**: Upon successful execution, the approval token transitions to `CONSUMED`. Subsequent requests attempting to reuse the same approval ID fail closed.
 5. **Strict Expiration Time-to-Live (TTL)**: Approvals carry a strict positive integer expiration window (default: 300 seconds). Non-positive integer TTLs are rejected at creation. Expired approvals cannot be approved or executed.
-6. **Separation of Duties**: A requester cannot approve their own high-risk action (`requester_id != approver_id`). Approving `HIGH` or `CRITICAL` actions requires `ADMIN` privileges.
+6. **Informed Decision**: A signed-in administrator sees the arguments before deciding. Secrets are hidden, and text that could mislead is marked: invisible characters, look-alike letters, large gaps and shortened text. See `backend/app/policies/argument_preview.py`.
+7. **Separation of Duties**: A requester cannot approve their own high-risk action (`requester_id != approver_id`). Approving `HIGH` or `CRITICAL` actions requires `ADMIN` privileges.
 
 ---
 

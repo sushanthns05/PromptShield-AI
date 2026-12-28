@@ -231,7 +231,7 @@ export default function Overview({ overview, gateway, loading, onRefresh, onNavi
             </div>
             <h3 className="text-base font-semibold text-white">Scientific Benchmarks</h3>
             <p className="text-xs text-slate-400 mt-2 leading-relaxed">
-              Offline evaluation on synthetic test data: precision, recall and false-positive rate for each configuration, with per-category results.
+              Offline evaluation on public and project test data: precision, recall and false-positive rate for each configuration, with per-category results.
             </p>
           </div>
           <button

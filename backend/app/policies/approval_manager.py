@@ -8,6 +8,7 @@ import threading
 from typing import Any, Iterator, Optional
 from uuid import uuid4
 
+from backend.app.policies.argument_preview import describe_arguments
 from backend.app.policies.canonicalization import hash_arguments, validate_ttl
 from backend.app.policies.tool_registry import ToolRiskLevel, UserRole
 from backend.app.privacy.pii_detector import redact_sensitive_data
@@ -46,12 +47,15 @@ class ApprovalRequest:
     decided_at: Optional[datetime] = None
     decision_reason: Optional[str] = None
     consumed_at: Optional[datetime] = None
+    # Cleaned for the reviewer, and deleted once the request is decided or has expired
+    arguments_preview: Optional[dict[str, Any]] = None
 
     @property
     def is_expired(self) -> bool:
         return datetime.now(timezone.utc) > self.expires_at
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self, include_preview: bool = False) -> dict[str, Any]:
+        waiting = self.status == ApprovalStatus.PENDING and not self.is_expired
         return {
             "approval_id": self.approval_id,
             "tool_name": self.tool_name,
@@ -65,6 +69,7 @@ class ApprovalRequest:
             "decided_at": self.decided_at.isoformat() if self.decided_at else None,
             "decision_reason": self.decision_reason,
             "consumed_at": self.consumed_at.isoformat() if self.consumed_at else None,
+            "arguments_preview": self.arguments_preview if include_preview and waiting else None,
         }
 
 
@@ -111,6 +116,7 @@ class ApprovalManager:
         with self._edit(approval_id) as req:
             if req and req.status == ApprovalStatus.PENDING and req.is_expired:
                 req.status = ApprovalStatus.EXPIRED
+                req.arguments_preview = None
             yield req
 
     def _snapshot(self, req: Optional[ApprovalRequest]) -> Optional[ApprovalRequest]:
@@ -132,6 +138,7 @@ class ApprovalManager:
             decided_at=req.decided_at,
             decision_reason=req.decision_reason,
             consumed_at=req.consumed_at,
+            arguments_preview=deepcopy(req.arguments_preview),
         )
 
     def create_request(
@@ -163,6 +170,7 @@ class ApprovalManager:
             created_at=now,
             expires_at=expires_at,
             status=ApprovalStatus.PENDING,
+            arguments_preview=describe_arguments(arguments),
         )
         self._add(req)
 
@@ -208,6 +216,7 @@ class ApprovalManager:
 
             now = datetime.now(timezone.utc)
             req.status = ApprovalStatus.APPROVED
+            req.arguments_preview = None
             req.decided_by = approver_id
             req.decided_at = now
             req.decision_reason = _clean_reason(reason) or "Approved by authorized reviewer"
@@ -235,6 +244,7 @@ class ApprovalManager:
 
             now = datetime.now(timezone.utc)
             req.status = ApprovalStatus.REJECTED
+            req.arguments_preview = None
             req.decided_by = approver_id
             req.decided_at = now
             req.decision_reason = _clean_reason(reason) or "Rejected by authorized reviewer"
@@ -293,12 +303,13 @@ class ApprovalManager:
         status: Optional[str] = None,
         limit: int = 50,
         offset: int = 0,
+        include_preview: bool = False,
     ) -> tuple[list[dict[str, Any]], int]:
         """
         Thread-safe paginated list of approval requests for administrative dashboard monitoring.
 
-        CRITICAL PRIVACY GUARANTEE:
-        Stored tool arguments and sensitive payloads are NEVER exposed in the returned metadata.
+        Raw arguments are never returned. With `include_preview`, requests that wait for a decision
+        carry the cleaned version made by describe_arguments. Use it only for a verified administrator.
         """
         status_filter: Optional[ApprovalStatus] = None
         if status:
@@ -307,9 +318,8 @@ class ApprovalManager:
             except ValueError:
                 return [], 0
 
-        # to_dict() explicitly omits the arguments field
         requests, total = self._list(status_filter, limit, offset)
-        return [r.to_dict() for r in requests], total
+        return [r.to_dict(include_preview) for r in requests], total
 
     def _list(self, status: Optional[ApprovalStatus], limit: int, offset: int) -> tuple[list[ApprovalRequest], int]:
         """One page of requests, newest first, and the total number that match."""
@@ -317,6 +327,7 @@ class ApprovalManager:
             for req in self._approvals.values():
                 if req.status == ApprovalStatus.PENDING and req.is_expired:
                     req.status = ApprovalStatus.EXPIRED
+                    req.arguments_preview = None
 
             found = [r for r in self._approvals.values() if status in (None, r.status)]
             found.sort(key=lambda r: r.created_at, reverse=True)

@@ -15,7 +15,7 @@ import re
 
 import pytest
 
-from backend.app.authorization.identity import AuthMode, IdentityProvider
+from backend.app.authorization.identity import AuthMode, IdentityProvider, generate_entry
 from backend.app.main import app, lifespan
 from tests.test_dashboard_api import DashboardASGIClient
 
@@ -68,13 +68,22 @@ def capture() -> dict:
     }
     call = {
         "tool_name": "send_email",
-        "arguments": {"recipient": "ops@example.com", "subject": "Hi", "body": "Hello"},
+        "arguments": {"recipient": "ops@example.com", "subject": "Hi", "body": "Hello, password: Winter2026"},
         "requester_id": "developer-01",
         "requester_role": "DEVELOPER",
         "analysis_id": out["analyzeAllow"]["analysis_id"],
     }
     out["authorize"] = post("/api/v1/tools/authorize", call)
     out["approvals"] = get("/api/v1/dashboard/approvals")
+    key, entry = generate_entry("admin-ari", "ADMIN")
+    development, app.state.identity_provider = app.state.identity_provider, IdentityProvider.from_env(
+        {"PROMPTSHIELD_API_KEYS": json.dumps([entry])}
+    )
+    status, out["approvalsSignedIn"], _ = client.get(
+        "/api/v1/dashboard/approvals", headers={"Authorization": f"Bearer {key}"}
+    )
+    assert status == 200
+    app.state.identity_provider = development
     approval_id = out["authorize"]["approval_id"]
     out["decision"] = post(
         f"/api/v1/tools/approvals/{approval_id}/decision",

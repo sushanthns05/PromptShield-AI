@@ -1,8 +1,9 @@
 """
 Tables for audit events, approvals and analysis contexts.
 
-No column holds a prompt, a document, a model reply or tool arguments. Arguments are kept as a
-SHA-256 hash, which is enough to check that they have not changed.
+No column holds a prompt, a document or a model reply. Tool arguments are kept as a SHA-256 hash,
+which is enough to check that they have not changed. While an approval waits for a decision, it also
+holds a version of the arguments without secrets, for the reviewer.
 
 After changing a table, add a migration (see docs/DATABASE.md). A test compares the two.
 """
@@ -45,6 +46,7 @@ approvals = Table(
     Column("decided_at", DateTime(timezone=True)),
     Column("decision_reason", Text),
     Column("consumed_at", DateTime(timezone=True)),
+    Column("arguments_preview", JSON(none_as_null=True)),
 )
 
 analysis_contexts = Table(

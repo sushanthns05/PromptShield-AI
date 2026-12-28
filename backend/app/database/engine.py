@@ -11,7 +11,7 @@ from typing import Iterator, Optional
 
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import Connection, create_engine, delete, event, func, select, text
+from sqlalchemy import Connection, create_engine, delete, event, func, select, text, update
 from sqlalchemy.engine import URL, make_url
 from sqlalchemy.exc import OperationalError, SQLAlchemyError
 
@@ -150,6 +150,15 @@ class Database:
 
     def _delete_old_records(self) -> None:
         now = datetime.now(timezone.utc)
+        unneeded = (
+            select(approvals.c.approval_id)
+            .where(approvals.c.expires_at < now, approvals.c.arguments_preview.is_not(None))
+            .with_for_update(skip_locked=True)
+        )
+        with self.transaction() as connection:
+            connection.execute(
+                update(approvals).where(approvals.c.approval_id.in_(unneeded)).values(arguments_preview=None)
+            )
         cutoff = now - timedelta(days=self.retention_days)
         newest = select(func.max(audit_events.c.id)).scalar_subquery()
         for table, key, condition in (

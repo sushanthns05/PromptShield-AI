@@ -14,6 +14,8 @@ from uuid import uuid4
 
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
+from alembic import command
+from alembic.config import Config
 import psycopg
 import pytest
 from sqlalchemy import insert, select, text
@@ -27,6 +29,7 @@ from backend.app.database.tables import analysis_contexts, approvals, audit_even
 from backend.app.main import app, lifespan
 from backend.app.monitoring.event_store import EventStore
 from backend.app.policies.approval_manager import ApprovalManager
+from backend.app.policies.canonicalization import hash_arguments
 from backend.app.policies.tool_registry import ToolRiskLevel, UserRole
 from tests.test_limits import call, post
 
@@ -154,6 +157,52 @@ def test_no_text_or_secrets_are_stored(gateway):
         rows = [str(connection.execute(select(t)).all()) for t in metadata.sorted_tables]
     assert all(len(r) > 50 for r in rows)
     assert not any(word in "".join(rows) for word in ("weekly update", "marker-", "ops@example.com"))
+
+
+def test_waiting_approval_keeps_only_cleaned_arguments_until_the_decision(db):
+    def stored():
+        with db.transaction() as connection:
+            found = dict(connection.execute(select(approvals.c.approval_id, approvals.c.arguments_preview)).all())
+        return [found[i] for i in ids]
+
+    manager = DatabaseApprovalManager(db)
+    secret = {**ARGS, "body": "password: marker-Secret99"}
+    ids = [manager.create_request("send_email", secret, "dana", UserRole.DEVELOPER, ToolRiskLevel.HIGH).approval_id for _ in range(3)]
+    assert "marker-" not in str(stored())
+    assert manager.list_requests(include_preview=True)[0][0]["arguments_preview"] == stored()[0]
+    assert stored()[0]["items"][0] == {"name": "recipient", "value": ARGS["recipient"]}
+
+    manager.approve(ids[0], "ari", UserRole.ADMIN)
+    manager.reject(ids[1], "ari", UserRole.ADMIN)
+    assert [s is None for s in stored()] == [True, True, False]
+
+    # Nobody decides the third: the regular clean-up removes the text once it has expired
+    with db.transaction() as connection:
+        connection.execute(approvals.update().values(expires_at=datetime.now(timezone.utc) - timedelta(seconds=1)))
+    assert not any(r["arguments_preview"] for r in manager.list_requests(include_preview=True)[0])
+    db._last_cleanup = None
+    db.clean_up()
+    assert stored() == [None, None, None]
+
+
+def test_existing_database_is_upgraded_with_its_approvals(server_url):
+    with new_database(server_url) as url:
+        database = Database(url)
+        config = Config()
+        config.set_main_option("script_location", str(engine.MIGRATIONS).replace("%", "%%"))
+        with database.transaction() as connection:
+            config.attributes["connection"] = connection
+            command.upgrade(config, "0001")
+            connection.execute(text(
+                "INSERT INTO approvals (approval_id, tool_name, arguments_hash, requester_id, requester_role, risk_level, created_at, expires_at, status)"
+                " VALUES ('before', 'send_email', :hash, 'dana', 'DEVELOPER', 'HIGH', now(), now() + interval '5 minutes', 'PENDING')"
+            ), {"hash": hash_arguments(ARGS)})
+        database.prepare()
+        manager = DatabaseApprovalManager(database)
+        assert manager.list_requests(include_preview=True)[0][0]["arguments_preview"] is None
+        manager.approve("before", "ari", UserRole.ADMIN)
+        assert manager.consume("before", "send_email", ARGS, "dana")
+        database.close()
 
 
 def test_recorded_events_cannot_be_changed(db):

@@ -37,7 +37,7 @@ The attacker can write prompts, plant text in documents and tool results, and ca
 | T-03 | Leak through a prompt | A password pasted into a chat | Detection and redaction | Unlabelled or unusual formats are missed |
 | T-04 | Leak through a reply | The model repeats a secret or its system prompt | Reply scan | Paraphrased or translated system prompts are missed |
 | T-05 | Unauthorized tool use | A user asks for `send_email`, or claims to be an administrator | Role held by the server, strict arguments | Someone with a stolen key has that key's role |
-| T-06 | Approval abuse | Self-approval, reuse, changing the recipient afterwards | Separate administrator, single use, hash of the arguments | Approvers cannot see the arguments they approve |
+| T-06 | Approval abuse | Self-approval, reuse, changing the recipient afterwards | Separate administrator who sees the arguments, single use, hash of the arguments | A careless or deceived administrator |
 | T-07 | Hidden attack | Invisible characters, base64, look-alike letters | Normalization | ROT13, reversed text and new tricks |
 | T-08 | Overload | Huge or very frequent requests | Size, time and rate limits | A flood from many addresses |
 | T-09 | Leak through the records | Secrets in logs or audit events | Allowlisted fields, no text stored | Names chosen by callers, such as document IDs, are stored |

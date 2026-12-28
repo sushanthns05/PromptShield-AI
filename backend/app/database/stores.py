@@ -141,6 +141,7 @@ class DatabaseApprovalManager(ApprovalManager):
                     created_at=req.created_at,
                     expires_at=req.expires_at,
                     status=req.status.value,
+                    arguments_preview=req.arguments_preview,
                 )
             )
 
@@ -167,6 +168,7 @@ class DatabaseApprovalManager(ApprovalManager):
             "decided_at": req.decided_at,
             "decision_reason": req.decision_reason,
             "consumed_at": req.consumed_at,
+            "arguments_preview": req.arguments_preview,
         }
 
     @staticmethod

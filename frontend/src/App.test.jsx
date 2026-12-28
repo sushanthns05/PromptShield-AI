@@ -205,6 +205,37 @@ test('approval queue lists requests and submits a decision', async () => {
   });
 });
 
+test('a signed-in administrator sees what the call would do, and what is hidden', async () => {
+  const user = userEvent.setup();
+  const signedIn = structuredClone(fixtures.approvalsSignedIn);
+  const { items, warnings } = signedIn.items[0].arguments_preview;
+  expect(warnings).toEqual(['SENSITIVE_HIDDEN']);
+  items[1].value = '<img src=x onerror=alert(1)>';
+  mockGateway({
+    'GET /health': { ...fixtures.health, auth_mode: 'required' },
+    'GET /api/v1/auth/whoami': ADMIN,
+    'GET /api/v1/dashboard/approvals': signedIn,
+  });
+  render(<App />);
+  await signIn(user);
+  await openTab(user, 'Approvals');
+  const shown = within(await screen.findByLabelText('Arguments'));
+  expect(shown.getByText('recipient').nextSibling.textContent).toBe('ops@example.com');
+  expect(shown.getByText('body').nextSibling.textContent).toBe('Hello, password: [REDACTED_PASSWORD]');
+  expect(shown.getByText(items[1].value)).toBeTruthy(); // text, never markup
+  expect(document.querySelector('img[src="x"]')).toBeNull();
+  expect(screen.getByText(/Secrets or personal numbers are hidden/)).toBeTruthy();
+});
+
+test('without sign-in the queue says why the arguments are missing', async () => {
+  const user = userEvent.setup();
+  mockGateway();
+  render(<App />);
+  await openTab(user, 'Approvals');
+  expect(await screen.findByText(/Sign in as an administrator to see the arguments/)).toBeTruthy();
+  expect(screen.queryByLabelText('Arguments')).toBeNull();
+});
+
 // --- Event history ---
 
 test('events are listed, filtered and paged', async () => {

@@ -74,7 +74,7 @@ PromptShield AI provides an adaptive runtime security gateway for LLM applicatio
 - **Deep Recursive Metadata Sanitization**: The `EventStore` enforces a conservative allowlist of approved metadata fields (`SAFE_METADATA_KEYS`) and rejects sensitive/credential keys at every depth (`FORBIDDEN_KEY_FRAGMENTS`, matching camelCase and snake_case fragments such as `apiKey`, `userPassword`, `secretToken`).
 - **Embedded Credential Redaction**: All string metadata values are capped to 120 characters and scanned with `redact_sensitive_data()`, stripping API keys, tokens, and PII embedded in text fields.
 - **Zero Raw Data Exposure**: Raw prompt text, user passwords, API keys, tokens, and PII are never logged or persisted in audit event metadata.
-- **Argument Redaction in Dashboards**: When listing approval requests via `GET /api/v1/dashboard/approvals`, tool argument payloads are strictly omitted from the API response to prevent sensitive argument leakage to monitoring viewers.
+- **Arguments only for the reviewer**: `GET /api/v1/dashboard/approvals` shows a signed-in administrator the arguments of requests that wait for a decision, with secrets removed. In development mode, and after the decision, `arguments_preview` is `null`. Raw arguments are never returned, and events and logs never contain them.
 
 ### 2.4 Strict Schema Validation (`ConfigDict(extra="forbid")`)
 - All security-sensitive request models (`ScanDocumentRequest`, `ToolAuthorizeRequest`, `ToolExecuteRequest`, `ApprovalDecisionRequest`) forbid extra parameters. Malformed or unrecognized fields trigger HTTP 422 Unprocessable Entity.
@@ -296,7 +296,15 @@ Listing of human approval requests for the security governance dashboard.
       "decided_by": null,
       "decided_at": null,
       "decision_reason": null,
-      "consumed_at": null
+      "consumed_at": null,
+      "arguments_preview": {
+        "items": [
+          {"name": "recipient", "value": "security@example.com"},
+          {"name": "subject", "value": "Status Report"},
+          {"name": "body", "value": "The new password: [REDACTED_PASSWORD]"}
+        ],
+        "warnings": ["SENSITIVE_HIDDEN"]
+      }
     }
   ],
   "total": 3,
@@ -306,7 +314,15 @@ Listing of human approval requests for the security governance dashboard.
   "session_only": true
 }
 ```
-*(Notice: Tool argument dictionary is strictly omitted for privacy preservation).*
+Warnings:
+
+| Code | Meaning |
+|---|---|
+| `SENSITIVE_HIDDEN` | A secret, Aadhaar, PAN or phone number was replaced. Email addresses stay visible |
+| `INVISIBLE_CHARACTERS` | Characters that cannot be seen are shown as codes |
+| `LOOKALIKE_LETTERS` | A word mixes alphabets, such as a Cyrillic letter in a Latin address. The letter is marked with its code |
+| `LARGE_GAPS` | Long runs of empty lines or spaces were replaced by their length |
+| `SHORTENED` | More than 10,000 characters or 50 values. The rest is not shown |
 
 ---
 

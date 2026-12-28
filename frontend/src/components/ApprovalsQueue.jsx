@@ -13,6 +13,49 @@ import {
 import { api } from '../api';
 import LoadError from './LoadError';
 
+const WARNINGS = {
+  SENSITIVE_HIDDEN: 'Secrets or personal numbers are hidden. They will still be sent if you approve.',
+  INVISIBLE_CHARACTERS: 'Contains invisible characters, shown as codes. They can make text look different from what it is.',
+  LOOKALIKE_LETTERS: 'Mixes letters of different alphabets that look alike, marked with codes. The address or name may be a fake.',
+  LARGE_GAPS: 'Contains large gaps that could push text out of sight. They are shortened here.',
+  SHORTENED: 'Too long to show in full. Reject it if you need to see everything.',
+};
+
+/** What the call will do. The gateway sends this only to a signed-in administrator, without secrets. */
+function CallArguments({ preview, signedIn }) {
+  if (!preview) {
+    return (
+      <p className="mt-4 text-xs text-amber-300">
+        {signedIn
+          ? 'The arguments of this call are not available.'
+          : 'Sign in as an administrator to see the arguments of this call.'}
+      </p>
+    );
+  }
+  return (
+    <div className="mt-4 space-y-3">
+      {preview.warnings.length > 0 && (
+        <ul aria-label="Warnings" className="space-y-1 text-xs text-amber-300">
+          {preview.warnings.map((code) => (
+            <li key={code} className="flex items-start gap-2">
+              <AlertCircle className="w-3.5 h-3.5 mt-px shrink-0" />
+              {WARNINGS[code] ?? code}
+            </li>
+          ))}
+        </ul>
+      )}
+      <dl aria-label="Arguments" className="rounded-xl bg-slate-900 border border-slate-800 divide-y divide-slate-800">
+        {preview.items.map(({ name, value }, i) => (
+          <div key={i} className="px-4 py-2.5 sm:flex gap-4">
+            <dt className="text-xs text-slate-400 font-mono sm:w-32 shrink-0 break-words">{name}</dt>
+            <dd dir="ltr" className="text-sm text-slate-100 whitespace-pre-wrap break-words min-w-0">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 export default function ApprovalsQueue({ session, onApprovalUpdated, onOpenSettings }) {
   const [approvals, setApprovals] = useState([]);
   const [total, setTotal] = useState(0);
@@ -273,6 +316,7 @@ export default function ApprovalsQueue({ session, onApprovalUpdated, onOpenSetti
                     </div>
                   )}
                 </div>
+                {isPending && <CallArguments preview={req.arguments_preview} signedIn={Boolean(session)} />}
               </div>
             );
           })

@@ -19,7 +19,7 @@ The most important points first. Each topic document has a longer list for its o
 
 - **The application must cooperate.** PromptShield does not sit between the application and the model. A step that the application skips is not checked.
 - **A trust label is only advice.** The gateway cannot see whether the application keeps untrusted text apart from its instructions.
-- **Approvers cannot see the arguments** of the call they approve, only the tool, the requester and the risk.
+- **Approvers do not see everything.** Hidden secrets and text after 10,000 characters are announced but not shown, and the call can still be approved.
 - **Tools are simulated.** No email is sent and no real file is read.
 - **There is no screen for releasing a held prompt**, because prompts are not stored.
 - **Policy is only partly configurable.** Reply rules are in a file. Tool rules and risk points are in code.

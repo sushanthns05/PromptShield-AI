@@ -60,7 +60,7 @@ Tab `dana`: **Playground**, **Benign Query**, **Analyze Runtime Threat**. Result
 1. **Prompt Threat Inspector**, **Benign Query**, analyze, **Use in Tool Governance Sandbox**.
 2. Choose `execute_command`, **Step 1: Authorize**. Result: `DENY`. *"Switched off for everyone. No approval changes that."*
 3. Choose `send_email`, **Step 1: Authorize**. Result: `REQUIRE_APPROVAL`. Copy the approval token.
-4. Tab `ari`: **Approvals**, **Approve**. *"dana cannot do this, and ari could not approve a request of their own."*
+4. Tab `ari`: **Approvals**. Point at the recipient and the text, then **Approve**. *"ari sees exactly what would be sent, with secrets hidden. dana cannot approve this, and ari could not approve a request of their own."*
 5. Tab `dana`: **Step 2: Execute Sandbox**. It runs. No email is sent, because the tools are simulated.
 6. Paste the token into **Approval Token ID** and execute again. It is refused: the approval has already been used.
 
