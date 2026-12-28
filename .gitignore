@@ -29,3 +29,7 @@ dist/
 
 # Firebase
 .firebase/
+
+# Public test data is downloaded, not stored here
+research/datasets/public/deepset.json
+research/datasets/public/notinject.json
