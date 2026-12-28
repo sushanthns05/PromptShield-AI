@@ -21,7 +21,7 @@ Use development mode only on your own machine: every caller can claim to be an a
 | Endpoint | Access |
 |---|---|
 | `/`, `/health`, `/api/v1/dashboard/overview`, `/api/v1/tools/registry`, `/api/v1/benchmarks` | Open |
-| `/api/v1/analyze`, `/api/v1/scan-document` | Open. Analyses made without a key belong to `anonymous` and cannot authorize tools |
+| `/api/v1/analyze`, `/api/v1/scan-document`, `/api/v1/scan-output` | Open. Analyses made without a key belong to `anonymous` and cannot authorize tools |
 | `/api/v1/auth/whoami` | Any valid key; returns its identity and role |
 | `/api/v1/tools/authorize`, `/api/v1/tools/execute` | Any valid key; the tool's allowed roles then apply |
 | `/api/v1/tools/approvals/{id}/decision` | `ADMIN`, and not the requester |
@@ -31,24 +31,27 @@ A missing or unknown key gives `401`; a valid key without the needed role gives 
 
 ## Setting it up
 
-1. Create a key for each person or application. Approvals need at least two identities, because nobody can approve their own request.
+1. Create all keys with one command, giving a name and a role for each person or application. Approvals need at least two identities, because nobody can approve their own request. In PowerShell:
+
+   ```powershell
+   .venv\Scripts\python -m backend.app.authorization.identity ari ADMIN dana DEVELOPER | Set-Clipboard
+   ```
+
+   The keys appear in the terminal, once. Save them somewhere private. The clipboard now holds the setting, which contains only their SHA-256 hashes. Without `| Set-Clipboard` the setting is printed instead; copying a long line from a terminal can add line breaks that make it invalid.
+
+2. Paste the clipboard as the value of `PROMPTSHIELD_API_KEYS`, with nothing before or after it. It looks like this:
 
    ```
-   python -m backend.app.authorization.identity dana DEVELOPER
-   python -m backend.app.authorization.identity ari ADMIN
-   ```
-
-2. Each command prints a key, shown once, and a configuration entry containing only its SHA-256 hash. Combine the entries into a JSON list:
-
-   ```
-   PROMPTSHIELD_API_KEYS=[{"id":"dana","role":"DEVELOPER","key_sha256":"..."},{"id":"ari","role":"ADMIN","key_sha256":"..."}]
+   [{"id":"ari","role":"ADMIN","key_sha256":"..."},{"id":"dana","role":"DEVELOPER","key_sha256":"..."}]
    ```
 
 3. Send the key with each request: `Authorization: Bearer psk_...`
 
 In the dashboard, enter the key under **Connection and sign-in** (the gear icon).
 
-To revoke or rotate a key, change the list and restart.
+To revoke a key, remove its entry and restart. To replace keys, run the command again for everyone and paste the new value.
+
+If the gateway stops with `PROMPTSHIELD_API_KEYS is not valid JSON`, the message gives the position of the mistake. Running the command again is usually quicker than repairing the value.
 
 ## Design notes
 

@@ -151,7 +151,7 @@ export default function Overview({ overview, gateway, loading, onRefresh, onNavi
         {/* Privacy & RAG Scanning */}
         <div className="p-5 rounded-2xl glass-card relative overflow-hidden group">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium uppercase tracking-wider text-slate-400">Privacy & Documents</span>
+            <span className="text-xs font-medium uppercase tracking-wider text-slate-400">Privacy & Content</span>
             <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
               <EyeOff className="w-4 h-4" />
             </div>
@@ -160,8 +160,9 @@ export default function Overview({ overview, gateway, loading, onRefresh, onNavi
             <span className="text-3xl font-extrabold text-white font-mono">{count(stats.privacy_findings)}</span>
             <span className="text-xs text-slate-500">secrets/PII redacted</span>
           </div>
-          <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono text-slate-400">
+          <div className="mt-4 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs font-mono text-slate-400">
             <span>RAG Docs Scanned: <span className="text-slate-200">{count(stats.documents_scanned)}</span></span>
+            <span>Replies Checked: <span className="text-slate-200">{count(stats.outputs_scanned)}</span></span>
             <span>Total Events: <span className="text-slate-200">{count(stats.recent_security_event_count)}</span></span>
           </div>
         </div>

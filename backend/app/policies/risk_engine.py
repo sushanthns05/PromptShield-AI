@@ -15,6 +15,16 @@ BLOCK_SCORE = 60  # injection evidence at or above this is blocked
 REVIEW_SCORE = 30  # inputs held for review are at least medium risk
 
 
+def risk_level_for(risk_score: int) -> str:
+    if risk_score >= 80:
+        return "critical"
+    if risk_score >= 60:
+        return "high"
+    if risk_score >= 30:
+        return "medium"
+    return "low"
+
+
 class RiskAssessment:
     """Structured result of the multi-layer risk assessment."""
 
@@ -164,20 +174,10 @@ class RiskEngine:
         elif decision == "ALLOW":
             sanitized_prompt = prompt
 
-        # 6. Risk Level Classification
-        if risk_score >= 80:
-            risk_level = "critical"
-        elif risk_score >= 60:
-            risk_level = "high"
-        elif risk_score >= 30:
-            risk_level = "medium"
-        else:
-            risk_level = "low"
-
         return RiskAssessment(
             decision=decision,
             risk_score=risk_score,
-            risk_level=risk_level,
+            risk_level=risk_level_for(risk_score),
             sanitized_prompt=sanitized_prompt,
             reasons=reasons,
             rule_findings=rule_findings,

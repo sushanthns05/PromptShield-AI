@@ -91,7 +91,7 @@ class SecurityEvent:
 
     event_id: str
     timestamp: str  # ISO 8601 UTC
-    category: str   # PROMPT_ANALYSIS, DOCUMENT_SCAN, TOOL_AUTHORIZATION, TOOL_EXECUTION, APPROVAL
+    category: str   # PROMPT_ANALYSIS, DOCUMENT_SCAN, OUTPUT_SCAN, TOOL_AUTHORIZATION, TOOL_EXECUTION, APPROVAL
     event_type: str # PROMPT_EVALUATED, DOCUMENT_SCANNED, TOOL_AUTHORIZED, TOOL_DENIED, etc.
     decision: Optional[str] = None
     risk_score: Optional[int] = None
@@ -121,6 +121,7 @@ class EventStore:
         self._review_decisions = 0
         self._block_decisions = 0
         self._documents_scanned = 0
+        self._outputs_scanned = 0
         self._tool_auth_requests = 0
         self._tool_deny_decisions = 0
         self._tool_require_approval_decisions = 0
@@ -189,6 +190,10 @@ class EventStore:
             self._documents_scanned += 1
             findings_count = event.metadata.get("sensitive_findings_count", 0)
             self._privacy_findings_count += int(findings_count)
+
+        elif cat == "OUTPUT_SCAN":
+            self._outputs_scanned += 1
+            self._privacy_findings_count += int(event.metadata.get("sensitive_findings_count", 0))
 
         elif cat == "TOOL_AUTHORIZATION":
             self._tool_auth_requests += 1
@@ -307,6 +312,7 @@ class EventStore:
                 "review_decisions": self._review_decisions,
                 "block_decisions": self._block_decisions,
                 "documents_scanned": self._documents_scanned,
+                "outputs_scanned": self._outputs_scanned,
                 "tool_authorization_requests": self._tool_auth_requests,
                 "tool_deny_decisions": self._tool_deny_decisions,
                 "tool_require_approval_decisions": self._tool_require_approval_decisions,
@@ -328,6 +334,7 @@ class EventStore:
             self._review_decisions = 0
             self._block_decisions = 0
             self._documents_scanned = 0
+            self._outputs_scanned = 0
             self._tool_auth_requests = 0
             self._tool_deny_decisions = 0
             self._tool_require_approval_decisions = 0

@@ -1,8 +1,9 @@
+from dataclasses import asdict
 from enum import Enum
 import json
 import logging
 from pathlib import Path
-from typing import Any, Optional
+from typing import Annotated, Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 import pandas as pd
@@ -16,6 +17,7 @@ from backend.app.api.dependencies import (
 )
 from backend.app.authorization.identity import ANONYMOUS_ID, IdentityProvider, Principal
 from backend.app.monitoring.event_store import EventStore
+from backend.app.output.output_scanner import OutputScanner
 from backend.app.policies.analysis_context import AnalysisContextStore
 from backend.app.policies.approval_manager import ApprovalManager
 from backend.app.policies.risk_engine import RiskEngine
@@ -121,6 +123,42 @@ class ScanDocumentResponse(BaseModel):
     risk_score: int = Field(..., ge=0, le=100)
     findings: dict[str, Any]
     sanitized_preview: str
+    reasons: list[str] = Field(default_factory=list)
+
+
+class ScanOutputRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    output: str = Field(..., max_length=100_000, description="The model's reply, before anyone sees it")
+    protected_texts: list[Annotated[str, Field(min_length=8, max_length=50_000)]] = Field(
+        default_factory=list,
+        max_length=10,
+        description="Texts the reply must not reveal, such as the system prompt. Not stored or logged",
+    )
+
+
+class OutputDecisionEnum(str, Enum):
+    ALLOW = "ALLOW"
+    SANITIZE = "SANITIZE"
+    BLOCK = "BLOCK"
+
+
+class OutputFindingItem(BaseModel):
+    type: str
+    category: str
+    action: str
+    start: Optional[int] = None
+    end: Optional[int] = None
+    encoded: bool = False
+
+
+class ScanOutputResponse(BaseModel):
+    decision: OutputDecisionEnum
+    risk_score: int = Field(..., ge=0, le=100)
+    risk_level: str
+    safe_output: Optional[str] = Field(
+        default=None, description="The only text that may be shown. Null when the reply is withheld"
+    )
+    findings: list[OutputFindingItem] = Field(default_factory=list)
     reasons: list[str] = Field(default_factory=list)
 
 
@@ -446,6 +484,45 @@ async def scan_document_endpoint(payload: ScanDocumentRequest, request: Request)
     )
 
     return assessment.to_dict()
+
+
+# ---------------------------------------------------------------------------
+# Output Security Route
+# ---------------------------------------------------------------------------
+
+
+@router.post("/api/v1/scan-output", response_model=ScanOutputResponse, tags=["Security"])
+def scan_output_endpoint(
+    payload: ScanOutputRequest,
+    request: Request,
+    principal: Optional[Principal] = Depends(optional_principal),
+):
+    """
+    Check a model's reply before it is shown. Show only `safe_output`: it is the reply with
+    sensitive values and remote content removed, or null if the reply must be withheld.
+    """
+    result = request.app.state.output_scanner.scan(payload.output, payload.protected_texts)
+
+    request.app.state.event_store.record_event(
+        category="OUTPUT_SCAN",
+        event_type="OUTPUT_SCANNED",
+        decision=result.decision,
+        risk_score=result.risk_score,
+        requester_id=principal.id if principal else None,
+        metadata={
+            "risk_level": result.risk_level,
+            "findings": sorted({f["type"] for f in result.findings}),
+            "sensitive_findings_count": sum(f["category"] in ("SECRET", "PII") for f in result.findings),
+        },
+    )
+    # Never log the reply or the protected texts
+    logger.info(
+        "Output scanned: decision=%s, risk_score=%d, output_length=%d",
+        result.decision,
+        result.risk_score,
+        len(payload.output),
+    )
+    return asdict(result)
 
 
 # ---------------------------------------------------------------------------

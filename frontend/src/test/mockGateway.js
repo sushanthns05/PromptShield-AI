@@ -16,6 +16,7 @@ const DEFAULT_ROUTES = {
   'GET /api/v1/benchmarks': fixtures.benchmarks,
   'POST /api/v1/analyze': fixtures.analyzeAllow,
   'POST /api/v1/scan-document': fixtures.scan,
+  'POST /api/v1/scan-output': fixtures.outputSanitize,
   'POST /api/v1/tools/authorize': fixtures.authorize,
   'POST /api/v1/tools/execute': fixtures.execute,
 };

@@ -143,6 +143,9 @@ export const api = {
   scanDocument: (documentId, content, source) =>
     request('/api/v1/scan-document', { method: 'POST', body: { document_id: documentId, content, source } }),
 
+  scanOutput: (output, protectedTexts) =>
+    request('/api/v1/scan-output', { method: 'POST', body: { output, protected_texts: protectedTexts } }),
+
   authorizeTool: (body) => request('/api/v1/tools/authorize', { method: 'POST', body }),
   executeTool: (body) => request('/api/v1/tools/execute', { method: 'POST', body }),
 };

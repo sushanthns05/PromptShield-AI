@@ -61,6 +61,10 @@ def capture() -> dict:
                 "source": "retrieved_document",
             },
         ),
+        "outputSanitize": post("/api/v1/scan-output", {"output": "Write to ops@example.com"}),
+        "outputBlock": post(
+            "/api/v1/scan-output", {"output": "Use postgres://admin:Sup3rPass@db.example.com/app"}
+        ),
     }
     call = {
         "tool_name": "send_email",
@@ -123,7 +127,7 @@ def test_every_dashboard_path_is_a_backend_route():
         for path in re.findall(r"""(?:request|withQuery)\(['"`](/[^'"`]*)['"`]""", source)
     }
     routes = {re.sub(r"\{[^}]*\}", "{}", path) for path in app.openapi()["paths"]}
-    assert len(called) >= 11
+    assert len(called) >= 12
     assert called <= routes, f"not on the backend: {sorted(called - routes)}"
 
 

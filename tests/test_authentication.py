@@ -6,6 +6,7 @@ All keys are random values generated at test time.
 import asyncio
 import json
 import logging
+import re
 
 import pytest
 
@@ -322,11 +323,29 @@ def test_gateway_refuses_to_start_when_misconfigured(monkeypatch):
 
 
 def test_key_generator_output_is_usable(capsys):
-    assert identity_cli(["dana", "developer"]) == 0
-    lines = [line.strip() for line in capsys.readouterr().out.splitlines()]
-    key, entry = lines[1], lines[3]
-    principal = IdentityProvider.from_env(_env(f"[{entry}]")).authenticate(key)
-    assert (principal.id, principal.role.value) == ("dana", "DEVELOPER")
-    assert key not in entry
-    assert identity_cli(["dana", "ROOT"]) == 1
-    assert identity_cli([]) == 2
+    assert identity_cli(["dana", "developer", "ari", "ADMIN"]) == 0
+    printed = capsys.readouterr()
+    # Standard output is exactly the setting, so that it can be piped to the clipboard
+    assert printed.out.count("\n") == 1
+    provider = IdentityProvider.from_env(_env(printed.out))
+    keys = re.findall(r"psk_[\w-]+", printed.err)
+    principals = [provider.authenticate(key) for key in keys]
+    assert [(p.id, p.role.value) for p in principals] == [("dana", "DEVELOPER"), ("ari", "ADMIN")]
+    assert not any(key in printed.out for key in keys)
+
+
+@pytest.mark.parametrize(
+    "args, code",
+    [([], 2), (["dana"], 2), (["dana", "ROOT"], 1), (["dana", "ADMIN", "Dana", "USER"], 1)],
+    ids=["none", "no_role", "unknown_role", "same_id_twice"],
+)
+def test_key_generator_rejects_bad_arguments(capsys, args, code):
+    assert identity_cli(args) == code
+    assert capsys.readouterr().out == ""
+
+
+def test_broken_setting_says_where_without_repeating_it():
+    with pytest.raises(IdentityConfigError) as error:
+        IdentityProvider.from_env(_env('[{"id":"ari"}\n{"id":"psk_private"}]'))
+    assert "line 2 column 1" in str(error.value)
+    assert "psk_private" not in str(error.value)

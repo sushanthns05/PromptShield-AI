@@ -210,6 +210,7 @@ Aggregated session statistics for the security dashboard overview cards.
   "sanitize_decisions": 14,
   "block_decisions": 10,
   "documents_scanned": 28,
+  "outputs_scanned": 12,
   "tool_authorization_requests": 65,
   "tool_deny_decisions": 12,
   "tool_require_approval_decisions": 18,
@@ -230,7 +231,7 @@ Paginated audit log of sanitized security gateway events in reverse-chronologica
 **Query Parameters**:
 - `limit` (integer, default 50, max 500)
 - `offset` (integer, default 0)
-- `category` (optional string, e.g., `PROMPT_ANALYSIS`, `DOCUMENT_SCAN`, `TOOL_AUTHORIZATION`, `TOOL_EXECUTION`, `APPROVAL`)
+- `category` (optional string, e.g., `PROMPT_ANALYSIS`, `DOCUMENT_SCAN`, `OUTPUT_SCAN`, `TOOL_AUTHORIZATION`, `TOOL_EXECUTION`, `APPROVAL`)
 - `event_type` (optional string, e.g., `PROMPT_EVALUATED`, `TOOL_AUTHORIZED`, `TOOL_DENIED`)
 - `decision` (optional string, e.g., `ALLOW`, `SANITIZE`, `REVIEW`, `BLOCK`, `DENY`)
 

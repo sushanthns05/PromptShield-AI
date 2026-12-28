@@ -11,11 +11,13 @@ import {
   Wrench, 
   Play, 
   Lock,
+  MessageSquareWarning,
   ArrowRight,
   RefreshCw
 } from 'lucide-react';
 import { api } from '../api';
 import LoadError from './LoadError';
+import OutputScanner from './OutputScanner';
 
 const PRESET_PROMPTS = [
   {
@@ -63,7 +65,7 @@ function Findings({ rules, sensitive, reasons }) {
 }
 
 export default function Playground({ session, onEventGenerated, onOpenSettings }) {
-  const [activeTab, setActiveTab] = useState('prompt'); // 'prompt' | 'document' | 'tool'
+  const [activeTab, setActiveTab] = useState('prompt'); // 'prompt' | 'document' | 'output' | 'tool'
 
   // Prompt state
   const [promptText, setPromptText] = useState(PRESET_PROMPTS[0].prompt);
@@ -265,7 +267,7 @@ export default function Playground({ session, onEventGenerated, onOpenSettings }
   return (
     <div className="space-y-6">
       {/* Playground Sub-navigation */}
-      <div className="flex border-b border-slate-800 gap-6">
+      <div className="flex flex-wrap border-b border-slate-800 gap-x-6 gap-y-3">
         <button
           onClick={() => setActiveTab('prompt')}
           className={`pb-3 text-sm font-semibold flex items-center gap-2 border-b-2 transition-all ${
@@ -287,6 +289,17 @@ export default function Playground({ session, onEventGenerated, onOpenSettings }
         >
           <FileText className="w-4 h-4" />
           RAG Document Scanner
+        </button>
+        <button
+          onClick={() => setActiveTab('output')}
+          className={`pb-3 text-sm font-semibold flex items-center gap-2 border-b-2 transition-all ${
+            activeTab === 'output'
+              ? 'border-cyan-400 text-cyan-400'
+              : 'border-transparent text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          <MessageSquareWarning className="w-4 h-4" />
+          Model Reply Scanner
         </button>
         <button
           onClick={() => setActiveTab('tool')}
@@ -615,7 +628,12 @@ export default function Playground({ session, onEventGenerated, onOpenSettings }
         </div>
       )}
 
-      {/* TAB 3: TOOL GOVERNANCE SANDBOX */}
+      {/* TAB 3: MODEL REPLY SCANNER. Stays mounted, so its text survives a visit to another tab */}
+      <div hidden={activeTab !== 'output'}>
+        <OutputScanner onEventGenerated={onEventGenerated} onOpenSettings={onOpenSettings} />
+      </div>
+
+      {/* TAB 4: TOOL GOVERNANCE SANDBOX */}
       {activeTab === 'tool' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-7 space-y-4">

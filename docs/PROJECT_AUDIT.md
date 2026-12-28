@@ -159,8 +159,9 @@ Well covered: approvals, tool authorization, intent binding, event sanitization.
 | 1: authentication (S1, S2, S4) | **Implemented and deployed**, but takes effect only once `PROMPTSHIELD_API_KEYS` is set on Render. See [AUTHENTICATION.md](AUTHENTICATION.md). S4 is fixed in every mode |
 | 2: dashboard | **Repaired and deployed.** Every integration in section 6 is fixed and benchmark figures come from the API |
 | 3: detection (S3) | **Implemented and deployed** (commit `47d225d`). Unseen direct injections stopped: 2 of 40 before, 24 of 40 after. The live service runs the measured classifier (confirmed through `/health`). See [DETECTION.md](DETECTION.md) and [RESULTS.md](../research/RESULTS.md) |
-| 4: sensitive data (S6, S8, S9) | **Implemented and tested.** Adds PAN, Aadhaar, private keys, JWTs, bearer tokens, database URLs and international phones, with one shared scoring path. See [SENSITIVE_DATA.md](SENSITIVE_DATA.md). Configurable policy per type is still missing |
-| 5-9 | Not started |
+| 4: sensitive data (S6, S8, S9) | **Implemented and deployed** (commit `bb4e1af`). Adds PAN, Aadhaar, private keys, JWTs, bearer tokens, database URLs and international phones, with one shared scoring path. See [SENSITIVE_DATA.md](SENSITIVE_DATA.md). Configurable policy per type is still missing |
+| 5: output scanning | **Implemented and tested.** Redacts or withholds model replies under a policy file. The application must call it. See [OUTPUT_SCANNING.md](OUTPUT_SCANNING.md) |
+| 6-9 | Not started |
 
 **S11 (High), found and fixed during item 3:** three patterns (email, `IND003`, `IND004`) took time proportional to the square of the input size. A 125 KB request took 80 seconds, so one caller could stall the server. The same input now takes 0.3 seconds. Request size limits (S5) are still missing.
 
@@ -168,4 +169,6 @@ Well covered: approvals, tool authorization, intent binding, event sanitization.
 
 **S13 (Medium), found and fixed during item 4:** a redacted prompt was flagged again when resubmitted, so it could never be allowed. Audit values were shortened before redaction, which could leave part of a secret.
 
-Tests after these changes: 389 backend tests (388 passed; the one failure is the Windows-only message mismatch in section 8) and 22 frontend tests (all passed).
+**S14 (Low), found and fixed during item 5:** error messages for rejected requests repeated the request, including any secret in it.
+
+Tests after these changes: 471 backend tests (470 passed; the one failure is the Windows-only message mismatch in section 8) and 25 frontend tests (all passed).

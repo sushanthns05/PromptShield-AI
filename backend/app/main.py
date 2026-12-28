@@ -4,14 +4,17 @@ import os
 from pathlib import Path
 from typing import Optional
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 import uvicorn
 
 from backend.app.api.routes import router
 from backend.app.authorization.identity import IdentityProvider
 from backend.app.ml.classifier import PromptClassifier
 from backend.app.monitoring.event_store import EventStore
+from backend.app.output.output_scanner import OutputScanner
 from backend.app.policies.analysis_context import AnalysisContextStore
 from backend.app.policies.approval_manager import ApprovalManager
 from backend.app.policies.risk_engine import RiskEngine
@@ -62,6 +65,9 @@ async def lifespan(app: FastAPI):
             "AUTHENTICATION IS OFF (development mode): any caller can claim any identity or role. "
             "Set PROMPTSHIELD_API_KEYS before exposing this service."
         )
+
+    # An invalid output policy also aborts startup
+    app.state.output_scanner = OutputScanner()
 
     dataset_path = get_dataset_path()
     classifier: Optional[PromptClassifier] = None
@@ -155,6 +161,14 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
+
+
+@app.exception_handler(RequestValidationError)
+async def describe_validation_error(_request: Request, exc: RequestValidationError) -> JSONResponse:
+    """FastAPI's default answer repeats the rejected input, which can hold prompts and secrets."""
+    errors = [{"type": e["type"], "loc": e["loc"], "msg": e["msg"]} for e in exc.errors()]
+    return JSONResponse(status_code=422, content={"detail": errors})
+
 
 # Register routes
 app.include_router(router)

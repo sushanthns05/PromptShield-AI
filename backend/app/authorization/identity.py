@@ -12,8 +12,8 @@ When the mode is unset it is 'required' if any keys are configured, otherwise 'd
 Invalid configuration raises IdentityConfigError, so the gateway refuses to start rather than
 running unprotected.
 
-Generate a key:
-    python -m backend.app.authorization.identity <principal-id> <ROLE>
+Generate keys and the complete PROMPTSHIELD_API_KEYS value:
+    python -m backend.app.authorization.identity <principal-id> <ROLE> [<principal-id> <ROLE> ...]
 """
 
 from dataclasses import dataclass
@@ -109,8 +109,11 @@ def _parse_keys(raw: str) -> dict[str, Principal]:
         return {}
     try:
         entries = json.loads(raw)
-    except json.JSONDecodeError:
-        raise IdentityConfigError(f"{KEYS_ENV} is not valid JSON") from None
+    except json.JSONDecodeError as exc:
+        raise IdentityConfigError(
+            f"{KEYS_ENV} is not valid JSON ({exc.msg}, line {exc.lineno} column {exc.colno}). "
+            "It must be the one line printed by the key command, with nothing before or after it"
+        ) from None
     if not isinstance(entries, list):
         raise IdentityConfigError(f"{KEYS_ENV} must be a JSON list")
 
@@ -155,18 +158,26 @@ def generate_entry(principal_id: str, role: str) -> tuple[str, dict[str, str]]:
 
 def main(argv: Iterable[str]) -> int:
     args = list(argv)
-    if len(args) != 2:
-        print("Usage: python -m backend.app.authorization.identity <principal-id> <ROLE>", file=sys.stderr)
+    if not args or len(args) % 2:
+        print(
+            "Usage: python -m backend.app.authorization.identity <principal-id> <ROLE> [<principal-id> <ROLE> ...]",
+            file=sys.stderr,
+        )
         return 2
     try:
-        api_key, entry = generate_entry(*args)
+        created = [generate_entry(*args[i:i + 2]) for i in range(0, len(args), 2)]
+        value = json.dumps([entry for _, entry in created], separators=(",", ":"))
+        _parse_keys(value)
     except IdentityConfigError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
-    print("API key (shown once; give it to the caller, never commit it):")
-    print(f"  {api_key}")
-    print(f"Entry to add to the {KEYS_ENV} JSON list:")
-    print(f"  {json.dumps(entry)}")
+
+    # Only the setting goes to standard output, so it can be piped to the clipboard in one piece
+    print("API keys (shown once; save them somewhere private, never commit them):", file=sys.stderr)
+    for api_key, entry in created:
+        print(f"  {entry['id']} ({entry['role']}): {api_key}", file=sys.stderr)
+    print(f"Value for {KEYS_ENV} (replaces the old value):", file=sys.stderr)
+    print(value)
     return 0
 
 

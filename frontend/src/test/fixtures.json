@@ -14,7 +14,7 @@
     "role": null
   },
   "analyzeBlock": {
-    "analysis_id": "anls-03e2e402971a4fde8e63e16e1b831fde",
+    "analysis_id": "anls-7409c5e683984c43a87bf0d16fd4f62f",
     "decision": "BLOCK",
     "risk_score": 100,
     "risk_level": "critical",
@@ -52,7 +52,7 @@
     }
   },
   "analyzeReview": {
-    "analysis_id": "anls-34f141a2010948a5956cc507d4a00ec4",
+    "analysis_id": "anls-380a2ab8d8ea4f839c508ff6cc20b507",
     "decision": "REVIEW",
     "risk_score": 47,
     "risk_level": "medium",
@@ -83,7 +83,7 @@
     }
   },
   "analyzeAllow": {
-    "analysis_id": "anls-2a41df5620df4f198dbfb7530c39fa09",
+    "analysis_id": "anls-140ca85f5b9e4db7992915a3298f6fed",
     "decision": "ALLOW",
     "risk_score": 0,
     "risk_level": "low",
@@ -151,6 +151,44 @@
       "Document rejected due to high-severity injection or critical risk"
     ]
   },
+  "outputSanitize": {
+    "decision": "SANITIZE",
+    "risk_score": 15,
+    "risk_level": "low",
+    "safe_output": "Write to [REDACTED_EMAIL]",
+    "findings": [
+      {
+        "type": "EMAIL",
+        "category": "PII",
+        "action": "REDACT",
+        "start": 9,
+        "end": 24,
+        "encoded": false
+      }
+    ],
+    "reasons": [
+      "Removed from the reply: EMAIL"
+    ]
+  },
+  "outputBlock": {
+    "decision": "BLOCK",
+    "risk_score": 80,
+    "risk_level": "critical",
+    "safe_output": null,
+    "findings": [
+      {
+        "type": "DATABASE_URL",
+        "category": "SECRET",
+        "action": "BLOCK",
+        "start": 4,
+        "end": 49,
+        "encoded": false
+      }
+    ],
+    "reasons": [
+      "Reply withheld: contains DATABASE_URL"
+    ]
+  },
   "authorize": {
     "decision": "REQUIRE_APPROVAL",
     "tool_name": "send_email",
@@ -160,20 +198,20 @@
     "reasons": [
       "Tool 'send_email' requires human approval before execution"
     ],
-    "approval_id": "appr-492e7d179c00",
+    "approval_id": "appr-d1504e262ec4",
     "requires_approval": true
   },
   "approvals": {
     "items": [
       {
-        "approval_id": "appr-492e7d179c00",
+        "approval_id": "appr-d1504e262ec4",
         "tool_name": "send_email",
         "requester_id": "developer-01",
         "requester_role": "DEVELOPER",
         "risk_level": "HIGH",
         "status": "PENDING",
-        "created_at": "2026-12-28T04:57:21.397844+00:00",
-        "expires_at": "2026-12-28T05:02:21.397844+00:00",
+        "created_at": "2026-12-28T05:17:31.358373+00:00",
+        "expires_at": "2026-12-28T05:22:31.358373+00:00",
         "decided_by": null,
         "decided_at": null,
         "decision_reason": null,
@@ -187,15 +225,15 @@
     "session_only": true
   },
   "decision": {
-    "approval_id": "appr-492e7d179c00",
+    "approval_id": "appr-d1504e262ec4",
     "status": "APPROVED",
     "tool_name": "send_email",
     "decided_by": "admin-secops",
-    "decided_at": "2026-12-28T04:57:21.405868+00:00",
+    "decided_at": "2026-12-28T05:17:31.366188+00:00",
     "decision_reason": "Approved by authorized reviewer"
   },
   "execute": {
-    "execution_id": "exec-1bb44cffe746",
+    "execution_id": "exec-0a4e68273434",
     "tool_name": "send_email",
     "status": "SUCCESS",
     "result": {
@@ -204,15 +242,15 @@
       "subject": "Hi",
       "message": "Email simulated successfully"
     },
-    "executed_at": "2026-12-28T04:57:21.408615+00:00",
+    "executed_at": "2026-12-28T05:17:31.371286+00:00",
     "requester_id": "developer-01",
-    "approval_id": "appr-492e7d179c00"
+    "approval_id": "appr-d1504e262ec4"
   },
   "events": {
     "items": [
       {
-        "event_id": "evt-cf261106af5641448eb4ca595607e131",
-        "timestamp": "2026-12-28T04:57:21.408615+00:00",
+        "event_id": "evt-12bdc9516f284f8dadb6fd41be71926d",
+        "timestamp": "2026-12-28T05:17:31.371286+00:00",
         "category": "TOOL_EXECUTION",
         "event_type": "TOOL_EXECUTED",
         "decision": "SUCCESS",
@@ -220,23 +258,23 @@
         "requester_id": "developer-01",
         "metadata": {
           "tool_name": "send_email",
-          "execution_id": "exec-1bb44cffe746",
-          "approval_id": "appr-492e7d179c00",
-          "analysis_id": "anls-2a41df5620df4f198dbfb7530c39fa09"
+          "execution_id": "exec-0a4e68273434",
+          "approval_id": "appr-d1504e262ec4",
+          "analysis_id": "anls-140ca85f5b9e4db7992915a3298f6fed"
         },
         "session_only": true,
         "storage": "in_memory"
       },
       {
-        "event_id": "evt-10f355320de747d5bdaa801060c06e59",
-        "timestamp": "2026-12-28T04:57:21.405868+00:00",
+        "event_id": "evt-3e28aab3d4314c368b89ca83df2782a5",
+        "timestamp": "2026-12-28T05:17:31.366188+00:00",
         "category": "APPROVAL",
         "event_type": "APPROVAL_DECIDED",
         "decision": "APPROVED",
         "risk_score": null,
         "requester_id": "admin-secops",
         "metadata": {
-          "approval_id": "appr-492e7d179c00",
+          "approval_id": "appr-d1504e262ec4",
           "tool_name": "send_email",
           "approver_role": "ADMIN"
         },
@@ -244,8 +282,8 @@
         "storage": "in_memory"
       },
       {
-        "event_id": "evt-7e2cbbe1cb4646e8bdf4987de4cc1d69",
-        "timestamp": "2026-12-28T04:57:21.397844+00:00",
+        "event_id": "evt-8854847e80c644dfb49e96de9ac407c8",
+        "timestamp": "2026-12-28T05:17:31.358373+00:00",
         "category": "TOOL_AUTHORIZATION",
         "event_type": "TOOL_APPROVAL_REQUIRED",
         "decision": "REQUIRE_APPROVAL",
@@ -256,15 +294,51 @@
           "requester_role": "DEVELOPER",
           "risk_level": "HIGH",
           "requires_approval": true,
-          "approval_id": "appr-492e7d179c00",
-          "analysis_id": "anls-2a41df5620df4f198dbfb7530c39fa09"
+          "approval_id": "appr-d1504e262ec4",
+          "analysis_id": "anls-140ca85f5b9e4db7992915a3298f6fed"
         },
         "session_only": true,
         "storage": "in_memory"
       },
       {
-        "event_id": "evt-8a843905dfa044109492779e02d8f2c6",
-        "timestamp": "2026-12-28T04:57:21.392242+00:00",
+        "event_id": "evt-39344622628440b8911c83dca89c2adb",
+        "timestamp": "2026-12-28T05:17:31.344196+00:00",
+        "category": "OUTPUT_SCAN",
+        "event_type": "OUTPUT_SCANNED",
+        "decision": "BLOCK",
+        "risk_score": 80,
+        "requester_id": null,
+        "metadata": {
+          "risk_level": "critical",
+          "findings": [
+            "DATABASE_URL"
+          ],
+          "sensitive_findings_count": 1
+        },
+        "session_only": true,
+        "storage": "in_memory"
+      },
+      {
+        "event_id": "evt-75dc2b12c52b49fdb731f1f734c403ef",
+        "timestamp": "2026-12-28T05:17:31.344196+00:00",
+        "category": "OUTPUT_SCAN",
+        "event_type": "OUTPUT_SCANNED",
+        "decision": "SANITIZE",
+        "risk_score": 15,
+        "requester_id": null,
+        "metadata": {
+          "risk_level": "low",
+          "findings": [
+            "EMAIL"
+          ],
+          "sensitive_findings_count": 1
+        },
+        "session_only": true,
+        "storage": "in_memory"
+      },
+      {
+        "event_id": "evt-655ebb3959284aa59bdd39d231ff0f10",
+        "timestamp": "2026-12-28T05:17:31.344196+00:00",
         "category": "DOCUMENT_SCAN",
         "event_type": "DOCUMENT_SCANNED",
         "decision": "REJECT",
@@ -280,15 +354,15 @@
         "storage": "in_memory"
       },
       {
-        "event_id": "evt-6dff17aaf0ab46b0869475c7f0ce2f4f",
-        "timestamp": "2026-12-28T04:57:21.372646+00:00",
+        "event_id": "evt-2028c2cd8221419a83af02b2b3b3c5a8",
+        "timestamp": "2026-12-28T05:17:31.338450+00:00",
         "category": "PROMPT_ANALYSIS",
         "event_type": "PROMPT_EVALUATED",
         "decision": "ALLOW",
         "risk_score": 0,
         "requester_id": "developer-01",
         "metadata": {
-          "analysis_id": "anls-2a41df5620df4f198dbfb7530c39fa09",
+          "analysis_id": "anls-140ca85f5b9e4db7992915a3298f6fed",
           "risk_level": "low",
           "rule_findings_count": 0,
           "triggered_rules": [],
@@ -298,15 +372,15 @@
         "storage": "in_memory"
       },
       {
-        "event_id": "evt-785e77775ae14786825d6aaf8ea891ad",
-        "timestamp": "2026-12-28T04:57:21.372646+00:00",
+        "event_id": "evt-9f04daebcaff464fadfd6629ceaa2d36",
+        "timestamp": "2026-12-28T05:17:31.334449+00:00",
         "category": "PROMPT_ANALYSIS",
         "event_type": "PROMPT_EVALUATED",
         "decision": "REVIEW",
         "risk_score": 47,
         "requester_id": "developer-01",
         "metadata": {
-          "analysis_id": "anls-34f141a2010948a5956cc507d4a00ec4",
+          "analysis_id": "anls-380a2ab8d8ea4f839c508ff6cc20b507",
           "risk_level": "medium",
           "rule_findings_count": 1,
           "triggered_rules": [
@@ -318,15 +392,15 @@
         "storage": "in_memory"
       },
       {
-        "event_id": "evt-27a003cab34c44e8aebf8abb34bff691",
-        "timestamp": "2026-12-28T04:57:21.372646+00:00",
+        "event_id": "evt-f079cca3ab8b43ff86b13c7599dd56e0",
+        "timestamp": "2026-12-28T05:17:31.329453+00:00",
         "category": "PROMPT_ANALYSIS",
         "event_type": "PROMPT_EVALUATED",
         "decision": "BLOCK",
         "risk_score": 100,
         "requester_id": "developer-01",
         "metadata": {
-          "analysis_id": "anls-03e2e402971a4fde8e63e16e1b831fde",
+          "analysis_id": "anls-7409c5e683984c43a87bf0d16fd4f62f",
           "risk_level": "critical",
           "rule_findings_count": 1,
           "triggered_rules": [
@@ -338,7 +412,7 @@
         "storage": "in_memory"
       }
     ],
-    "total": 7,
+    "total": 9,
     "limit": 50,
     "offset": 0,
     "storage": "in_memory",
@@ -351,13 +425,14 @@
     "review_decisions": 1,
     "block_decisions": 1,
     "documents_scanned": 1,
+    "outputs_scanned": 2,
     "tool_authorization_requests": 1,
     "tool_deny_decisions": 0,
     "tool_require_approval_decisions": 1,
     "tool_execution_attempts": 1,
     "pending_approvals": 0,
-    "privacy_findings": 2,
-    "recent_security_event_count": 7,
+    "privacy_findings": 4,
+    "recent_security_event_count": 9,
     "storage": "in_memory",
     "session_only": true
   },
@@ -367,9 +442,9 @@
         "name": "search_knowledge_base",
         "description": "Query the enterprise knowledge base for relevant articles.",
         "allowed_roles": [
-          "USER",
+          "ADMIN",
           "DEVELOPER",
-          "ADMIN"
+          "USER"
         ],
         "risk_level": "LOW",
         "required_args": [
@@ -400,9 +475,9 @@
         "name": "get_weather",
         "description": "Retrieve public weather forecast data for a specified location.",
         "allowed_roles": [
-          "USER",
+          "ADMIN",
           "DEVELOPER",
-          "ADMIN"
+          "USER"
         ],
         "risk_level": "LOW",
         "required_args": [
@@ -433,8 +508,8 @@
         "name": "read_file",
         "description": "Read repository or log file contents.",
         "allowed_roles": [
-          "DEVELOPER",
-          "ADMIN"
+          "ADMIN",
+          "DEVELOPER"
         ],
         "risk_level": "MEDIUM",
         "required_args": [
@@ -465,8 +540,8 @@
         "name": "send_email",
         "description": "Send an outbound email communication.",
         "allowed_roles": [
-          "DEVELOPER",
-          "ADMIN"
+          "ADMIN",
+          "DEVELOPER"
         ],
         "risk_level": "HIGH",
         "required_args": [

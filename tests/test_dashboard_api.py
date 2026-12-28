@@ -291,6 +291,7 @@ def test_dashboard_overview_accumulates_real_session_events(client):
     assert ov1["sanitize_decisions"] == 0
     assert ov1["block_decisions"] == 0
     assert ov1["documents_scanned"] == 0
+    assert ov1["outputs_scanned"] == 0
     assert ov1["tool_authorization_requests"] == 0
     assert ov1["privacy_findings"] == 0
     assert ov1["storage"] == "in_memory"

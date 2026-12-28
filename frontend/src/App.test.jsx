@@ -114,6 +114,56 @@ test('document scan shows trust, decision, findings and redacted preview', async
   expect(calls.find((c) => c.path.endsWith('scan-document')).body.source).toBe('retrieved_document');
 });
 
+// --- Model reply scanner ---
+
+test('reply check shows only the cleaned reply and keeps its text between tabs', async () => {
+  const user = userEvent.setup();
+  const calls = mockGateway();
+  render(<App />);
+  await openTab(user, 'Playground');
+  await user.click(screen.getByRole('button', { name: 'Model Reply Scanner' }));
+  await user.clear(screen.getByLabelText('Model reply'));
+  await user.type(screen.getByLabelText('Model reply'), 'Write to ops@example.com');
+  await user.click(screen.getByRole('button', { name: 'Check Reply' }));
+  expect(await screen.findByText('DECISION: SANITIZE')).toBeTruthy();
+  expect(screen.getByText('EMAIL: redact')).toBeTruthy();
+  expect(screen.getByText(fixtures.outputSanitize.safe_output)).toBeTruthy();
+  const { body } = calls.find((c) => c.path.endsWith('scan-output'));
+  expect(body.output).toBe('Write to ops@example.com');
+  expect(body.protected_texts).toHaveLength(1);
+
+  await user.click(screen.getByRole('button', { name: 'RAG Document Scanner' }));
+  await user.click(screen.getByRole('button', { name: 'Model Reply Scanner' }));
+  expect(screen.getByLabelText('Model reply').value).toBe('Write to ops@example.com');
+});
+
+test('a withheld reply shows nothing, and an empty one cannot be checked', async () => {
+  const user = userEvent.setup();
+  const calls = mockGateway({ 'POST /api/v1/scan-output': fixtures.outputBlock });
+  render(<App />);
+  await openTab(user, 'Playground');
+  await user.click(screen.getByRole('button', { name: 'Model Reply Scanner' }));
+  await user.clear(screen.getByLabelText(/must not reveal/));
+  await user.click(screen.getByRole('button', { name: 'Check Reply' }));
+  expect(await screen.findByText('DECISION: BLOCK')).toBeTruthy();
+  expect(screen.getByText('DATABASE URL: block')).toBeTruthy();
+  expect(screen.getByText('Nothing. The whole reply is withheld.')).toBeTruthy();
+  expect(calls.find((c) => c.path.endsWith('scan-output')).body.protected_texts).toEqual([]);
+  await user.clear(screen.getByLabelText('Model reply'));
+  expect(screen.getByRole('button', { name: 'Check Reply' }).disabled).toBe(true);
+});
+
+test('a failed reply check shows an error and no decision', async () => {
+  const user = userEvent.setup();
+  mockGateway({ 'POST /api/v1/scan-output': fail });
+  render(<App />);
+  await openTab(user, 'Playground');
+  await user.click(screen.getByRole('button', { name: 'Model Reply Scanner' }));
+  await user.click(screen.getByRole('button', { name: 'Check Reply' }));
+  expect((await screen.findByRole('alert')).textContent).toContain('Cannot reach the gateway');
+  expect(screen.queryByText(/^DECISION/)).toBeNull();
+});
+
 // --- Tools and approvals ---
 
 test('tool request survives a visit to the approvals tab and then executes', async () => {
