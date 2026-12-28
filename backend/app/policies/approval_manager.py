@@ -12,6 +12,8 @@ from backend.app.policies.tool_registry import ToolRiskLevel, UserRole
 
 logger = logging.getLogger("promptshield.approval_manager")
 
+MAX_APPROVALS = 1_000
+
 
 class ApprovalStatus(str, Enum):
     PENDING = "PENDING"
@@ -142,6 +144,10 @@ class ApprovalManager:
             status=ApprovalStatus.PENDING,
         )
         with self._lock:
+            if len(self._approvals) >= MAX_APPROVALS:
+                # Drop the oldest finished request, or the oldest of all. Using it then fails
+                finished = (k for k, r in self._approvals.items() if r.status != ApprovalStatus.PENDING or r.is_expired)
+                del self._approvals[next(finished, next(iter(self._approvals)))]
             self._approvals[approval_id] = req
 
         logger.info(

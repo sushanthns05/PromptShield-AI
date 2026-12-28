@@ -222,6 +222,39 @@ test('events are listed, filtered and paged', async () => {
   await waitFor(() => expect(last()).toMatchObject({ category: 'TOOL_EXECUTION', decision: 'DENY' }));
 });
 
+test('an event shows its time taken and request ID', async () => {
+  const user = userEvent.setup();
+  const [event] = fixtures.events.items;
+  mockGateway({ 'GET /api/v1/dashboard/events': { items: [{ ...event, latency_ms: 12.3 }], total: 1 } });
+  render(<App />);
+  await openTab(user, 'Audit Events');
+  await user.click(await screen.findByText('12.3 ms'));
+  expect(screen.getByText(event.request_id)).toBeTruthy();
+});
+
+test('overview shows response time and refused requests, or dashes on an older gateway', async () => {
+  const { rejected_requests, median_latency_ms, ...older } = fixtures.overview;
+  mockGateway({ 'GET /api/v1/dashboard/overview': { ...older, rejected_requests: 7, median_latency_ms: 4.5 } });
+  const { unmount } = render(<App />);
+  expect(await screen.findByText('4.5 ms')).toBeTruthy();
+  expect(screen.getByText(/^Refused:/).textContent).toBe('Refused: 7');
+  unmount();
+  mockGateway({ 'GET /api/v1/dashboard/overview': older });
+  render(<App />);
+  await screen.findByText('ONLINE');
+  expect(screen.getByText(/^Refused:/).textContent).toBe('Refused: –');
+});
+
+test('a rate-limited request says when to try again', async () => {
+  const user = userEvent.setup();
+  const detail = 'Too many requests. Try again in 30 seconds';
+  mockGateway({ 'POST /api/v1/analyze': () => json({ detail }, 429) });
+  render(<App />);
+  await openTab(user, 'Playground');
+  await user.click(screen.getByRole('button', { name: 'Analyze Runtime Threat' }));
+  expect((await screen.findByRole('alert')).textContent).toBe(detail);
+});
+
 // --- Sign-in ---
 
 test('protected view offers sign-in and loads once signed in', async () => {

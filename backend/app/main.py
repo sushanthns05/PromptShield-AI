@@ -10,10 +10,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 import uvicorn
 
+from backend.app.api.limits import LimitSettings, RateLimiter, RequestLimitsMiddleware
 from backend.app.api.routes import router
 from backend.app.authorization.identity import IdentityProvider
 from backend.app.ml.classifier import PromptClassifier
 from backend.app.monitoring.event_store import EventStore
+from backend.app.monitoring.request_context import RequestIdFilter
 from backend.app.output.output_scanner import OutputScanner
 from backend.app.policies.analysis_context import AnalysisContextStore
 from backend.app.policies.approval_manager import ApprovalManager
@@ -27,8 +29,10 @@ from backend.app.rag.document_scanner import DocumentScanner
 
 logging.basicConfig(
     level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    format="%(asctime)s [%(levelname)s] [%(request_id)s] %(name)s: %(message)s",
 )
+for handler in logging.getLogger().handlers:
+    handler.addFilter(RequestIdFilter())
 logger = logging.getLogger("promptshield")
 
 
@@ -66,7 +70,8 @@ async def lifespan(app: FastAPI):
             "Set PROMPTSHIELD_API_KEYS before exposing this service."
         )
 
-    # An invalid output policy also aborts startup
+    # Invalid limits or an invalid output policy also abort startup
+    app.state.rate_limiter = RateLimiter(LimitSettings.from_env())
     app.state.output_scanner = OutputScanner()
 
     dataset_path = get_dataset_path()
@@ -133,6 +138,9 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# Added before CORS, so that the browser can read refusals too
+app.add_middleware(RequestLimitsMiddleware)
+
 # Configure development CORS for frontend dashboard (e.g. Vite on port 5173)
 env_origins = os.getenv("PROMPTSHIELD_ALLOWED_ORIGINS", "")
 if env_origins.strip():
@@ -160,6 +168,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
+    expose_headers=["X-Request-ID", "Retry-After", "X-RateLimit-Limit", "X-RateLimit-Remaining"],
 )
 
 

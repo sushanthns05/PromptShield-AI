@@ -13,18 +13,24 @@ This audit store is session-scoped and in-memory. Events are cleared upon server
 This service does not provide durable distributed audit persistence.
 """
 
-from collections import deque
+from collections import Counter, deque
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
+from itertools import islice
 import logging
+from statistics import median
 import threading
 from typing import Any, Optional
 from uuid import uuid4
 
+from backend.app.monitoring.request_context import current_request
 from backend.app.privacy.pii_detector import redact_sensitive_data
 
 logger = logging.getLogger("promptshield.event_store")
 
+
+# Response time is reported over this many of the newest events
+LATENCY_SAMPLE = 500
 
 # Conservative allowlist of safe metadata keys
 SAFE_METADATA_KEYS = {
@@ -96,6 +102,8 @@ class SecurityEvent:
     decision: Optional[str] = None
     risk_score: Optional[int] = None
     requester_id: Optional[str] = None
+    request_id: Optional[str] = None
+    latency_ms: Optional[float] = None  # from the arrival of the request to this event
     metadata: dict[str, Any] = field(default_factory=dict)
     session_only: bool = True
     storage: str = "in_memory"
@@ -127,6 +135,12 @@ class EventStore:
         self._tool_require_approval_decisions = 0
         self._tool_exec_attempts = 0
         self._privacy_findings_count = 0
+        self._rejections: Counter[str] = Counter()
+
+    def count_rejection(self, reason: str) -> None:
+        """Count a request that was refused by the size, time or rate limits."""
+        with self._lock:
+            self._rejections[reason] += 1
 
     def record_event(
         self,
@@ -146,6 +160,7 @@ class EventStore:
 
         # Sanitize metadata defensively: strip any accidental argument or prompt fields
         safe_meta = self._sanitize_metadata(metadata or {})
+        request = current_request.get()
 
         event = SecurityEvent(
             event_id=event_id,
@@ -154,7 +169,9 @@ class EventStore:
             event_type=str(event_type).upper(),
             decision=str(decision).upper() if decision else None,
             risk_score=int(risk_score) if risk_score is not None else None,
-            requester_id=str(requester_id) if requester_id else None,
+            requester_id=str(requester_id)[:128] if requester_id else None,
+            request_id=request.request_id if request else None,
+            latency_ms=request.elapsed_ms() if request else None,
             metadata=safe_meta,
             session_only=True,
             storage="in_memory",
@@ -305,6 +322,8 @@ class EventStore:
         """
         with self._lock:
             recent_events = len(self._events)
+            newest = islice(reversed(self._events), LATENCY_SAMPLE)
+            latencies = [e.latency_ms for e in newest if e.latency_ms is not None]
             return {
                 "total_analyzed_prompts": self._total_prompts,
                 "allow_decisions": self._allow_decisions,
@@ -320,6 +339,8 @@ class EventStore:
                 "pending_approvals": pending_approvals_count,
                 "privacy_findings": self._privacy_findings_count,
                 "recent_security_event_count": recent_events,
+                "median_latency_ms": round(median(latencies), 1) if latencies else None,
+                "rejected_requests": sum(self._rejections.values()),
                 "storage": "in_memory",
                 "session_only": True,
             }
@@ -340,3 +361,4 @@ class EventStore:
             self._tool_require_approval_decisions = 0
             self._tool_exec_attempts = 0
             self._privacy_findings_count = 0
+            self._rejections.clear()

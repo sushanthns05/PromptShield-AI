@@ -20,6 +20,8 @@ from uuid import uuid4
 
 logger = logging.getLogger("promptshield.analysis_context")
 
+MAX_CONTEXTS = 10_000
+
 
 @dataclass(frozen=True)
 class ToolIntentBinding:
@@ -216,6 +218,12 @@ class AnalysisContextStore:
         )
 
         with self._lock:
+            # Oldest first. An evicted context cannot authorize anything, so this fails closed
+            while self._contexts:
+                oldest = next(iter(self._contexts))
+                if not self._contexts[oldest].is_expired and len(self._contexts) < MAX_CONTEXTS:
+                    break
+                del self._contexts[oldest]
             self._contexts[analysis_id] = ctx
 
         logger.info(

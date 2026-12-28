@@ -164,6 +164,15 @@ export default function Overview({ overview, gateway, loading, onRefresh, onNavi
             <span>RAG Docs Scanned: <span className="text-slate-200">{count(stats.documents_scanned)}</span></span>
             <span>Replies Checked: <span className="text-slate-200">{count(stats.outputs_scanned)}</span></span>
             <span>Total Events: <span className="text-slate-200">{count(stats.recent_security_event_count)}</span></span>
+            <span title="Requests over the size, time or rate limits">
+              Refused: <span className="text-slate-200">{count(stats.rejected_requests)}</span>
+            </span>
+            <span title="Median time inside the gateway for recent requests, without network time">
+              Response Time:{' '}
+              <span className="text-slate-200">
+                {stats.median_latency_ms == null ? '–' : `${stats.median_latency_ms} ms`}
+              </span>
+            </span>
           </div>
         </div>
       </div>

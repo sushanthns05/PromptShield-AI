@@ -156,14 +156,15 @@ Well covered: approvals, tool authorization, intent binding, event sanitization.
 
 | Item | Status |
 |---|---|
-| 1: authentication (S1, S2, S4) | **Implemented and deployed**, but takes effect only once `PROMPTSHIELD_API_KEYS` is set on Render. See [AUTHENTICATION.md](AUTHENTICATION.md). S4 is fixed in every mode |
+| 1: authentication (S1, S2, S4) | **Implemented, deployed and enforced** on the live gateway since 2026-12-28. See [AUTHENTICATION.md](AUTHENTICATION.md). S4 is fixed in every mode |
 | 2: dashboard | **Repaired and deployed.** Every integration in section 6 is fixed and benchmark figures come from the API |
 | 3: detection (S3) | **Implemented and deployed** (commit `47d225d`). Unseen direct injections stopped: 2 of 40 before, 24 of 40 after. The live service runs the measured classifier (confirmed through `/health`). See [DETECTION.md](DETECTION.md) and [RESULTS.md](../research/RESULTS.md) |
 | 4: sensitive data (S6, S8, S9) | **Implemented and deployed** (commit `bb4e1af`). Adds PAN, Aadhaar, private keys, JWTs, bearer tokens, database URLs and international phones, with one shared scoring path. See [SENSITIVE_DATA.md](SENSITIVE_DATA.md). Configurable policy per type is still missing |
-| 5: output scanning | **Implemented and tested.** Redacts or withholds model replies under a policy file. The application must call it. See [OUTPUT_SCANNING.md](OUTPUT_SCANNING.md) |
-| 6-9 | Not started |
+| 5: output scanning | **Implemented and deployed** (commit `dd3ca25`). Redacts or withholds model replies under a policy file. The application must call it. See [OUTPUT_SCANNING.md](OUTPUT_SCANNING.md) |
+| 6: request limits (S5, part of S7) | **Implemented and tested.** Size, time and rate limits, request IDs and response times. See [REQUEST_LIMITS.md](REQUEST_LIMITS.md) |
+| 7-9 | Not started. For S7, in-memory stores are now bounded; persistence and a retention setting remain |
 
-**S11 (High), found and fixed during item 3:** three patterns (email, `IND003`, `IND004`) took time proportional to the square of the input size. A 125 KB request took 80 seconds, so one caller could stall the server. The same input now takes 0.3 seconds. Request size limits (S5) are still missing.
+**S11 (High), found and fixed during item 3:** three patterns (email, `IND003`, `IND004`) took time proportional to the square of the input size. A 125 KB request took 80 seconds, so one caller could stall the server. The same input now takes 0.3 seconds. Request size limits (S5) followed in item 6.
 
 **S12 (High), found and fixed during item 4:** several secrets the detector claimed to cover were returned unredacted: `DB_PASSWORD=...`, passwords in JSON, and the password in a database URL. An invisible character inside a value also hid it.
 
@@ -171,4 +172,6 @@ Well covered: approvals, tool authorization, intent binding, event sanitization.
 
 **S14 (Low), found and fixed during item 5:** error messages for rejected requests repeated the request, including any secret in it.
 
-Tests after these changes: 471 backend tests (470 passed; the one failure is the Windows-only message mismatch in section 8) and 25 frontend tests (all passed).
+**S15 (High), found and fixed during item 6:** identifiers had no length limit and were stored whole, so a few thousand requests with a 1 MB name could exhaust the server's memory. They could also contain line breaks, which allowed forged log lines.
+
+Tests after these changes: 511 backend tests (510 passed; the one failure is the Windows-only message mismatch in section 8) and 28 frontend tests (all passed).

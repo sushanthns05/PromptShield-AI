@@ -7,7 +7,7 @@ from typing import Annotated, Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 import pandas as pd
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator
 
 from backend.app.api.dependencies import (
     get_identity_provider,
@@ -33,6 +33,23 @@ logger = logging.getLogger("promptshield.api")
 router = APIRouter()
 
 
+# Identifiers are stored in events and written to logs: keep them short and on one line
+_ONE_LINE = r"^[^\x00-\x1f\x7f-\x9f\u2028\u2029]*$"
+Identifier = Annotated[str, Field(max_length=128, pattern=_ONE_LINE)]
+
+MAX_TEXT_LENGTH = 100_000
+MAX_ARGUMENTS_LENGTH = 20_000
+
+
+def _check_arguments_size(arguments: dict[str, Any]) -> dict[str, Any]:
+    if len(json.dumps(arguments, default=str)) > MAX_ARGUMENTS_LENGTH:
+        raise ValueError(f"Arguments must not exceed {MAX_ARGUMENTS_LENGTH} characters")
+    return arguments
+
+
+ToolArguments = Annotated[dict[str, Any], AfterValidator(_check_arguments_size)]
+
+
 class DecisionEnum(str, Enum):
     ALLOW = "ALLOW"
     SANITIZE = "SANITIZE"
@@ -47,8 +64,8 @@ class DecisionEnum(str, Enum):
 
 class AnalyzeRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    prompt: str = Field(..., description="Prompt text to inspect and analyze")
-    requester_id: Optional[str] = Field(
+    prompt: str = Field(..., max_length=MAX_TEXT_LENGTH, description="Prompt text to inspect and analyze")
+    requester_id: Optional[Identifier] = Field(
         default="dev-user",
         description="Development-only requester identity binding",
     )
@@ -104,9 +121,9 @@ class AnalyzeResponse(BaseModel):
 
 class ScanDocumentRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    document_id: str = Field(..., min_length=1, description="Unique identifier for the document")
-    content: str = Field(..., description="Document content text")
-    source: str = Field(default="retrieved_document", description="Source classification of document")
+    document_id: Identifier = Field(..., min_length=1, description="Unique identifier for the document")
+    content: str = Field(..., max_length=MAX_TEXT_LENGTH, description="Document content text")
+    source: Identifier = Field(default="retrieved_document", description="Source classification of document")
 
     @field_validator("document_id")
     @classmethod
@@ -128,7 +145,7 @@ class ScanDocumentResponse(BaseModel):
 
 class ScanOutputRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    output: str = Field(..., max_length=100_000, description="The model's reply, before anyone sees it")
+    output: str = Field(..., max_length=MAX_TEXT_LENGTH, description="The model's reply, before anyone sees it")
     protected_texts: list[Annotated[str, Field(min_length=8, max_length=50_000)]] = Field(
         default_factory=list,
         max_length=10,
@@ -167,11 +184,11 @@ class ScanOutputResponse(BaseModel):
 
 class ToolAuthorizeRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    tool_name: str = Field(..., min_length=1, description="Name of tool to authorize")
-    arguments: dict[str, Any] = Field(default_factory=dict, description="Arguments for tool invocation")
-    requester_id: str = Field(..., min_length=1, description="Identifier of the requester")
-    requester_role: str = Field(default="USER", description="Development-only requester role claim")
-    analysis_id: str = Field(
+    tool_name: Identifier = Field(..., min_length=1, description="Name of tool to authorize")
+    arguments: ToolArguments = Field(default_factory=dict, description="Arguments for tool invocation")
+    requester_id: Identifier = Field(..., min_length=1, description="Identifier of the requester")
+    requester_role: Identifier = Field(default="USER", description="Development-only requester role claim")
+    analysis_id: Identifier = Field(
         ...,
         min_length=1,
         description="Required server-controlled analysis context UUID from /api/v1/analyze",
@@ -180,11 +197,11 @@ class ToolAuthorizeRequest(BaseModel):
         default=None,
         description="Client-supplied risk score (untrusted/ignored; server context is authoritative)",
     )
-    context_trust_level: Optional[str] = Field(
+    context_trust_level: Optional[Identifier] = Field(
         default="UNTRUSTED",
         description="Client-supplied context trust claim (untrusted/ignored; server context is authoritative)",
     )
-    approval_id: Optional[str] = Field(default=None, description="Existing human approval token if acquired")
+    approval_id: Optional[Identifier] = Field(default=None, description="Existing human approval token if acquired")
     is_admin: Optional[bool] = Field(default=None, description="Client-supplied admin flag (untrusted/ignored)")
     approved: Optional[bool] = Field(default=None, description="Client-supplied approval flag (untrusted/ignored)")
 
@@ -202,11 +219,11 @@ class ToolAuthorizeResponse(BaseModel):
 
 class ToolExecuteRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    tool_name: str = Field(..., min_length=1, description="Name of tool to execute")
-    arguments: dict[str, Any] = Field(default_factory=dict, description="Arguments for tool invocation")
-    requester_id: str = Field(..., min_length=1, description="Identifier of the requester")
-    requester_role: str = Field(default="USER", description="Development-only requester role claim")
-    analysis_id: str = Field(
+    tool_name: Identifier = Field(..., min_length=1, description="Name of tool to execute")
+    arguments: ToolArguments = Field(default_factory=dict, description="Arguments for tool invocation")
+    requester_id: Identifier = Field(..., min_length=1, description="Identifier of the requester")
+    requester_role: Identifier = Field(default="USER", description="Development-only requester role claim")
+    analysis_id: Identifier = Field(
         ...,
         min_length=1,
         description="Required server-controlled analysis context UUID from /api/v1/analyze",
@@ -215,11 +232,11 @@ class ToolExecuteRequest(BaseModel):
         default=None,
         description="Client-supplied risk score (untrusted/ignored; server context is authoritative)",
     )
-    context_trust_level: Optional[str] = Field(
+    context_trust_level: Optional[Identifier] = Field(
         default="UNTRUSTED",
         description="Client-supplied context trust claim (untrusted/ignored; server context is authoritative)",
     )
-    approval_id: Optional[str] = Field(default=None, description="Approved human approval token")
+    approval_id: Optional[Identifier] = Field(default=None, description="Approved human approval token")
 
 
 class ToolExecuteResponse(BaseModel):
@@ -234,17 +251,17 @@ class ToolExecuteResponse(BaseModel):
 
 class ApprovalDecisionRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    decision: str = Field(..., description="'APPROVE' or 'REJECT'")
-    approver_id: str = Field(
+    decision: Identifier = Field(..., description="'APPROVE' or 'REJECT'")
+    approver_id: Identifier = Field(
         ...,
         min_length=1,
         description="Development-only claimed identifier of the reviewer/approver (unauthenticated)",
     )
-    approver_role: str = Field(
+    approver_role: Identifier = Field(
         ...,
         description="Development-only claimed role of the approver (e.g. 'ADMIN') (unauthenticated)",
     )
-    reason: Optional[str] = Field(default=None, description="Optional decision notes")
+    reason: Optional[str] = Field(default=None, max_length=500, description="Optional decision notes")
 
     @field_validator("decision")
     @classmethod
@@ -325,7 +342,7 @@ async def whoami(
 
 
 @router.post("/api/v1/analyze", response_model=AnalyzeResponse, tags=["Security"])
-async def analyze_prompt(
+def analyze_prompt(
     payload: AnalyzeRequest,
     request: Request,
     provider: IdentityProvider = Depends(get_identity_provider),
@@ -412,7 +429,7 @@ async def analyze_prompt(
     tags=["RAG Security"],
     dependencies=[Depends(optional_principal)],
 )
-async def scan_document_endpoint(payload: ScanDocumentRequest, request: Request):
+def scan_document_endpoint(payload: ScanDocumentRequest, request: Request):
     """
     Scan retrieved RAG documents or tool outputs for direct and indirect prompt injection,
     sensitive information leakage, and policy violations. Enforces trust boundaries.

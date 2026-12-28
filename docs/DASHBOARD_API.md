@@ -211,6 +211,8 @@ Aggregated session statistics for the security dashboard overview cards.
   "block_decisions": 10,
   "documents_scanned": 28,
   "outputs_scanned": 12,
+  "median_latency_ms": 3.4,
+  "rejected_requests": 0,
   "tool_authorization_requests": 65,
   "tool_deny_decisions": 12,
   "tool_require_approval_decisions": 18,

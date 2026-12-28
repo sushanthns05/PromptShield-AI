@@ -63,5 +63,5 @@ If the gateway stops with `PROMPTSHIELD_API_KEYS is not valid JSON`, the message
 
 - Keys are long-lived bearer credentials with no expiry or scopes. Use HTTPS. This is not a replacement for OAuth2/OIDC in a multi-user product.
 - One person given two keys can still approve their own request. Issue one key per person.
-- Failed attempts are logged but neither rate limited nor stored as audit events; storing them would let an unauthenticated caller push real events out of the bounded in-memory log.
+- Failed attempts are logged and limited to 10 per minute per address ([REQUEST_LIMITS.md](REQUEST_LIMITS.md)), but not stored as audit events; storing them would let an unauthenticated caller push real events out of the bounded in-memory log.
 - The dashboard keeps the key in `sessionStorage`, so script injected into the page could read it. It is cleared when the tab closes and is only sent to the gateway it was entered for.

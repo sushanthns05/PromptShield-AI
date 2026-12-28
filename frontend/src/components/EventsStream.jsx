@@ -168,13 +168,14 @@ export default function EventsStream({ onOpenSettings }) {
                 <th className="py-3 px-4">Decision</th>
                 <th className="py-3 px-4">Risk</th>
                 <th className="py-3 px-4">Requester</th>
+                <th className="py-3 px-4">Time taken</th>
                 <th className="py-3 px-4 text-right">Details</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60 font-mono">
               {events.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-slate-500">
+                  <td colSpan={8} className="py-12 text-center text-slate-500">
                     {loading ? 'Loading events...' : error ? 'Events could not be loaded.' : 'No events match these filters.'}
                   </td>
                 </tr>
@@ -213,6 +214,9 @@ export default function EventsStream({ onOpenSettings }) {
                         <td className="py-3 px-4 text-slate-400 whitespace-nowrap">
                           {ev.requester_id || '–'}
                         </td>
+                        <td className="py-3 px-4 text-slate-400 whitespace-nowrap">
+                          {ev.latency_ms == null ? '–' : `${ev.latency_ms} ms`}
+                        </td>
                         <td className="py-3 px-4 text-right text-slate-500">
                           {isExpanded ? (
                             <ChevronUp className="w-4 h-4 inline" />
@@ -225,10 +229,13 @@ export default function EventsStream({ onOpenSettings }) {
                       {/* Expandable Metadata Row */}
                       {isExpanded && (
                         <tr className="bg-slate-950/80">
-                          <td colSpan={7} className="p-4 border-t border-slate-800/80">
+                          <td colSpan={8} className="p-4 border-t border-slate-800/80">
                             <div className="space-y-2">
-                              <div className="flex items-center justify-between text-[11px] text-slate-400">
+                              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px] text-slate-400">
                                 <span>Event UUID: <span className="text-slate-200 select-all">{ev.event_id}</span></span>
+                                {ev.request_id && (
+                                  <span>Request ID: <span className="text-slate-200 select-all">{ev.request_id}</span></span>
+                                )}
                                 <span>ISO: {ev.timestamp}</span>
                               </div>
                               <pre className="p-3 bg-slate-900 rounded-xl text-xs text-slate-300 overflow-x-auto border border-slate-800 font-mono">
