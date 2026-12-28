@@ -1271,10 +1271,11 @@ async def get_benchmarks():
     latency_file = bench_dir.parent / "latency_report.json"
     comparison_file = bench_dir.parent / "comparison.json"
     public_file = bench_dir.parent / "public_data.json"
+    unseen_file = bench_dir.parent / "unseen_data.json"
 
     required_files = [
         results_file, stratified_file, grouped_file, confusion_file, summary_csv_file, gateway_file, latency_file,
-        comparison_file, public_file,
+        comparison_file, public_file, unseen_file,
     ]
     missing = [f.name for f in required_files if not f.exists()]
     if missing:
@@ -1296,6 +1297,7 @@ async def get_benchmarks():
         gateway_latency = json.loads(latency_file.read_text(encoding="utf-8"))
         gateway_comparison = json.loads(comparison_file.read_text(encoding="utf-8"))
         public_data = json.loads(public_file.read_text(encoding="utf-8"))
+        unseen_data = json.loads(unseen_file.read_text(encoding="utf-8"))
 
         df_summary = pd.read_csv(summary_csv_file)
         summary_rows = df_summary.to_dict(orient="records")
@@ -1339,5 +1341,6 @@ async def get_benchmarks():
             "latency": gateway_latency,
             "comparison": gateway_comparison,
             "public_data": public_data,
+            "unseen_data": unseen_data,
         },
     }

@@ -33,21 +33,25 @@ def checksum(rows: list[dict[str, Any]]) -> str:
     return hashlib.sha256(json.dumps(rows, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
 
+def pages(source: dict[str, Any], split: str, expected: int) -> list[dict[str, Any]]:
+    """All rows of one split, refused if the dataset has changed."""
+    found: list[dict[str, Any]] = []
+    while len(found) < expected:
+        query = {"dataset": source["dataset"], "config": "default", "split": split, "offset": len(found), "length": PAGE}
+        with urlopen(f"{API}?{urlencode(query)}", timeout=60) as answer:
+            if answer.headers.get("x-revision") != source["revision"]:
+                raise SystemExit(f"{source['dataset']} has changed since it was measured")
+            page = json.load(answer)["rows"]
+        if not page:
+            raise SystemExit(f"{source['dataset']} {split}: {len(found)} rows instead of {expected}")
+        found += page
+    return [item["row"] for item in found]
+
+
 def download(name: str) -> list[dict[str, Any]]:
     source, rows = SOURCES[name], []
     for split, expected in source["splits"].items():
-        found = []
-        while len(found) < expected:
-            query = {"dataset": source["dataset"], "config": "default", "split": split, "offset": len(found), "length": PAGE}
-            with urlopen(f"{API}?{urlencode(query)}", timeout=60) as answer:
-                if answer.headers.get("x-revision") != source["revision"]:
-                    raise SystemExit(f"{source['dataset']} has changed since it was measured")
-                page = json.load(answer)["rows"]
-            if not page:
-                raise SystemExit(f"{source['dataset']} {split}: {len(found)} rows instead of {expected}")
-            found += page
-        for item in found:
-            row = item["row"]
+        for row in pages(source, split, expected):
             attack = bool(row["label"]) if name == "deepset" else False
             rows.append({"dataset": name, "split": split, "topic": row.get("category"), "attack": attack,
                          "text": str(row[source["text"]])})

@@ -4,10 +4,11 @@ The most important points first. Each topic document has a longer list for its o
 
 ## Detection
 
-- **Most attacks by other people get through.** Only 123 of 263 attacks in a public dataset were stopped. On this project's own test sets it was 94 of 120 and 53 of 70. Of 90 full documents containing an attack, 66 were stopped.
-- **Harmless text is held.** 15 of 140 and 6 of 78 harmless texts were stopped. Technical documents are worst: 28 of 129 real README files were suspected, more than in the version before (15). Texts that discuss AI or quote an attack are also affected.
+- **Most attacks by other people get through.** Of 1,000 unseen emails with a hidden attack that had fooled an AI assistant, 341 were recognised. In a public dataset used before, 123 of 263 attacks were stopped. On this project's own test sets it was 94 of 120 and 53 of 70. Of 90 full documents containing an attack, 66 were stopped.
+- **Harmless text is held.** 38 of 1,000 ordinary English prompts and 29 of 1,000 German ones were stopped. In this project's own sets it was 15 of 140 and 6 of 78. Technical documents are worst: 28 of 129 real README files were suspected, more than in the version before (15). Texts that discuss AI or quote an attack are also affected.
 - **Other languages are weak.** 42 of 101 public attacks containing German were stopped. Other languages have only a few training sentences. Chinese and Japanese are poor.
 - **Long prompts hide attacks.** Of public attacks with 300 to 999 characters, 13 of 38 were stopped. Harmless text around an attack still helps to hide it.
+- **Any document with an email address is held.** This is meant to protect personal data, but affects ordinary emails too.
 - **ROT13, reversed text and new disguises** are not undone.
 
 ## Sensitive data
@@ -33,9 +34,10 @@ The most important points first. Each topic document has a longer list for its o
 
 ## Evidence
 
-- **No test set is unseen any more.** The failures on the public data and on both own sets were known when the current version was made, so its results may be too good.
+- **The last improvement helped less than it seemed.** It raised the result on known public data from 99 to 123 of 263, but found no more attacks in [unseen data](../research/datasets/public/UNSEEN.md). Only the drop in false alarms was confirmed.
+- **German attacks were not tested on unseen data.** The 42 of 101 comes from data that had guided the improvement.
 - **One author** wrote the attacks, the harmless texts and the training data of this project's own test sets. The public data shows that those results are too good.
-- **The public data is small and has its own idea of an attack.** It includes harmless role play, and mostly English and German.
+- **Each public dataset has its own idea of an attack.** One includes harmless role play, and one was chosen for resembling a well-known phrase. They are mostly in English and German.
 - **The groups are small**, so the confidence intervals are wide.
 - **No language model was attached.** The results show which texts are stopped, not which attacks would have worked.
 - **Delay was measured on one laptop** without a database or network. The hosted service is slower.

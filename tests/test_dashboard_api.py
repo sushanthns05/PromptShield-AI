@@ -8,6 +8,7 @@ import asyncio
 from datetime import datetime, timezone, timedelta
 import json
 from pathlib import Path
+import re
 from typing import Any, Optional
 from unittest.mock import patch
 import pytest
@@ -1746,7 +1747,11 @@ def test_analysis_context_store_ttl_validation():
 
 
 def test_docker_image_contains_the_benchmark_results(client):
-    """.dockerignore names the results folder, so a new results version must be listed there too."""
+    """.dockerignore names the results files, so a new one must be listed there too."""
+    root = Path(__file__).parents[1]
+    listed = (root / ".dockerignore").read_text("utf-8").splitlines()
     _, body, _ = client.get("/api/v1/benchmarks")
-    listed = (Path(__file__).parents[1] / ".dockerignore").read_text("utf-8").splitlines()
     assert "!" + body["source"] in listed
+    files = re.findall(r'bench_dir\.parent / "(.+?)"', (root / "backend/app/api/routes.py").read_text("utf-8"))
+    assert "unseen_data.json" in files
+    assert {f"!research/results/{name}" for name in files} <= set(listed)

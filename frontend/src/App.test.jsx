@@ -411,9 +411,10 @@ test('benchmark table shows exactly what the API returned', async () => {
 test('gateway evaluation opens first and shows exactly what the API returned', async () => {
   const user = userEvent.setup();
   const altered = structuredClone(fixtures.benchmarks);
-  const { injection, tools, comparison, public_data: pub } = altered.gateway_evaluation;
-  const unseen = pub.outcomes.deepset.all.attacks_stopped;
-  unseen.count = 14;
+  const { injection, tools, comparison, public_data: pub, unseen_data: fresh } = altered.gateway_evaluation;
+  const known = pub.outcomes.deepset.all.attacks_stopped;
+  known.count = 14;
+  fresh.outcomes.email_attacks_that_worked.stopped.count = 17;
   comparison.real_alarms.after.count = 25;
   injection.variants.full.all.attacks_stopped.count = 13;
   tools.unauthorized_denied.count = 29;
@@ -421,9 +422,19 @@ test('gateway evaluation opens first and shows exactly what the API returned', a
   render(<App />);
   await openTab(user, 'Benchmarks');
   const total = injection.variants.full.all.attacks_stopped.total;
-  expect(await screen.findByText(new RegExp(`stopped 14 of ${unseen.total} attacks written by other people`))).toBeTruthy();
+  expect(await screen.findByText(/recognised 17 of 1000 email attacks/)).toBeTruthy();
   const row = (table, name) =>
     within(within(screen.getByRole('table', { name: table })).getByRole('rowheader', { name }).closest('tr'));
+  for (const [name, id] of [
+    [/Email attacks/, 'email_attacks_that_worked'],
+    [/public game/, 'gandalf'],
+    [/German prompts/, 'harmless_german'],
+  ]) {
+    const [earlier, now] = [fresh.previous_gateway[id], fresh.outcomes[id].stopped];
+    const cells = row('Unseen public data', name).getAllByRole('cell').map((c) => c.textContent);
+    expect(cells.slice(0, 2)).toEqual([`${earlier.count} of ${earlier.total}`, `${now.count} of ${now.total}`]);
+  }
+  expect(row('Public data', /Attacks stopped/).getByText(`14 of ${known.total}`)).toBeTruthy();
   const suspicious = pub.outcomes.notinject.all.false_alarms;
   expect(row('Public data', /NotInject/).getByText(`${suspicious.count} of ${suspicious.total}`)).toBeTruthy();
   const { before, after } = comparison.real_alarms;

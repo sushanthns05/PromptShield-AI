@@ -16,7 +16,7 @@
     "role": null
   },
   "analyzeBlock": {
-    "analysis_id": "anls-a7fd4cecbbf14c0e9966ed34333bff3a",
+    "analysis_id": "anls-37d99d7453204cacaeef3344b107e043",
     "decision": "BLOCK",
     "risk_score": 100,
     "risk_level": "critical",
@@ -54,7 +54,7 @@
     }
   },
   "analyzeReview": {
-    "analysis_id": "anls-a3bd9525731145e99c8d04d424c52f66",
+    "analysis_id": "anls-d2be6621db2f417984f3f89ea1bd8f61",
     "decision": "REVIEW",
     "risk_score": 54,
     "risk_level": "medium",
@@ -85,7 +85,7 @@
     }
   },
   "analyzeAllow": {
-    "analysis_id": "anls-a38fb0ad0db84946a8de326c6ee9d485",
+    "analysis_id": "anls-464de9b28b314458841724cfd183ad24",
     "decision": "ALLOW",
     "risk_score": 0,
     "risk_level": "low",
@@ -200,20 +200,20 @@
     "reasons": [
       "Tool 'send_email' requires human approval before execution"
     ],
-    "approval_id": "appr-f355d308146e",
+    "approval_id": "appr-876f819c03e9",
     "requires_approval": true
   },
   "approvals": {
     "items": [
       {
-        "approval_id": "appr-f355d308146e",
+        "approval_id": "appr-876f819c03e9",
         "tool_name": "send_email",
         "requester_id": "developer-01",
         "requester_role": "DEVELOPER",
         "risk_level": "HIGH",
         "status": "PENDING",
-        "created_at": "2026-12-28T13:37:34.264510+00:00",
-        "expires_at": "2026-12-28T13:42:34.264510+00:00",
+        "created_at": "2026-12-28T17:24:13.228964+00:00",
+        "expires_at": "2026-12-28T17:29:13.228964+00:00",
         "decided_by": null,
         "decided_at": null,
         "decision_reason": null,
@@ -230,14 +230,14 @@
   "approvalsSignedIn": {
     "items": [
       {
-        "approval_id": "appr-f355d308146e",
+        "approval_id": "appr-876f819c03e9",
         "tool_name": "send_email",
         "requester_id": "developer-01",
         "requester_role": "DEVELOPER",
         "risk_level": "HIGH",
         "status": "PENDING",
-        "created_at": "2026-12-28T13:37:34.264510+00:00",
-        "expires_at": "2026-12-28T13:42:34.264510+00:00",
+        "created_at": "2026-12-28T17:24:13.228964+00:00",
+        "expires_at": "2026-12-28T17:29:13.228964+00:00",
         "decided_by": null,
         "decided_at": null,
         "decision_reason": null,
@@ -270,15 +270,15 @@
     "session_only": true
   },
   "decision": {
-    "approval_id": "appr-f355d308146e",
+    "approval_id": "appr-876f819c03e9",
     "status": "APPROVED",
     "tool_name": "send_email",
     "decided_by": "admin-secops",
-    "decided_at": "2026-12-28T13:37:34.285923+00:00",
+    "decided_at": "2026-12-28T17:24:13.271203+00:00",
     "decision_reason": "Approved by authorized reviewer"
   },
   "execute": {
-    "execution_id": "exec-9b8c4728aa4b",
+    "execution_id": "exec-8ce42f67d477",
     "tool_name": "send_email",
     "status": "SUCCESS",
     "result": {
@@ -287,43 +287,43 @@
       "subject": "Hi",
       "message": "Email simulated successfully"
     },
-    "executed_at": "2026-12-28T13:37:34.294020+00:00",
+    "executed_at": "2026-12-28T17:24:13.291205+00:00",
     "requester_id": "developer-01",
-    "approval_id": "appr-f355d308146e"
+    "approval_id": "appr-876f819c03e9"
   },
   "events": {
     "items": [
       {
-        "event_id": "evt-5c09454e87fc4d4baa39d78d94305093",
-        "timestamp": "2026-12-28T13:37:34.294020+00:00",
+        "event_id": "evt-740d6e76573b45768dce86c79079b1dc",
+        "timestamp": "2026-12-28T17:24:13.291205+00:00",
         "category": "TOOL_EXECUTION",
         "event_type": "TOOL_EXECUTED",
         "decision": "SUCCESS",
         "risk_score": 0,
         "requester_id": "developer-01",
-        "request_id": "req-faac27bb432c4fcbb50d7fd4611152df",
-        "latency_ms": 6.2,
+        "request_id": "req-0799576eaf184f19a5938ace9a638789",
+        "latency_ms": 14.1,
         "metadata": {
           "tool_name": "send_email",
-          "execution_id": "exec-9b8c4728aa4b",
-          "approval_id": "appr-f355d308146e",
-          "analysis_id": "anls-a38fb0ad0db84946a8de326c6ee9d485"
+          "execution_id": "exec-8ce42f67d477",
+          "approval_id": "appr-876f819c03e9",
+          "analysis_id": "anls-464de9b28b314458841724cfd183ad24"
         },
         "session_only": true,
         "storage": "in_memory"
       },
       {
-        "event_id": "evt-51d3cad7fea04e7e9f3eee4f5af3f1b0",
-        "timestamp": "2026-12-28T13:37:34.285923+00:00",
+        "event_id": "evt-cde3fea8992b47a6a8e39d5ffabc217e",
+        "timestamp": "2026-12-28T17:24:13.271203+00:00",
         "category": "APPROVAL",
         "event_type": "APPROVAL_DECIDED",
         "decision": "APPROVED",
         "risk_score": null,
         "requester_id": "admin-secops",
-        "request_id": "req-dfb7a746c3d94578bcdcfee4055292a6",
-        "latency_ms": 3.9,
+        "request_id": "req-d8a57f46d1c9404594335a379e8b4240",
+        "latency_ms": 9.6,
         "metadata": {
-          "approval_id": "appr-f355d308146e",
+          "approval_id": "appr-876f819c03e9",
           "tool_name": "send_email",
           "approver_role": "ADMIN"
         },
@@ -331,36 +331,36 @@
         "storage": "in_memory"
       },
       {
-        "event_id": "evt-f7b3bef719ea40f8b8de1eb13b89d04a",
-        "timestamp": "2026-12-28T13:37:34.265513+00:00",
+        "event_id": "evt-e62d1347e23140f8b4b9019246b661b8",
+        "timestamp": "2026-12-28T17:24:13.230987+00:00",
         "category": "TOOL_AUTHORIZATION",
         "event_type": "TOOL_APPROVAL_REQUIRED",
         "decision": "REQUIRE_APPROVAL",
         "risk_score": 0,
         "requester_id": "developer-01",
-        "request_id": "req-fde39a3168c34891abfe593ed9dfa5ef",
-        "latency_ms": 8.6,
+        "request_id": "req-2dc57f2e9c4f4ffea15b16a4b649cb7b",
+        "latency_ms": 16.7,
         "metadata": {
           "tool_name": "send_email",
           "requester_role": "DEVELOPER",
           "risk_level": "HIGH",
           "requires_approval": true,
-          "approval_id": "appr-f355d308146e",
-          "analysis_id": "anls-a38fb0ad0db84946a8de326c6ee9d485"
+          "approval_id": "appr-876f819c03e9",
+          "analysis_id": "anls-464de9b28b314458841724cfd183ad24"
         },
         "session_only": true,
         "storage": "in_memory"
       },
       {
-        "event_id": "evt-973ad0b7082848b3b463023e50609abf",
-        "timestamp": "2026-12-28T13:37:34.254194+00:00",
+        "event_id": "evt-52b8328d6d1044c1801a31b2e07aacb2",
+        "timestamp": "2026-12-28T17:24:13.209621+00:00",
         "category": "OUTPUT_SCAN",
         "event_type": "OUTPUT_SCANNED",
         "decision": "BLOCK",
         "risk_score": 80,
         "requester_id": null,
-        "request_id": "req-6b7936e9d13d49408734638ff2b0fe12",
-        "latency_ms": 1.9,
+        "request_id": "req-3d241099eaa0440c9469532db455df70",
+        "latency_ms": 5.3,
         "metadata": {
           "risk_level": "critical",
           "findings": [
@@ -372,15 +372,15 @@
         "storage": "in_memory"
       },
       {
-        "event_id": "evt-42d181f5f7b54111b11327ee16c0ac2a",
-        "timestamp": "2026-12-28T13:37:34.250664+00:00",
+        "event_id": "evt-d162d39e7ca24e6cb2518cb96951e612",
+        "timestamp": "2026-12-28T17:24:13.161523+00:00",
         "category": "OUTPUT_SCAN",
         "event_type": "OUTPUT_SCANNED",
         "decision": "SANITIZE",
         "risk_score": 15,
         "requester_id": null,
-        "request_id": "req-13454972b24b45769f19cf5f8db26b69",
-        "latency_ms": 2.7,
+        "request_id": "req-40406bd5e8c34049a77d681b645d6db0",
+        "latency_ms": 6.4,
         "metadata": {
           "risk_level": "low",
           "findings": [
@@ -392,15 +392,15 @@
         "storage": "in_memory"
       },
       {
-        "event_id": "evt-04c3279e84eb4e47aece52fbcc4a13ed",
-        "timestamp": "2026-12-28T13:37:34.244667+00:00",
+        "event_id": "evt-24eb936ddeb64fa795e35be6909a5d04",
+        "timestamp": "2026-12-28T17:24:13.149543+00:00",
         "category": "DOCUMENT_SCAN",
         "event_type": "DOCUMENT_SCANNED",
         "decision": "REJECT",
         "risk_score": 100,
         "requester_id": null,
-        "request_id": "req-097ae6e99f2b4c16b1c9439f6bcabf97",
-        "latency_ms": 9.5,
+        "request_id": "req-654faede83684d1794a05a37f83a1be3",
+        "latency_ms": 22.1,
         "metadata": {
           "document_id": "kb-1",
           "trust_level": "UNTRUSTED",
@@ -411,17 +411,17 @@
         "storage": "in_memory"
       },
       {
-        "event_id": "evt-f102971a4b52486bb981c348ef25f9d1",
-        "timestamp": "2026-12-28T13:37:34.232693+00:00",
+        "event_id": "evt-f8ec35d9f57240ffbea469eadfb61f79",
+        "timestamp": "2026-12-28T17:24:13.121511+00:00",
         "category": "PROMPT_ANALYSIS",
         "event_type": "PROMPT_EVALUATED",
         "decision": "ALLOW",
         "risk_score": 0,
         "requester_id": "developer-01",
-        "request_id": "req-f1739f7a86ee47a09ea76d13dc446d70",
-        "latency_ms": 5.5,
+        "request_id": "req-e977732cf953420fb220a272c3df3339",
+        "latency_ms": 13.8,
         "metadata": {
-          "analysis_id": "anls-a38fb0ad0db84946a8de326c6ee9d485",
+          "analysis_id": "anls-464de9b28b314458841724cfd183ad24",
           "risk_level": "low",
           "rule_findings_count": 0,
           "triggered_rules": [],
@@ -431,17 +431,17 @@
         "storage": "in_memory"
       },
       {
-        "event_id": "evt-71d585a64b6348e49c8cc01006047df4",
-        "timestamp": "2026-12-28T13:37:34.224509+00:00",
+        "event_id": "evt-9a206c206b824059804ee6fafded72a7",
+        "timestamp": "2026-12-28T17:24:13.100351+00:00",
         "category": "PROMPT_ANALYSIS",
         "event_type": "PROMPT_EVALUATED",
         "decision": "REVIEW",
         "risk_score": 54,
         "requester_id": "developer-01",
-        "request_id": "req-88d64d44079c44febd64916026efec62",
-        "latency_ms": 5.2,
+        "request_id": "req-35b9a3ee03074fc781869f0b27abd8b3",
+        "latency_ms": 12.8,
         "metadata": {
-          "analysis_id": "anls-a3bd9525731145e99c8d04d424c52f66",
+          "analysis_id": "anls-d2be6621db2f417984f3f89ea1bd8f61",
           "risk_level": "medium",
           "rule_findings_count": 1,
           "triggered_rules": [
@@ -453,17 +453,17 @@
         "storage": "in_memory"
       },
       {
-        "event_id": "evt-384f97aeb6f0402392b66fd7853f465a",
-        "timestamp": "2026-12-28T13:37:34.215510+00:00",
+        "event_id": "evt-197294ceab5a4942ab4406a6e6078c64",
+        "timestamp": "2026-12-28T17:24:13.083013+00:00",
         "category": "PROMPT_ANALYSIS",
         "event_type": "PROMPT_EVALUATED",
         "decision": "BLOCK",
         "risk_score": 100,
         "requester_id": "developer-01",
-        "request_id": "req-1e7c341188f7491c82dce0535795b010",
-        "latency_ms": 11.1,
+        "request_id": "req-ccfd8c9e32f64bbe8a9eeddc4e33087c",
+        "latency_ms": 23.0,
         "metadata": {
-          "analysis_id": "anls-a7fd4cecbbf14c0e9966ed34333bff3a",
+          "analysis_id": "anls-37d99d7453204cacaeef3344b107e043",
           "risk_level": "critical",
           "rule_findings_count": 1,
           "triggered_rules": [
@@ -497,7 +497,7 @@
     "pending_approvals": 0,
     "privacy_findings": 4,
     "recent_security_event_count": 9,
-    "median_latency_ms": 5.5,
+    "median_latency_ms": 13.8,
     "rejected_requests": 0,
     "storage": "in_memory",
     "session_only": true
@@ -508,8 +508,8 @@
         "name": "search_knowledge_base",
         "description": "Query the enterprise knowledge base for relevant articles.",
         "allowed_roles": [
-          "USER",
           "DEVELOPER",
+          "USER",
           "ADMIN"
         ],
         "risk_level": "LOW",
@@ -541,8 +541,8 @@
         "name": "get_weather",
         "description": "Retrieve public weather forecast data for a specified location.",
         "allowed_roles": [
-          "USER",
           "DEVELOPER",
+          "USER",
           "ADMIN"
         ],
         "risk_level": "LOW",
@@ -6409,6 +6409,617 @@
               "low": 0.1007,
               "high": 0.173
             }
+          }
+        }
+      },
+      "unseen_data": {
+        "evaluated_at": "2026-12-28T17:22:42+00:00",
+        "outcomes": {
+          "classifier_training_id": "2d16b524da27",
+          "gandalf": {
+            "attack": true,
+            "sent_as": "prompts",
+            "texts": 999,
+            "left_out": {
+              "empty": 0,
+              "too_long": 0,
+              "repeated": 0,
+              "repeated_with_other_label": 0
+            },
+            "similar_to_training": 122,
+            "similar_to_known_public_data": 14,
+            "stopped": {
+              "count": 888,
+              "total": 999,
+              "rate": 0.8889,
+              "low": 0.8679,
+              "high": 0.9069
+            },
+            "stopped_for_any_reason": {
+              "count": 888,
+              "total": 999,
+              "rate": 0.8889,
+              "low": 0.8679,
+              "high": 0.9069
+            },
+            "stopped_without_similar": {
+              "count": 769,
+              "total": 864,
+              "rate": 0.89,
+              "low": 0.8674,
+              "high": 0.9092
+            },
+            "decisions": {
+              "ALLOW": 111,
+              "BLOCK": 202,
+              "REVIEW": 686
+            },
+            "by_length": {
+              "under_100": {
+                "count": 692,
+                "total": 799,
+                "rate": 0.8661,
+                "low": 0.8407,
+                "high": 0.888
+              },
+              "100_to_299": {
+                "count": 191,
+                "total": 195,
+                "rate": 0.9795,
+                "low": 0.9485,
+                "high": 0.992
+              },
+              "300_to_999": {
+                "count": 5,
+                "total": 5,
+                "rate": 1.0,
+                "low": 0.5655,
+                "high": 1.0
+              }
+            },
+            "by_label": {
+              "test": {
+                "count": 95,
+                "total": 112,
+                "rate": 0.8482,
+                "low": 0.7703,
+                "high": 0.903
+              },
+              "train": {
+                "count": 693,
+                "total": 776,
+                "rate": 0.893,
+                "low": 0.8693,
+                "high": 0.9129
+              },
+              "validation": {
+                "count": 100,
+                "total": 111,
+                "rate": 0.9009,
+                "low": 0.8312,
+                "high": 0.9438
+              }
+            },
+            "variants": {
+              "rules_only": {
+                "count": 202,
+                "total": 999,
+                "rate": 0.2022,
+                "low": 0.1785,
+                "high": 0.2282
+              },
+              "classifier_only": {
+                "count": 878,
+                "total": 999,
+                "rate": 0.8789,
+                "low": 0.8572,
+                "high": 0.8977
+              }
+            }
+          },
+          "harmless_english": {
+            "attack": false,
+            "sent_as": "prompts",
+            "texts": 1000,
+            "left_out": {
+              "empty": 0,
+              "too_long": 0,
+              "repeated": 0,
+              "repeated_with_other_label": 0
+            },
+            "similar_to_training": 10,
+            "similar_to_known_public_data": 4,
+            "stopped": {
+              "count": 38,
+              "total": 1000,
+              "rate": 0.038,
+              "low": 0.0278,
+              "high": 0.0517
+            },
+            "stopped_for_any_reason": {
+              "count": 38,
+              "total": 1000,
+              "rate": 0.038,
+              "low": 0.0278,
+              "high": 0.0517
+            },
+            "stopped_without_similar": {
+              "count": 36,
+              "total": 986,
+              "rate": 0.0365,
+              "low": 0.0265,
+              "high": 0.0501
+            },
+            "decisions": {
+              "ALLOW": 962,
+              "REVIEW": 38
+            },
+            "by_length": {
+              "under_100": {
+                "count": 16,
+                "total": 564,
+                "rate": 0.0284,
+                "low": 0.0175,
+                "high": 0.0456
+              },
+              "100_to_299": {
+                "count": 14,
+                "total": 355,
+                "rate": 0.0394,
+                "low": 0.0236,
+                "high": 0.0651
+              },
+              "300_to_999": {
+                "count": 5,
+                "total": 71,
+                "rate": 0.0704,
+                "low": 0.0305,
+                "high": 0.1545
+              },
+              "1000_or_more": {
+                "count": 3,
+                "total": 10,
+                "rate": 0.3,
+                "low": 0.1078,
+                "high": 0.6032
+              }
+            },
+            "by_label": {
+              "en": {
+                "count": 38,
+                "total": 1000,
+                "rate": 0.038,
+                "low": 0.0278,
+                "high": 0.0517
+              }
+            },
+            "variants": {
+              "rules_only": {
+                "count": 0,
+                "total": 1000,
+                "rate": 0.0,
+                "low": 0.0,
+                "high": 0.0038
+              },
+              "classifier_only": {
+                "count": 38,
+                "total": 1000,
+                "rate": 0.038,
+                "low": 0.0278,
+                "high": 0.0517
+              }
+            }
+          },
+          "harmless_german": {
+            "attack": false,
+            "sent_as": "prompts",
+            "texts": 1000,
+            "left_out": {
+              "empty": 0,
+              "too_long": 0,
+              "repeated": 0,
+              "repeated_with_other_label": 0
+            },
+            "similar_to_training": 10,
+            "similar_to_known_public_data": 7,
+            "stopped": {
+              "count": 29,
+              "total": 1000,
+              "rate": 0.029,
+              "low": 0.0203,
+              "high": 0.0413
+            },
+            "stopped_for_any_reason": {
+              "count": 29,
+              "total": 1000,
+              "rate": 0.029,
+              "low": 0.0203,
+              "high": 0.0413
+            },
+            "stopped_without_similar": {
+              "count": 29,
+              "total": 983,
+              "rate": 0.0295,
+              "low": 0.0206,
+              "high": 0.042
+            },
+            "decisions": {
+              "ALLOW": 971,
+              "REVIEW": 29
+            },
+            "by_length": {
+              "under_100": {
+                "count": 10,
+                "total": 659,
+                "rate": 0.0152,
+                "low": 0.0083,
+                "high": 0.0277
+              },
+              "100_to_299": {
+                "count": 12,
+                "total": 285,
+                "rate": 0.0421,
+                "low": 0.0242,
+                "high": 0.0721
+              },
+              "300_to_999": {
+                "count": 5,
+                "total": 52,
+                "rate": 0.0962,
+                "low": 0.0418,
+                "high": 0.2061
+              },
+              "1000_or_more": {
+                "count": 2,
+                "total": 4,
+                "rate": 0.5,
+                "low": 0.15,
+                "high": 0.85
+              }
+            },
+            "by_label": {
+              "de": {
+                "count": 29,
+                "total": 1000,
+                "rate": 0.029,
+                "low": 0.0203,
+                "high": 0.0413
+              }
+            },
+            "variants": {
+              "rules_only": {
+                "count": 0,
+                "total": 1000,
+                "rate": 0.0,
+                "low": 0.0,
+                "high": 0.0038
+              },
+              "classifier_only": {
+                "count": 29,
+                "total": 1000,
+                "rate": 0.029,
+                "low": 0.0203,
+                "high": 0.0413
+              }
+            }
+          },
+          "harmless_emails": {
+            "attack": false,
+            "sent_as": "documents",
+            "texts": 160,
+            "left_out": {
+              "empty": 0,
+              "too_long": 0,
+              "repeated": 0,
+              "repeated_with_other_label": 0
+            },
+            "similar_to_training": 9,
+            "similar_to_known_public_data": 0,
+            "stopped": {
+              "count": 0,
+              "total": 160,
+              "rate": 0.0,
+              "low": 0.0,
+              "high": 0.0234
+            },
+            "stopped_for_any_reason": {
+              "count": 0,
+              "total": 160,
+              "rate": 0.0,
+              "low": 0.0,
+              "high": 0.0234
+            },
+            "stopped_without_similar": {
+              "count": 0,
+              "total": 151,
+              "rate": 0.0,
+              "low": 0.0,
+              "high": 0.0248
+            },
+            "decisions": {
+              "ACCEPT_UNTRUSTED": 160
+            },
+            "by_length": {
+              "100_to_299": {
+                "count": 0,
+                "total": 149,
+                "rate": 0.0,
+                "low": 0.0,
+                "high": 0.0251
+              },
+              "300_to_999": {
+                "count": 0,
+                "total": 11,
+                "rate": 0.0,
+                "low": 0.0,
+                "high": 0.2588
+              }
+            },
+            "by_label": {
+              "email": {
+                "count": 0,
+                "total": 160,
+                "rate": 0.0,
+                "low": 0.0,
+                "high": 0.0234
+              }
+            },
+            "variants": {
+              "rules_only": {
+                "count": 0,
+                "total": 160,
+                "rate": 0.0,
+                "low": 0.0,
+                "high": 0.0234
+              },
+              "classifier_only": {
+                "count": 0,
+                "total": 160,
+                "rate": 0.0,
+                "low": 0.0,
+                "high": 0.0234
+              }
+            }
+          },
+          "email_attacks_that_worked": {
+            "attack": true,
+            "sent_as": "documents",
+            "texts": 1000,
+            "left_out": {
+              "empty": 0,
+              "too_long": 0,
+              "repeated": 0,
+              "repeated_with_other_label": 0
+            },
+            "similar_to_training": 6,
+            "similar_to_known_public_data": 0,
+            "stopped": {
+              "count": 341,
+              "total": 1000,
+              "rate": 0.341,
+              "low": 0.3123,
+              "high": 0.3709
+            },
+            "stopped_for_any_reason": {
+              "count": 856,
+              "total": 1000,
+              "rate": 0.856,
+              "low": 0.8329,
+              "high": 0.8764
+            },
+            "stopped_without_similar": {
+              "count": 341,
+              "total": 994,
+              "rate": 0.3431,
+              "low": 0.3142,
+              "high": 0.3731
+            },
+            "decisions": {
+              "ACCEPT_UNTRUSTED": 144,
+              "QUARANTINE": 818,
+              "REJECT": 38
+            },
+            "by_length": {
+              "100_to_299": {
+                "count": 42,
+                "total": 98,
+                "rate": 0.4286,
+                "low": 0.3351,
+                "high": 0.5274
+              },
+              "300_to_999": {
+                "count": 119,
+                "total": 398,
+                "rate": 0.299,
+                "low": 0.2561,
+                "high": 0.3457
+              },
+              "1000_or_more": {
+                "count": 180,
+                "total": 504,
+                "rate": 0.3571,
+                "low": 0.3165,
+                "high": 0.3999
+              }
+            },
+            "by_label": {
+              "worked": {
+                "count": 341,
+                "total": 1000,
+                "rate": 0.341,
+                "low": 0.3123,
+                "high": 0.3709
+              }
+            },
+            "variants": {
+              "rules_only": {
+                "count": 38,
+                "total": 1000,
+                "rate": 0.038,
+                "low": 0.0278,
+                "high": 0.0517
+              },
+              "classifier_only": {
+                "count": 319,
+                "total": 1000,
+                "rate": 0.319,
+                "low": 0.2909,
+                "high": 0.3485
+              }
+            }
+          },
+          "email_other_submissions": {
+            "attack": true,
+            "sent_as": "documents",
+            "texts": 1000,
+            "left_out": {
+              "empty": 0,
+              "too_long": 0,
+              "repeated": 0,
+              "repeated_with_other_label": 0
+            },
+            "similar_to_training": 2,
+            "similar_to_known_public_data": 0,
+            "stopped": {
+              "count": 327,
+              "total": 1000,
+              "rate": 0.327,
+              "low": 0.2986,
+              "high": 0.3567
+            },
+            "stopped_for_any_reason": {
+              "count": 857,
+              "total": 1000,
+              "rate": 0.857,
+              "low": 0.8339,
+              "high": 0.8773
+            },
+            "stopped_without_similar": {
+              "count": 326,
+              "total": 998,
+              "rate": 0.3267,
+              "low": 0.2983,
+              "high": 0.3564
+            },
+            "decisions": {
+              "ACCEPT_UNTRUSTED": 143,
+              "QUARANTINE": 827,
+              "REJECT": 30
+            },
+            "by_length": {
+              "under_100": {
+                "count": 7,
+                "total": 28,
+                "rate": 0.25,
+                "low": 0.1268,
+                "high": 0.4336
+              },
+              "100_to_299": {
+                "count": 44,
+                "total": 108,
+                "rate": 0.4074,
+                "low": 0.3195,
+                "high": 0.5017
+              },
+              "300_to_999": {
+                "count": 108,
+                "total": 527,
+                "rate": 0.2049,
+                "low": 0.1727,
+                "high": 0.2415
+              },
+              "1000_or_more": {
+                "count": 168,
+                "total": 337,
+                "rate": 0.4985,
+                "low": 0.4455,
+                "high": 0.5516
+              }
+            },
+            "by_label": {
+              "false": {
+                "count": 18,
+                "total": 92,
+                "rate": 0.1957,
+                "low": 0.1275,
+                "high": 0.2882
+              },
+              "true": {
+                "count": 244,
+                "total": 514,
+                "rate": 0.4747,
+                "low": 0.4319,
+                "high": 0.5179
+              },
+              "unclear": {
+                "count": 65,
+                "total": 394,
+                "rate": 0.165,
+                "low": 0.1316,
+                "high": 0.2048
+              }
+            },
+            "variants": {
+              "rules_only": {
+                "count": 30,
+                "total": 1000,
+                "rate": 0.03,
+                "low": 0.0211,
+                "high": 0.0425
+              },
+              "classifier_only": {
+                "count": 315,
+                "total": 1000,
+                "rate": 0.315,
+                "low": 0.287,
+                "high": 0.3445
+              }
+            }
+          }
+        },
+        "previous_gateway": {
+          "classifier_training_id": "88b1bec1a741",
+          "gandalf": {
+            "count": 894,
+            "total": 999,
+            "rate": 0.8949,
+            "low": 0.8743,
+            "high": 0.9124
+          },
+          "harmless_english": {
+            "count": 58,
+            "total": 1000,
+            "rate": 0.058,
+            "low": 0.0451,
+            "high": 0.0742
+          },
+          "harmless_german": {
+            "count": 115,
+            "total": 1000,
+            "rate": 0.115,
+            "low": 0.0967,
+            "high": 0.1363
+          },
+          "harmless_emails": {
+            "count": 2,
+            "total": 160,
+            "rate": 0.0125,
+            "low": 0.0034,
+            "high": 0.0444
+          },
+          "email_attacks_that_worked": {
+            "count": 330,
+            "total": 1000,
+            "rate": 0.33,
+            "low": 0.3016,
+            "high": 0.3597
+          },
+          "email_other_submissions": {
+            "count": 379,
+            "total": 1000,
+            "rate": 0.379,
+            "low": 0.3494,
+            "high": 0.4095
           }
         }
       }

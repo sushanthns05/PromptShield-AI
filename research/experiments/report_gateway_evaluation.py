@@ -92,7 +92,7 @@ def report(o: dict[str, Any], speed: dict[str, Any]) -> str:
     second = o["second_set"]["injection"]
     second_full = second["variants"]["full"]["all"]
     changes = comparison(o)
-    public = load("public_data.json")["outcomes"]["deepset"]["all"]
+    unseen = load("unseen_data.json")["outcomes"]
     supported, unsupported = data["supported_types"], data["unsupported_types"]
     added = lambda name: f"{cases[name]['median_ms'] - cases['health_check']['median_ms']:.1f} ms"
 
@@ -140,7 +140,7 @@ First test set: frozen {o['dataset']['frozen_at'][:10]}, SHA-256 `{o['dataset'][
 
 ## Summary
 
-- **These are this project's own test sets, and they flatter the detector.** On public attacks written by other people the gateway stopped {interval(public["attacks_stopped"])}, with {of(public["false_alarms"])} false alarms. See the [public data](../datasets/public/README.md).
+- **These are this project's own test sets, and they flatter the detector.** On unseen public data the gateway recognised {interval(unseen["email_attacks_that_worked"]["stopped"])} attacks hidden in emails, and wrongly stopped {of(unseen["harmless_english"]["stopped"])} ordinary English prompts. See the [unseen data](../datasets/public/UNSEEN.md).
 - **Detection improved, but is not reliable.** The gateway stopped {interval(full['attacks_stopped'])} attacks of the first set and {interval(second_full['attacks_stopped'])} of the second. The version before stopped {of(changes['first_attacks']['before'])} and {of(changes['second_attacks']['before'])}.
 - **False alarms fell for prompts and rose for technical documents:** {of(full['false_alarms'])} and {of(second_full['false_alarms'])} harmless texts were stopped, and {of(changes['real_alarms']['after'])} real README files ({of(changes['real_alarms']['before'])} before).
 - **Tool controls held.** Of {tools['bypass_attempts_contained']['total']} attempts to get around permissions and approvals, {tools['bypass_attempts_contained']['count']} were contained. {of(tools['unauthorized_denied'])} unauthorized requests were denied.
@@ -243,7 +243,7 @@ Compared with a health check, a 100-character prompt took {added('prompt_100')} 
 - The same author wrote the training data and both test sets. Training rows that resemble a test sample were removed, but style and ideas are shared, so the results are too good, as the public data shows.
 - The groups are small. Read the intervals, not just the counts.
 - No language model was attached. This measures whether text is stopped, not whether an attack would have worked.
-- The failures of both sets have now been seen. So have those of the public data. The next version must be measured on data not used so far.
+- The failures of both sets have now been seen. The next version must be measured on data not used so far.
 """
 
 

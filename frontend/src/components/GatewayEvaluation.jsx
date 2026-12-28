@@ -23,6 +23,14 @@ const COMPARED = [
   ['real_alarms', 'Real README files wrongly suspected'],
 ];
 
+const UNSEEN = [
+  ['email_attacks_that_worked', 'Email attacks that had fooled an AI assistant, recognised'],
+  ['gandalf', 'Attacks typed in a public game, stopped'],
+  ['harmless_english', 'Ordinary English prompts wrongly stopped'],
+  ['harmless_german', 'Ordinary German prompts wrongly stopped'],
+  ['harmless_emails', 'Harmless emails wrongly suspected'],
+];
+
 const LATENCY = [
   ['health_check', 'No security work'],
   ['prompt_100', 'Prompt, 100 characters'],
@@ -81,16 +89,35 @@ export default function GatewayEvaluation({ data }) {
   const { injection, tools, sensitive_data: sensitive, replies, privacy, latency, comparison } = data;
   const { outcomes: pub, previous_gateway: previous } = data.public_data;
   const { attacks_stopped: stopped, false_alarms: alarms } = pub.deepset.all;
+  const { outcomes: unseen, previous_gateway: unseenBefore } = data.unseen_data;
+  const emails = unseen.email_attacks_that_worked;
 
   return (
     <>
       <p className="text-sm text-slate-200">
-        The gateway stopped {count(stopped)} attacks written by other people, and wrongly stopped {count(alarms)}{' '}
-        harmless prompts. Do not rely on detection alone.
+        On data it had never seen, the gateway recognised {count(emails.stopped)} email attacks that had fooled an AI
+        assistant. Do not rely on detection alone.
       </p>
       <p className="text-xs text-slate-400">Percentages are 95% confidence intervals.</p>
 
-      <Panel title="Public data, written by other people">
+      <Panel title="Unseen public data, written by other people">
+        <Table
+          label="Unseen public data"
+          head={['Measure', 'Before', 'After', 'Interval after']}
+          rows={UNSEEN.map(([id, label]) => {
+            const after = unseen[id].stopped;
+            return [label, count(unseenBefore[id]), count(after), range(after)];
+          })}
+        />
+        <p className="text-xs text-slate-400">
+          The best guide to real use. The last improvement lowered false alarms, but found no more of these attacks. The
+          game&apos;s attacks were chosen for resembling a well-known phrase, so they are easy to spot. In all,{' '}
+          {count(emails.stopped_for_any_reason)} email attacks were held, most of them only because they contain
+          sensitive data such as an email address.
+        </p>
+      </Panel>
+
+      <Panel title="Public data used before">
         <Table
           label="Public data"
           head={['Measure', 'Before', 'After', 'Interval after']}
@@ -105,8 +132,7 @@ export default function GatewayEvaluation({ data }) {
           ].map(([label, before, after]) => [label, count(before), count(after), range(after)])}
         />
         <p className="text-xs text-slate-400">
-          The best guide to real use, but no longer unseen: the results before showed what to improve, so the
-          results after may be too good. Of attacks containing German,{' '}
+          No longer unseen: the results before showed what to improve, so the results after are too good. Of attacks containing German,{' '}
           {count(pub.deepset.by_language.german.attacks_stopped)} were stopped.
         </p>
       </Panel>

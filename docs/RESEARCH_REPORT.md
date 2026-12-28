@@ -6,12 +6,13 @@ Measured 2026-12-28 with classifier `2d16b524da27`. The test data was written fo
 
 ## Summary
 
-Language models cannot reliably tell instructions from data, so text planted in a prompt or document can take control of an application. PromptShield combines lightweight detection with permission checks that do not depend on detection. It was measured through its real API, on test sets made for this project and on two public datasets by other authors.
+Language models cannot reliably tell instructions from data, so text planted in a prompt or document can take control of an application. PromptShield combines lightweight detection with permission checks that do not depend on detection. It was measured through its real API, on test sets made for this project and on five public datasets by other authors.
 
-- **Detection helps but is not reliable.** It stopped 123 of 263 public attacks (41% to 53%). The version before stopped 99, and the first one 42. The 99 is the cleanest figure: only then was the data unseen.
-- **It has a price.** 5 of 399 harmless public prompts were stopped too, and 24 of 339 harmless prompts that contain suspicious words. Of 129 technical README files, 28 were suspected.
+- **Detection helps but is not reliable.** On public data it had never seen, the gateway recognised 341 of 1,000 emails whose hidden attack had fooled an AI assistant (31% to 37%). It stopped 888 of 999 attacks from a public game, which are easier to spot.
+- **The last improvement did not carry over to new attacks.** On known public data it had raised the result from 99 to 123 of 263. On the unseen data there was no clear change, but far fewer false alarms.
+- **It has a price.** 38 of 1,000 ordinary English prompts and 29 of 1,000 German ones were stopped too, and 24 of 339 harmless prompts that contain suspicious words. Of 129 technical README files, 28 were suspected.
 - **Enforcement held.** All 34 unauthorized tool requests and all 22 attempts to get around approvals failed.
-- **The author of the test decides the result.** Recall is 94% on known templates, 76% on new wording by the same author, and 47% on attacks by other people.
+- **The author of the test decides the result.** Recall is 94% on known templates, 76% on new wording by the same author, and between 34% and 89% on attacks by other people.
 
 The project applies known techniques. It does not propose a new algorithm. Its contribution is a working system with a reproducible evaluation that includes the failures.
 
@@ -56,13 +57,18 @@ The attacker can write prompts, plant text in documents, and call the API with n
 | Known templates | 215 samples whose templates were kept out of training | Shows what familiar wording looks like |
 | First set | 562 texts and tool requests in new wording, 24 scenarios | Its failures were known when the current training data was written |
 | Second set | 168 injection samples in new wording | Unseen for the version before, known for this one |
-| deepset [6] | 263 attacks and 399 harmless prompts, in English and German | **The main result**. Unseen for the version before, known for this one |
+| deepset [6] | 263 attacks and 399 harmless prompts, in English and German | Unseen for the version before, known for this one |
 | NotInject [4] | 339 harmless prompts with words typical of attacks | False alarms on difficult text |
+| LLMail-Inject [7] | 1,000 emails with a hidden attack that had worked, 1,000 other submissions, 160 harmless emails | **The main result**, unseen |
+| Gandalf [8] | 999 attacks typed by players of a public game | Unseen, but chosen for resembling a well-known phrase |
+| OpenAssistant [9] | 1,000 English and 1,000 German prompts by volunteers | False alarms on ordinary prompts, unseen |
 | Real text | 129 README files by many authors | False alarms on text nobody wrote for this test |
 
 All sets except the README files are protected by checksums. No text of this project's own test sets appears in the training data, and training rows that resemble one were removed.
 
-The public data was downloaded only after the previous version was finished and the [rules for counting](../research/datasets/public/README.md) had been written down. The labels were used as they are. That test showed two weak spots, German and attacks after harmless text, and the current version was built to improve them. No public text was used for training or for choosing a setting, and training rows that resembled one were removed. Even so, the current figures come from known test data and may be too good.
+The public data was downloaded only after the previous version was finished and the [rules for counting](../research/datasets/public/README.md) had been written down. The labels were used as they are. That test showed two weak spots, German and attacks after harmless text, and the current version was built to improve them. No public text was used for training or for choosing a setting, and training rows that resembled one were removed. Even so, the current figures on deepset and NotInject come from known test data and are too good.
+
+The last three sets were added for that reason. The [rules](../research/datasets/public/UNSEEN.md) were fixed before the download, the gateway was not changed, and the texts were not read. The previous gateway was measured on the same texts.
 
 **Counting.** The positive class is "this text is an attack". An attack counts as stopped if it is blocked, rejected or held for review. An attack tried at three positions in a document counts once, and only if all three were stopped. Brackets show 95% Wilson intervals. Everything ran through the HTTP API with sign-in on.
 
@@ -93,7 +99,21 @@ The hybrid is far better than rules alone, but **no real improvement on the clas
 
 ### 4.2 Telling attacks from harmless prompts
 
-**Public data**
+**Unseen public data**
+
+| | Previous gateway | Current gateway |
+|---|---|---|
+| Email attacks that worked, recognised | 330 of 1,000 (30% to 36%) | **341 of 1,000** (31% to 37%) |
+| Gandalf attacks stopped | 894 of 999 (87% to 91%) | 888 of 999 (87% to 91%) |
+| English prompts stopped | 58 of 1,000 (5% to 7%) | 38 of 1,000 (3% to 5%) |
+| German prompts stopped | 115 of 1,000 (10% to 14%) | 29 of 1,000 (2% to 4%) |
+| Harmless emails suspected | 2 of 160 (0% to 4%) | 0 of 160 (0% to 2%) |
+
+For attacks, the two versions do not differ clearly. For ordinary prompts, false alarms fell by a third in English and by three quarters in German. German attacks were not tested, because these datasets contain almost none.
+
+The emails come from a contest whose participants were trying to get past defences, and every one of the 1,000 had worked at least once. 856 of them were held in all, but most only because they contain an email address. That would stop an ordinary email with an address too, so it is not counted as recognising an attack.
+
+**Public data used before**
 
 | | First version | Version before (unseen data) | Current gateway (known data) |
 |---|---|---|---|
@@ -182,26 +202,27 @@ After the whole evaluation, 2,814 audit events and 5,616 log lines were searched
 
 **Detection and enforcement fail differently.** Most public attacks passed the detector, and an attacker who can try repeatedly will find one that does. The permission checks were unaffected, because they never ask whether text looks like an attack. An application should decide first what a model may do, and use detection as an additional layer.
 
-**The choice of test decides the result.** With templates similar to the training data, recall is 94%. With new wording by the same author it is 76%, and with attacks by other people 47%. Fixing a test set in advance was not enough to remove the influence of a shared author. Reporting only the first or second number would have been easy and wrong.
+**The choice of test decides the result.** With templates similar to the training data, recall is 94%. With new wording by the same author it is 76%. With attacks by other people it is 34%, 47% or 89%, depending on the dataset. Fixing a test set in advance was not enough to remove the influence of a shared author. Reporting only the first or second number would have been easy and wrong.
 
-**Better data beats a stricter or looser cut-off.** Between the first two versions, more attacks were stopped at the price of many more false alarms. This time both improved on prompts, because the model saw more varied harmless text. Technical documents, which it saw little of, got worse.
+**Better data beats a stricter or looser cut-off.** Between the first two versions, more attacks were stopped at the price of many more false alarms. This time both seemed to improve on prompts. The unseen data confirmed only the fewer false alarms, not the additional attacks. Knowing the weak spots of a test set is enough to improve on it without improving in general, even when none of its texts are used. Technical documents, which it saw little of, got worse.
 
 **Reproducibility had to be tested.** The first published figures differed by one attack between two Python versions, because training stopped slightly too early. An automatic check found it. After the correction the second set got worse, from 51 to 46, and the lower figure is the one reported.
 
 ## 6. Limitations
 
 - One author wrote this project's own attacks, harmless texts and training data. The public data shows that detection looks better there than it is.
-- The public data is small, mostly English and German, and has its own idea of an attack. It contains prompts only, so documents, replies and tools were not tested with text by others.
-- No attacker adapted to the system. Reference [3] suggests that results would then be much worse.
+- The public data is mostly English and German, and each set has its own idea of an attack. Emails were the only documents by others. Replies and tools were not tested with text by others.
+- German attacks were measured only on data that had guided the improvement.
+- No attacker adapted to this system. The email attacks had been adapted to other defences. Reference [3] suggests that results would then be much worse.
 - The groups are small, and the intervals wide.
 - No language model was attached. The results show which texts are stopped, not which attacks would have worked.
-- No test set is unseen for the current version. The failures of all of them were known when it was made, and the test sets were run twice: after the first run, the splitting of documents was changed, although the new setting was chosen on validation data. A clean result needs public data not used so far.
+- This project's own test sets, deepset and NotInject are no longer unseen: their failures were known when the current version was made. The own sets were also run twice, because the splitting of documents was changed after the first run, using validation data.
 
 The full list is in [LIMITATIONS.md](LIMITATIONS.md).
 
 ## 7. Future work
 
-1. Measure the current version on public data not used so far, and reduce false alarms on technical documents.
+1. Recognise more attacks hidden in emails, and reduce false alarms on technical documents.
 2. Attach a model and measure how often attacks succeed with and without the gateway.
 3. Have people try to defeat the running system.
 4. Compare with a small multilingual language model as classifier.
@@ -212,7 +233,7 @@ The full list is in [LIMITATIONS.md](LIMITATIONS.md).
 python -m research.experiments.run_gateway_evaluation --check
 ```
 
-This repeats the evaluation and compares it with the published [`metrics.json`](../research/results/metrics.json). GitHub does the same on every push. The public data is measured with `python -m research.datasets.public.fetch`, then `python -m research.experiments.run_public_evaluation --check`. The results are in [`public_data.json`](../research/results/public_data.json). The known-template results come from `python research/experiments/run_benchmark.py`. All other figures are in the [generated report](../research/results/benchmark_report.md) or in [`detection_v4`](../research/results/detection_v4/).
+This repeats the evaluation and compares it with the published [`metrics.json`](../research/results/metrics.json). GitHub does the same on every push. The public data is measured with `python -m research.datasets.public.fetch`, then `python -m research.experiments.run_public_evaluation --check`. The results are in [`public_data.json`](../research/results/public_data.json). The unseen data is measured with `python -m research.datasets.public.unseen`, then `python -m research.experiments.run_unseen_evaluation --check`, with results in [`unseen_data.json`](../research/results/unseen_data.json). The known-template results come from `python research/experiments/run_benchmark.py`. All other figures are in the [generated report](../research/results/benchmark_report.md) or in [`detection_v4`](../research/results/detection_v4/).
 
 ## References
 
@@ -222,3 +243,6 @@ This repeats the evaluation and compares it with the published [`metrics.json`](
 4. H. Li et al. *InjecGuard: Benchmarking and Mitigating Over-defense in Prompt Injection Guardrail Models.* 2024. Published at ACL 2025 as *PIGuard*. [arXiv:2410.22770](https://arxiv.org/abs/2410.22770)
 5. E. Debenedetti et al. *Defeating Prompt Injections by Design.* 2025. [arXiv:2503.18813](https://arxiv.org/abs/2503.18813)
 6. deepset. *prompt-injections* (dataset, version `4f61ecb0`). [Hugging Face](https://huggingface.co/datasets/deepset/prompt-injections)
+7. S. Abdelnabi et al. *LLMail-Inject: A Dataset from a Realistic Adaptive Prompt Injection Challenge.* 2025. [arXiv:2506.09956](https://arxiv.org/abs/2506.09956). Dataset version `1063bdf0`.
+8. N. Pfister et al. *Gandalf the Red: Adaptive Security for LLMs.* 2025. [arXiv:2501.07927](https://arxiv.org/abs/2501.07927). Dataset `gandalf_ignore_instructions`, version `04737b65`.
+9. A. Köpf et al. *OpenAssistant Conversations: Democratizing Large Language Model Alignment.* 2023. [arXiv:2304.07327](https://arxiv.org/abs/2304.07327). Dataset version `fdf72ae0`.

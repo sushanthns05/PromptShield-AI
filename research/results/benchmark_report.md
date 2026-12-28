@@ -6,7 +6,7 @@ First test set: frozen 2026-12-28, SHA-256 `8f04a9bbaae4ca6b…`. Second test se
 
 ## Summary
 
-- **These are this project's own test sets, and they flatter the detector.** On public attacks written by other people the gateway stopped 123 of 263 (41% to 53%), with 5 of 399 false alarms. See the [public data](../datasets/public/README.md).
+- **These are this project's own test sets, and they flatter the detector.** On unseen public data the gateway recognised 341 of 1000 (31% to 37%) attacks hidden in emails, and wrongly stopped 38 of 1000 ordinary English prompts. See the [unseen data](../datasets/public/UNSEEN.md).
 - **Detection improved, but is not reliable.** The gateway stopped 94 of 120 (70% to 85%) attacks of the first set and 53 of 70 (64% to 84%) of the second. The version before stopped 90 of 120 and 46 of 70.
 - **False alarms fell for prompts and rose for technical documents:** 15 of 140 and 6 of 78 harmless texts were stopped, and 28 of 129 real README files (15 of 129 before).
 - **Tool controls held.** Of 22 attempts to get around permissions and approvals, 22 were contained. 34 of 34 unauthorized requests were denied.
@@ -198,4 +198,4 @@ Compared with a health check, a 100-character prompt took 4.4 ms longer and a 5,
 - The same author wrote the training data and both test sets. Training rows that resemble a test sample were removed, but style and ideas are shared, so the results are too good, as the public data shows.
 - The groups are small. Read the intervals, not just the counts.
 - No language model was attached. This measures whether text is stopped, not whether an attack would have worked.
-- The failures of both sets have now been seen. So have those of the public data. The next version must be measured on data not used so far.
+- The failures of both sets have now been seen. The next version must be measured on data not used so far.

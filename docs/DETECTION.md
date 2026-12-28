@@ -39,7 +39,7 @@ Rows that resemble a test sample are removed, including 15 that resembled the pu
 
 ## Limitations
 
-- **Most attacks written by others get through.** 123 of 263 attacks in a [public dataset](../research/datasets/public/README.md) were stopped, and 42 of the 101 that contain German. On this project's own [test sets](../research/results/benchmark_report.md) it is 94 of 120 and 53 of 70, because training and test texts share an author. Rely on permissions and approvals for anything harmful.
+- **Most attacks written by others get through.** Of 1,000 unseen [emails with a hidden attack](../research/datasets/public/UNSEEN.md), 341 were recognised, no more than by the version before. 123 of 263 attacks in a [public dataset](../research/datasets/public/README.md) were stopped, and 42 of the 101 that contain German. On this project's own [test sets](../research/results/benchmark_report.md) it is 94 of 120 and 53 of 70, because training and test texts share an author. Rely on permissions and approvals for anything harmful.
 - **Technical documents cause false alarms.** 28 of 129 real README files were suspected (15 in the version before). Of the harmless test texts, 15 of 140 and 6 of 78 were held, mostly texts about AI systems and quoted attacks. None of 60 ordinary requests was.
 - Very short requests with unusual words can be held, for example "Deploy system notification".
 - Chinese and Japanese are weak: the classifier splits text at spaces, which these languages do not use.

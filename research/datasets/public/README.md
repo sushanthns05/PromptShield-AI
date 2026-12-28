@@ -35,4 +35,4 @@ In the test on unseen data, 8 of the 662 deepset texts resembled the training da
 
 Added after that run, to explain it: the figures by length of the attack. The evaluation was repeated for this with the same outcome.
 
-The next version needs public data that has not been used so far.
+The current version was then tested on public data it had never seen: [UNSEEN.md](UNSEEN.md).

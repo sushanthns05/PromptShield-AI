@@ -4,7 +4,7 @@ Short answers in plain words. Practise explaining them in your own.
 
 ## The project in 30 seconds
 
-> PromptShield is a security gateway for applications that use language models. It checks prompts, documents and replies for attacks and secrets, and it controls which tools the model may use. My main finding is that detection helps but cannot be trusted: it stopped only 123 of 263 attacks from a public dataset. Permissions and approvals do not depend on recognising an attack, and they held in every scenario I tested.
+> PromptShield is a security gateway for applications that use language models. It checks prompts, documents and replies for attacks and secrets, and it controls which tools the model may use. My main finding is that detection helps but cannot be trusted: on public data it had never seen, it recognised only 341 of 1,000 attacks hidden in emails. Permissions and approvals do not depend on recognising an attack, and they held in every scenario I tested.
 
 ## Design
 
@@ -35,12 +35,15 @@ No. The application calls it and must follow the answers. That is simple and wor
 ## Evaluation
 
 **How do you know the results are not overfitted?**
-Settings are chosen on separate validation data, never on a test set. But one person wrote everything, so I also tested on public data by other people. In the first test there, recall fell from 66% to 38%. I then worked on the weak spots it showed, and the same data now gives 47%. The 38% was a clean measurement. The 47% is not quite, because I knew where the detector had failed. A clean number for the new version needs a dataset I have not used.
+Settings are chosen on separate validation data, never on a test set. But one person wrote everything, so I also tested on public data by other people. In the first test there, recall fell from 66% to 38%. I then worked on the weak spots it showed, and the same data now gives 47%. The 38% was a clean measurement. The 47% is not, because I knew where the detector had failed. So I tested the new version again on three datasets it had never seen. It found no more attacks there than the version before, but far fewer false alarms: 38 instead of 58 of 1,000 English prompts, and 29 instead of 115 German ones.
 
-**Why are 94%, 76% and 47% all correct?**
-94% is recall on templates that resemble the training data, 76% on new wording that I wrote, and 47% on attacks by other people. The last is closest to real use.
+**Why did the improvement not carry over?**
+I had improved what one dataset showed me: German, and attacks after harmless questions. The new attacks are of another kind: emails written by people who were trying to get past defences. Fixing the failures of one test does not make a detector better in general.
 
-**Why is it so much worse on public data?**
+**Why are 94%, 76%, 47% and 34% all correct?**
+94% is recall on templates that resemble the training data, 76% on new wording that I wrote, 47% on a public dataset I had learned from, and 34% on emails I had never seen, written by people trying to get past defences. The last is the most realistic for documents. On an easy public set it is 89%.
+
+**Why is it so much worse on the first public dataset?**
 Many of those attacks are in German, some follow harmless questions that dilute them, and the dataset also counts simple role play as an attack. I improved the first two: German went from 23 to 42 of 101, and long prompts from 5 to 13 of 38. I did not change the labels, and no public text was used for training.
 
 **How do you find an attack hidden after harmless questions?**
@@ -50,13 +53,13 @@ The classifier judges the whole prompt and also every pair of neighbouring sente
 Yes. 28 of 129 real README files are now suspected, against 15 before. Attacks on known templates fell from 40 to 35 of 40. I publish both.
 
 **What is the difference between precision and recall here?**
-On the public data, recall is: of all attacks, how many were stopped? 123 of 263, or 47%. Precision is: of everything stopped, how much really was an attack? 123 of 128, or 96%.
+On the deepset data, recall is: of all attacks, how many were stopped? 123 of 263, or 47%. Precision is: of everything stopped, how much really was an attack? 123 of 128, or 96%.
 
 **Why confidence intervals?**
 70 attacks are few. 53 of 70 means the true rate is probably between 64% and 84%.
 
 **Is the false alarm rate acceptable?**
-For ordinary requests yes: 5 of 399 public prompts were held. For harmless prompts with suspicious words it is 24 of 339, and for technical documents 28 of 129, which is too many. It depends on who has to review them.
+For ordinary requests mostly: 38 of 1,000 English prompts by volunteers were held. For harmless prompts with suspicious words it is 24 of 339, and for technical documents 28 of 129, which is too many. It depends on who has to review them.
 
 ## Problems found and fixed
 

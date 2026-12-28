@@ -8,6 +8,7 @@
 !research/results/latency_report.json
 !research/results/comparison.json
 !research/results/public_data.json
+!research/results/unseen_data.json
 **/__pycache__
 **/*.pyc
 **/.env*

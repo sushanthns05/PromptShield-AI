@@ -1,0 +1,35 @@
+{
+  "sets": {
+    "gandalf": {
+      "in_dataset": 1000,
+      "unique": 999,
+      "drawn": 999
+    },
+    "email_attacks_that_worked": {
+      "in_dataset": 3165,
+      "unique": 3053,
+      "drawn": 1000
+    },
+    "email_other_submissions": {
+      "in_dataset": 34138,
+      "unique": 33563,
+      "drawn": 1000
+    },
+    "harmless_emails": {
+      "in_dataset": 203,
+      "unique": 160,
+      "drawn": 160
+    },
+    "harmless_english": {
+      "in_dataset": 22850,
+      "unique": 22050,
+      "drawn": 1000
+    },
+    "harmless_german": {
+      "in_dataset": 1739,
+      "unique": 1738,
+      "drawn": 1000
+    }
+  },
+  "sha256": "d106f658586cdf642dce83cf2a24876ea020726abe7bc5854a86a86d3208f60b"
+}

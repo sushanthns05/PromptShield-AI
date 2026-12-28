@@ -45,6 +45,8 @@ The code is in `research/datasets/gateway/`.
 
 **Second set.** `second_set.py` holds 168 more injection samples (`manifest_second.json`). It was written and frozen before the training data of the second version, and first run after that classifier had been chosen. For the current, third version it is no longer unseen.
 
+**Public data.** Written by other people and never used for training. deepset and NotInject ([rules](../research/datasets/public/README.md)) were unseen for the second version. Emails, game attacks and ordinary prompts from three more datasets ([rules](../research/datasets/public/UNSEEN.md)) were unseen for the third. A new version should be tested on texts that were not drawn yet.
+
 **Separate from training.** A test confirms that no text appears in any earlier dataset. Two harmless prompts that were merely similar to earlier ones were replaced before freezing.
 
 **No real or realistic keys in the repository.** Values are generated from a fixed seed at run time.
