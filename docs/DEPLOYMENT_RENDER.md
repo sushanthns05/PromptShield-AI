@@ -53,6 +53,7 @@ If you prefer to configure the Web Service manually:
 | `PYTHON_VERSION` | `3.12.8` | Ensures compatible Python runtime (supports Python 3.11 and 3.12) |
 | `PROMPTSHIELD_ALLOWED_ORIGINS` | `https://pomptshieldai.web.app,https://pomptshieldai.firebaseapp.com,http://localhost:3000` | Enables CORS for your Firebase frontend |
 | `PROMPTSHIELD_DATASET_PATH` | `research/datasets/prompts.csv` | Relative path to prompts dataset |
+| `PROMPTSHIELD_API_KEYS` | JSON list of key hashes | Turns on authentication. Without it any caller can claim any role. See [AUTHENTICATION.md](AUTHENTICATION.md) |
 
 5. Click **Create Web Service**.
 
@@ -65,16 +66,17 @@ Once the build finishes and shows `Live`:
 1. Copy your assigned Render service URL (e.g., `https://promptshield-ai-backend.onrender.com`).
 2. Test the health endpoint in your browser or terminal:
    ```bash
-   curl https://promptshield-ai-backend.onrender.com/api/v1/health
+   curl https://promptshield-ai-backend.onrender.com/health
    ```
    **Expected Response**:
    ```json
    {
      "status": "healthy",
-     "version": "0.1.0",
-     "classifier_loaded": true,
-     "document_scanner_loaded": true,
-     "active_session_contexts": 0
+     "classifier_status": "ready",
+     "environment": "development_prototype",
+     "in_memory_storage": true,
+     "recent_event_count": 0,
+     "auth_mode": "development"
    }
    ```
 3. Test OpenAPI documentation:
@@ -84,15 +86,12 @@ Once the build finishes and shows `Live`:
 
 ## 5. Connecting Firebase Frontend to Render Backend
 
-Once your backend is live on Render:
+The deployed dashboard uses `https://promptshield-ai-h8d2.onrender.com` by default. The address is set in `frontend/src/api.js`; to build for another backend, set `VITE_BACKEND_URL` when running the build.
 
-1. Open your live Firebase frontend: [https://pomptshieldai.web.app/](https://pomptshieldai.web.app/)
-2. Click the **Settings** gear icon in the top right navigation bar.
-3. In the **Backend API URL** field, paste your Render URL:
-   ```text
-   https://promptshield-ai-backend.onrender.com
-   ```
-4. Click **Test** $\rightarrow$ verify that it returns `Connected successfully! Status: healthy`.
-5. Click **Save Endpoint**.
+To point one browser at a different backend, click the gear icon, enter the **Gateway URL**, choose **Test connection**, then **Save**.
 
-Your live Firebase dashboard is now actively communicating with your cloud-hosted Render backend gateway!
+A free Render service sleeps when idle. The first request can take over a minute, and the dashboard shows `CHECKING` meanwhile.
+
+### Turning on sign-in
+
+Deploy the current dashboard and backend first, then set `PROMPTSHIELD_API_KEYS` on Render. An older dashboard cannot send a key.

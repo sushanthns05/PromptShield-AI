@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 
 from backend.app.api.routes import router
+from backend.app.authorization.identity import IdentityProvider
 from backend.app.ml.classifier import PromptClassifier
 from backend.app.monitoring.event_store import EventStore
 from backend.app.policies.analysis_context import AnalysisContextStore
@@ -50,6 +51,17 @@ async def lifespan(app: FastAPI):
     Handles startup failures gracefully so the gateway remains available in degraded mode.
     """
     logger.info("Initializing PromptShield AI Security Gateway...")
+
+    # Invalid authentication settings abort startup: running unprotected is worse than not running
+    app.state.identity_provider = IdentityProvider.from_env()
+    if app.state.identity_provider.is_required:
+        logger.info("Authentication is required for tool, approval and audit endpoints")
+    else:
+        logger.warning(
+            "AUTHENTICATION IS OFF (development mode): any caller can claim any identity or role. "
+            "Set PROMPTSHIELD_API_KEYS before exposing this service."
+        )
+
     dataset_path = get_dataset_path()
     classifier: Optional[PromptClassifier] = None
 

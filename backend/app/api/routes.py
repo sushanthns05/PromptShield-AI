@@ -4,10 +4,17 @@ import logging
 from pathlib import Path
 from typing import Any, Optional
 
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from backend.app.api.dependencies import (
+    get_identity_provider,
+    optional_principal,
+    require_admin,
+    require_principal,
+)
+from backend.app.authorization.identity import ANONYMOUS_ID, IdentityProvider, Principal
 from backend.app.monitoring.event_store import EventStore
 from backend.app.policies.analysis_context import AnalysisContextStore
 from backend.app.policies.approval_manager import ApprovalManager
@@ -16,7 +23,7 @@ from backend.app.policies.tool_authorizer import AuthDecision, AuthorizationResu
 from backend.app.policies.tool_executor import ToolExecutor
 from backend.app.policies.tool_registry import ToolRegistry
 from backend.app.privacy.pii_detector import redact_sensitive_data
-from backend.app.rag.context_analyzer import ContextAnalyzer
+from backend.app.rag.context_analyzer import ContextAnalyzer, SourceType
 from backend.app.rag.context_policy import ContextPolicy
 from backend.app.rag.document_scanner import DocumentScanner
 
@@ -236,7 +243,10 @@ async def root():
 
 
 @router.get("/health", tags=["System"])
-async def health(request: Request):
+async def health(
+    request: Request,
+    provider: IdentityProvider = Depends(get_identity_provider),
+):
     """
     Health check endpoint reflecting service, ML classifier, and in-memory storage status.
     """
@@ -252,6 +262,20 @@ async def health(request: Request):
         "environment": "development_prototype",
         "in_memory_storage": True,
         "recent_event_count": event_count,
+        "auth_mode": provider.mode.value,
+    }
+
+
+@router.get("/api/v1/auth/whoami", tags=["System"])
+async def whoami(
+    provider: IdentityProvider = Depends(get_identity_provider),
+    principal: Optional[Principal] = Depends(require_principal),
+):
+    """Return the identity and role that belong to the presented API key."""
+    return {
+        "auth_mode": provider.mode.value,
+        "id": principal.id if principal else None,
+        "role": principal.role.value if principal else None,
     }
 
 
@@ -261,12 +285,24 @@ async def health(request: Request):
 
 
 @router.post("/api/v1/analyze", response_model=AnalyzeResponse, tags=["Security"])
-async def analyze_prompt(payload: AnalyzeRequest, request: Request):
+async def analyze_prompt(
+    payload: AnalyzeRequest,
+    request: Request,
+    provider: IdentityProvider = Depends(get_identity_provider),
+    principal: Optional[Principal] = Depends(optional_principal),
+):
     """
     Analyze an incoming prompt for prompt injection, privacy violations, and malicious intent.
     Enforces security policies to ALLOW, SANITIZE, or BLOCK the request.
     Generates and stores a server-controlled AnalysisContext with a unique analysis_id.
+
+    Open to callers without a key, but their context is bound to the reserved 'anonymous'
+    identity and so can never authorize a tool.
     """
+    if provider.is_required:
+        owner = principal.id if principal else ANONYMOUS_ID
+        payload = payload.model_copy(update={"requester_id": owner})
+
     risk_engine: Optional[RiskEngine] = getattr(request.app.state, "risk_engine", None)
     if risk_engine is None:
         classifier = getattr(request.app.state, "classifier", None)
@@ -331,7 +367,12 @@ async def analyze_prompt(payload: AnalyzeRequest, request: Request):
 # ---------------------------------------------------------------------------
 
 
-@router.post("/api/v1/scan-document", response_model=ScanDocumentResponse, tags=["RAG Security"])
+@router.post(
+    "/api/v1/scan-document",
+    response_model=ScanDocumentResponse,
+    tags=["RAG Security"],
+    dependencies=[Depends(optional_principal)],
+)
 async def scan_document_endpoint(payload: ScanDocumentRequest, request: Request):
     """
     Scan retrieved RAG documents or tool outputs for direct and indirect prompt injection,
@@ -362,6 +403,10 @@ async def scan_document_endpoint(payload: ScanDocumentRequest, request: Request)
         )
     except (ValueError, TypeError) as exc:
         raise HTTPException(status_code=422, detail=str(exc))
+
+    # A caller cannot declare its own content trusted: this endpoint only takes untrusted sources
+    if context.source_type == SourceType.SYSTEM_TRUSTED:
+        raise HTTPException(status_code=422, detail="Scanned content cannot claim a trusted source")
 
     # Inspect document for direct and indirect threats
     scan_result = document_scanner.scan(
@@ -407,13 +452,28 @@ async def scan_document_endpoint(payload: ScanDocumentRequest, request: Request)
 # ---------------------------------------------------------------------------
 
 
+def _with_verified_requester(payload: Any, principal: Optional[Principal]) -> Any:
+    """Replace the identity and role claimed in the body with those of the authenticated caller."""
+    if principal is None:  # development mode only; require_principal rejects this otherwise
+        return payload
+    return payload.model_copy(
+        update={"requester_id": principal.id, "requester_role": principal.role.value}
+    )
+
+
 @router.post("/api/v1/tools/authorize", response_model=ToolAuthorizeResponse, tags=["Tool Authorization"])
-async def authorize_tool_endpoint(payload: ToolAuthorizeRequest, request: Request):
+async def authorize_tool_endpoint(
+    payload: ToolAuthorizeRequest,
+    request: Request,
+    principal: Optional[Principal] = Depends(require_principal),
+):
     """
     Independently authorize proposed tool actions against RBAC, server-controlled risk score,
     authoritative analysis decision, and human approval constraints.
     Requires a valid server-generated analysis_id.
     """
+    payload = _with_verified_requester(payload, principal)
+
     authorizer: Optional[ToolAuthorizer] = getattr(request.app.state, "tool_authorizer", None)
     if authorizer is None:
         authorizer = ToolAuthorizer()
@@ -666,11 +726,17 @@ async def authorize_tool_endpoint(payload: ToolAuthorizeRequest, request: Reques
 
 
 @router.post("/api/v1/tools/execute", response_model=ToolExecuteResponse, tags=["Tool Authorization"])
-async def execute_tool_endpoint(payload: ToolExecuteRequest, request: Request):
+async def execute_tool_endpoint(
+    payload: ToolExecuteRequest,
+    request: Request,
+    principal: Optional[Principal] = Depends(require_principal),
+):
     """
     Securely execute an authorized tool in a controlled sandbox.
     Requires independent authorization against the server-controlled analysis context.
     """
+    payload = _with_verified_requester(payload, principal)
+
     executor: Optional[ToolExecutor] = getattr(request.app.state, "tool_executor", None)
     if executor is None:
         executor = ToolExecutor()
@@ -881,20 +947,21 @@ async def decide_approval_endpoint(
     approval_id: str,
     payload: ApprovalDecisionRequest,
     request: Request,
+    principal: Optional[Principal] = Depends(require_admin),
 ):
     """
     Process human approval or rejection of a pending tool execution request.
 
-    SECURITY & IDENTITY LIMITATION NOTICE (DEVELOPMENT PROTOTYPE):
-    The 'approver_id' and 'approver_role' fields accepted from the request body
-    are development-only claims and ARE SPOOFABLE by any client.
-    This research prototype does NOT perform real cryptographic authentication.
-    Production deployments MUST enforce server-validated JWT/OIDC or session
-    authentication, where approver identity and roles are resolved securely
-    server-side rather than accepted from untrusted request bodies.
-    Separation-of-duties checks implemented in ApprovalManager are enforced
-    against these development identity claims.
+    With authentication required, the approver is the ADMIN principal that owns the API key;
+    'approver_id' and 'approver_role' in the body are ignored.
+
+    In development mode those body fields are used as given and ARE SPOOFABLE by any client,
+    so separation of duties is only as reliable as the caller.
     """
+    if principal is not None:
+        payload = payload.model_copy(
+            update={"approver_id": principal.id, "approver_role": principal.role.value}
+        )
     manager: Optional[ApprovalManager] = getattr(request.app.state, "approval_manager", None)
     if manager is None:
         manager = ApprovalManager()
@@ -904,12 +971,13 @@ async def decide_approval_endpoint(
         event_store = EventStore()
         request.app.state.event_store = event_store
 
-    logger.warning(
-        "DEVELOPMENT PROTOTYPE NOTICE: Processing approval '%s' with unauthenticated client-supplied role '%s' for approver '%s'.",
-        approval_id,
-        payload.approver_role,
-        payload.approver_id,
-    )
+    if principal is None:
+        logger.warning(
+            "DEVELOPMENT PROTOTYPE NOTICE: Processing approval '%s' with unauthenticated client-supplied role '%s' for approver '%s'.",
+            approval_id,
+            payload.approver_role,
+            payload.approver_id,
+        )
 
     approver_role_norm = ToolAuthorizer._normalize_role(payload.approver_role)
     if not approver_role_norm:
@@ -981,7 +1049,7 @@ async def dashboard_overview(request: Request):
     return event_store.get_overview_statistics(pending_approvals_count=pending_count)
 
 
-@router.get("/api/v1/dashboard/events", tags=["Dashboard"])
+@router.get("/api/v1/dashboard/events", tags=["Dashboard"], dependencies=[Depends(require_admin)])
 async def list_dashboard_events(
     request: Request,
     limit: int = Query(default=50, ge=1, le=500, description="Max events to return"),
@@ -1017,7 +1085,7 @@ async def list_dashboard_events(
     }
 
 
-@router.get("/api/v1/dashboard/approvals", tags=["Dashboard"])
+@router.get("/api/v1/dashboard/approvals", tags=["Dashboard"], dependencies=[Depends(require_admin)])
 async def list_dashboard_approvals(
     request: Request,
     status: Optional[str] = Query(default=None, description="Filter by approval status (PENDING, APPROVED, etc.)"),

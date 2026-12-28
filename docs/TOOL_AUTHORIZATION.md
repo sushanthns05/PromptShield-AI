@@ -163,11 +163,11 @@ The authorization engine adheres strictly to **fail-closed** security:
 
 ### Current Limitations (Day 9 Prototype)
 - **In-Memory Storage**: Analysis contexts, pending approvals, and audit event logs are held in memory. Server restarts or multi-pod deployments will lose state.
-- **Client-Specified Identity Claims**: `requester_id`, `requester_role`, `approver_id`, and `approver_role` are passed in request bodies for development/test harness flexibility. In the approval endpoint, `ADMIN` claims are spoofable by any caller.
+- **Client-Specified Identity Claims (development mode only)**: without configured API keys, `requester_id`, `requester_role`, `approver_id`, and `approver_role` are taken from request bodies and are spoofable by any caller. With keys configured they are ignored and resolved server-side; see [AUTHENTICATION.md](AUTHENTICATION.md).
 - **Context Binding Scope**: Intent binding prevents context reuse within a session but is not a substitute for cryptographically verified authentication.
 
 ### Production Readiness Roadmap
 1. **Persistent Stores**: Back `AnalysisContextStore` and `ApprovalManager` with PostgreSQL or Redis with distributed locks.
-2. **Server-Side Authentication**: Replace client role claims with cryptographically signed OAuth2/OIDC JWT tokens, mutual TLS (mTLS), or API gateway session cookies.
+2. **Federated Authentication**: Replace static API keys with cryptographically signed OAuth2/OIDC JWT tokens, mutual TLS (mTLS), or API gateway session cookies.
 3. **Hardware Security / Secrets Management**: Store sensitive tool API credentials in Vault or AWS Secrets Manager rather than environment variables.
 4. **Immutable Audit Storage**: Stream security events to an append-only, tamper-evident audit log (e.g. AWS CloudWatch / OpenSearch / Splunk).

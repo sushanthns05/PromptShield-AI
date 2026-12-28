@@ -83,7 +83,7 @@ PromptShield AI provides an adaptive runtime security gateway for LLM applicatio
 > **In-Memory Storage Limitation**: The `AnalysisContextStore`, `EventStore`, and `ApprovalManager` are session-scoped and in-memory. All event history, active contexts, and pending approvals are cleared upon server restart. Production environments must back these stores with durable, encrypted persistence (e.g., PostgreSQL / Redis) and distributed locking.
 
 > [!WARNING]
-> **Development Identity & Approval Limitations**: Client-supplied `requester_id`, `requester_role`, `approver_id`, and `approver_role` fields represent development-only assertions and do not constitute authenticated identities. Request-body `ADMIN` claims are spoofable by any caller in this prototype. Separation-of-duties checks are enforced against these development claims, but production deployments must enforce cryptographically verified tokens (OAuth2/OIDC, mTLS, JWT) with server-resolved RBAC roles.
+> **Development Identity & Approval Limitations**: This applies only in development mode; with API keys configured, identities are resolved server-side (see [AUTHENTICATION.md](AUTHENTICATION.md)). Client-supplied `requester_id`, `requester_role`, `approver_id`, and `approver_role` fields represent development-only assertions and do not constitute authenticated identities. Request-body `ADMIN` claims are spoofable by any caller in this prototype. Separation-of-duties checks are enforced against these development claims, but production deployments must enforce cryptographically verified tokens (OAuth2/OIDC, mTLS, JWT) with server-resolved RBAC roles.
 
 ---
 
