@@ -14,5 +14,8 @@
 !research/results/unseen_data_2.json
 !research/results/third_set.json
 **/__pycache__
+# The image makes its own
+backend/app/ml/saved_model.*
+!backend/app/ml/saved_model.py
 **/*.pyc
 **/.env*

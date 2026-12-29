@@ -129,6 +129,7 @@ class PromptClassifier:
         self.document_model: Pipeline | None = None  # without further rows, the prompt model judges documents too
         self.is_trained = False
         self.training_id: str | None = None
+        self.source = "trained"  # or "saved", if read from a file; see saved_model.py
 
     def fit(self, texts: Iterable[str], labels: Iterable[int], documents: Iterable[tuple[str, int]] = ()) -> None:
         inputs = [_model_text(str(text)) for text in texts]

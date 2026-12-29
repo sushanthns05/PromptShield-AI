@@ -323,6 +323,8 @@ def health(
         "status": "healthy" if is_trained and event_count is not None else "degraded",
         "classifier_status": "ready" if is_trained else "unavailable",
         "classifier_training_id": getattr(classifier, "training_id", None),
+        # "saved" by the build, or "trained" at startup, which is slower and needs more memory
+        "classifier_source": getattr(classifier, "source", None),
         "environment": "development_prototype",
         "storage": storage,
         "storage_status": "unavailable" if event_count is None else "ready",

@@ -30,7 +30,7 @@ The most important points first. Each topic document has a longer list for its o
 
 - API keys do not expire and have no scopes.
 - Rate limits are counted for each server process, and do not stop a flood from many addresses.
-- The free hosting sleeps when idle. The first request afterwards once took 72 seconds, when there was only one small model. Training two models at startup now takes about three times as long, and uses up to 410 of the 512 MB of memory there.
+- The free hosting sleeps when idle, and its processor is much slower than a laptop. The first request afterwards has taken between one and three minutes. Loading the trained models instead of training them at startup shortens this, provided the build command includes that [step](DEPLOYMENT_RENDER.md). Starting Python and its libraries still takes time.
 - Someone with full access to the database can change audit events.
 
 ## Evidence

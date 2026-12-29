@@ -23,7 +23,7 @@ GitHub runs all of these except the public data on every push, the backend on Py
 | Area | Test files |
 |---|---|
 | Rules, disguises, review decisions, scoring | `test_rule_detector`, `test_normalizer`, `test_review_decision`, `test_risk_engine` |
-| Classifier and training data | `test_injection_training` |
+| Classifier and training data | `test_injection_training`, `test_saved_model` |
 | Personal data and secrets | `test_pii_detector`, `test_sensitive_formats` |
 | Documents and trust | `test_rag` |
 | Tools and approvals | `test_tool_authorizer`, `test_approval_manager`, `test_tool_executor` |

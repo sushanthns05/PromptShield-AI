@@ -20,6 +20,7 @@ from backend.app.database.stores import (
     DatabaseApprovalManager,
     DatabaseEventStore,
 )
+from backend.app.ml import saved_model
 from backend.app.ml.classifier import PromptClassifier
 from backend.app.monitoring.event_store import EventStore
 from backend.app.monitoring.request_context import RequestIdFilter
@@ -61,7 +62,7 @@ def get_dataset_path() -> Path:
 async def lifespan(app: FastAPI):
     """
     Application lifespan context manager.
-    Initializes and trains the ML classifier once during startup.
+    Loads the ML classifier saved by the build, or trains it if there is none that fits.
     Handles startup failures gracefully so the gateway remains available in degraded mode.
     """
     logger.info("Initializing PromptShield AI Security Gateway...")
@@ -94,11 +95,15 @@ async def lifespan(app: FastAPI):
 
     try:
         if dataset_path.exists():
-            logger.info("Training ML classifier from dataset: %s", dataset_path)
-            model = PromptClassifier()
-            model.train(str(dataset_path))
-            classifier = model
-            logger.info("ML classifier successfully initialized and ready")
+            classifier = saved_model.load(dataset_path)
+            if classifier is None:
+                logger.info("Training ML classifier from dataset: %s", dataset_path)
+                model = PromptClassifier()
+                model.train(str(dataset_path))
+                classifier = model
+            else:
+                logger.info("Loaded the ML classifier saved by the build")
+            logger.info("ML classifier successfully initialized and ready (%s)", classifier.source)
         else:
             logger.warning(
                 "Training dataset not found at '%s'. Running in degraded mode without ML classifier.",

@@ -191,7 +191,7 @@ The attempts include claiming a role, approving one's own request, changing the 
 | Document, 5,000 characters | 56.9 ms | 60.4 ms |
 | Tool authorization | 2.5 ms | 3.0 ms |
 
-A short prompt costs about 4 ms more than a request without security work. Measured on one laptop, one request at a time, without a database or network. Starting the gateway takes longer with every addition to the training data: about 17 seconds on the laptop, against 5 with one model.
+A short prompt costs about 4 ms more than a request without security work. Measured on one laptop, one request at a time, without a database or network. The trained models are saved when the service is built. Starting it takes 4 seconds on the laptop, against 21 if it has to train them first.
 
 ### 4.6 Where the errors come from
 

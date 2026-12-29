@@ -24,7 +24,14 @@ The classifier alone can never block, and a confident "benign" result can never 
 
 Prompts and documents each have a model of the same kind. The one for documents also learns from emails, wiki pages, tickets, code and manuals. Such texts ask their *readers* to forward, delete or approve something all the time; an attack asks the *assistant* that reads them. One model for both recognised fewer attacks typed by users (16 instead of 25 of 36 on validation data), so prompts kept theirs unchanged. A document rule (`IND005`) also holds text with forged chat markers such as `<|im_start|>`.
 
-The gateway trains at startup on `injection_train.csv`, `email_train.csv` and `document_train.csv` in `research/datasets/training/`, the same data and code as the published results. This takes about 17 seconds on a laptop (10 in the version before) and up to about 410 MB of memory. `/health` reports `classifier_training_id`; the Benchmarks page compares it with the measured version. `PROMPTSHIELD_DATASET_PATH` overrides the first file; the others are read from the same folder. Without them, the model for prompts judges documents too.
+The models are trained on `injection_train.csv`, `email_train.csv` and `document_train.csv` in `research/datasets/training/`, the same data and code as the published results. `PROMPTSHIELD_DATASET_PATH` overrides the first file; the others are read from the same folder. Without them, the model for prompts judges documents too. `/health` reports `classifier_training_id`; the Benchmarks page compares it with the measured version.
+
+**Training happens once, while the service is built.** `python -m backend.app.ml.saved_model` trains the models and saves them to `backend/app/ml/saved_model.npz` (1.7 MB). Starting the gateway then only loads this file. On a laptop it is ready after 4 seconds instead of 21, and needs at most 212 MB of memory instead of 415. The loaded models give exactly the same scores.
+
+- The file contains numbers and text only, so loading it cannot run code, unlike Python's usual `pickle` format.
+- It carries a fingerprint of the training data, of the detection code and of the library versions. If one of them has changed, or the file is damaged or missing, the gateway writes this to its log and trains at startup as before.
+- `/health` shows which of the two happened: `"classifier_source": "saved"` or `"trained"`.
+- The fingerprint finds outdated files, not manipulated ones. Whoever can write to the service's folder could change its code as well. In the Docker image the running gateway cannot write there.
 
 ## Training data
 

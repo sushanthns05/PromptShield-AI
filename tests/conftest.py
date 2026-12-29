@@ -4,6 +4,7 @@ import pytest
 
 from backend.app.api.limits import RateLimiter
 from backend.app.main import app
+from backend.app.ml import saved_model
 from backend.app.ml.classifier import PromptClassifier
 from backend.app.monitoring.event_store import EventStore
 
@@ -31,5 +32,7 @@ def train_once_per_file():
         self.is_trained = True
 
     PromptClassifier.train = cached
+    # A model left over from a local build must not decide what the tests see; test_saved_model covers it
+    load, saved_model.load = saved_model.load, lambda csv_path: None
     yield
-    PromptClassifier.train = train
+    PromptClassifier.train, saved_model.load = train, load

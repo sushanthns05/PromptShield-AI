@@ -30,6 +30,10 @@ dist/
 # Firebase
 .firebase/
 
+# Made by the build: python -m backend.app.ml.saved_model
+backend/app/ml/saved_model.npz
+backend/app/ml/saved_model.tmp
+
 # Public test data is downloaded, not stored here
 research/datasets/public/deepset.json
 research/datasets/public/notinject.json

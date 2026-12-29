@@ -39,6 +39,7 @@ compose up --detach --wait --wait-timeout 120
 
 health=$(curl -s $GATEWAY/health)
 expect "gateway is healthy, with its classifier" '"status":"healthy"' "$health"
+expect "the classifier was trained while building" '"classifier_source":"saved"' "$health"
 expect "records go to PostgreSQL" '"storage":"postgresql"' "$health"
 expect "sign-in is on" '"auth_mode":"required"' "$health"
 expect "an injection is blocked" '"decision":"BLOCK"' "$(curl -s -H 'content-type: application/json' \

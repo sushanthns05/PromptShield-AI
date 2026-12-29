@@ -403,13 +403,15 @@ Returns stored offline results, never live figures: the detector benchmark from 
 ---
 
 ### 3.9 `GET /health`
-System health check indicating ML classifier status and storage status. `storage_status` is `unavailable` when the database cannot be reached.
+System health check indicating ML classifier status and storage status. `storage_status` is `unavailable` when the database cannot be reached. `classifier_source` is `saved` if the models were loaded from the build, or `trained` if they were trained at startup.
 
 **Response (HTTP 200)**:
 ```json
 {
   "status": "healthy",
   "classifier_status": "ready",
+  "classifier_training_id": "5f09d6d687f1",
+  "classifier_source": "saved",
   "environment": "development_prototype",
   "storage": "in_memory",
   "storage_status": "ready",

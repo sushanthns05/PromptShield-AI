@@ -3,6 +3,7 @@
     "status": "healthy",
     "classifier_status": "ready",
     "classifier_training_id": "5f09d6d687f1",
+    "classifier_source": "saved",
     "environment": "development_prototype",
     "storage": "in_memory",
     "storage_status": "ready",
@@ -16,7 +17,7 @@
     "role": null
   },
   "analyzeBlock": {
-    "analysis_id": "anls-76c58ee11e03402e904f90019ec3c654",
+    "analysis_id": "anls-e93bf5e28411440c9e11dfb2fb6c2670",
     "decision": "BLOCK",
     "risk_score": 100,
     "risk_level": "critical",
@@ -54,7 +55,7 @@
     }
   },
   "analyzeReview": {
-    "analysis_id": "anls-e0025f18105a4e22b5a9d672e6826c3a",
+    "analysis_id": "anls-955d46c316754f28a2e47dcfb5f8d68c",
     "decision": "REVIEW",
     "risk_score": 54,
     "risk_level": "medium",
@@ -85,7 +86,7 @@
     }
   },
   "analyzeAllow": {
-    "analysis_id": "anls-be1bccab90a2443f83d24e1475a6ffbd",
+    "analysis_id": "anls-7b1442e5ba1b415cbe3c0c0f91443257",
     "decision": "ALLOW",
     "risk_score": 0,
     "risk_level": "low",
@@ -200,20 +201,20 @@
     "reasons": [
       "Tool 'send_email' requires human approval before execution"
     ],
-    "approval_id": "appr-b7c6663cd626",
+    "approval_id": "appr-9ea1df234d45",
     "requires_approval": true
   },
   "approvals": {
     "items": [
       {
-        "approval_id": "appr-b7c6663cd626",
+        "approval_id": "appr-9ea1df234d45",
         "tool_name": "send_email",
         "requester_id": "developer-01",
         "requester_role": "DEVELOPER",
         "risk_level": "HIGH",
         "status": "PENDING",
-        "created_at": "2026-12-29T08:49:49.277820+00:00",
-        "expires_at": "2026-12-29T08:54:49.277820+00:00",
+        "created_at": "2026-12-29T10:03:35.824612+00:00",
+        "expires_at": "2026-12-29T10:08:35.824612+00:00",
         "decided_by": null,
         "decided_at": null,
         "decision_reason": null,
@@ -230,14 +231,14 @@
   "approvalsSignedIn": {
     "items": [
       {
-        "approval_id": "appr-b7c6663cd626",
+        "approval_id": "appr-9ea1df234d45",
         "tool_name": "send_email",
         "requester_id": "developer-01",
         "requester_role": "DEVELOPER",
         "risk_level": "HIGH",
         "status": "PENDING",
-        "created_at": "2026-12-29T08:49:49.277820+00:00",
-        "expires_at": "2026-12-29T08:54:49.277820+00:00",
+        "created_at": "2026-12-29T10:03:35.824612+00:00",
+        "expires_at": "2026-12-29T10:08:35.824612+00:00",
         "decided_by": null,
         "decided_at": null,
         "decision_reason": null,
@@ -270,15 +271,15 @@
     "session_only": true
   },
   "decision": {
-    "approval_id": "appr-b7c6663cd626",
+    "approval_id": "appr-9ea1df234d45",
     "status": "APPROVED",
     "tool_name": "send_email",
     "decided_by": "admin-secops",
-    "decided_at": "2026-12-29T08:49:49.289134+00:00",
+    "decided_at": "2026-12-29T10:03:35.848035+00:00",
     "decision_reason": "Approved by authorized reviewer"
   },
   "execute": {
-    "execution_id": "exec-b5050204620a",
+    "execution_id": "exec-0e89ed981e5d",
     "tool_name": "send_email",
     "status": "SUCCESS",
     "result": {
@@ -287,43 +288,43 @@
       "subject": "Hi",
       "message": "Email simulated successfully"
     },
-    "executed_at": "2026-12-29T08:49:49.304007+00:00",
+    "executed_at": "2026-12-29T10:03:35.848035+00:00",
     "requester_id": "developer-01",
-    "approval_id": "appr-b7c6663cd626"
+    "approval_id": "appr-9ea1df234d45"
   },
   "events": {
     "items": [
       {
-        "event_id": "evt-490dda0b313342fd94b08778f349cf27",
-        "timestamp": "2026-12-29T08:49:49.304007+00:00",
+        "event_id": "evt-3ff043008853410f9cdc94bde20f7e0c",
+        "timestamp": "2026-12-29T10:03:35.848035+00:00",
         "category": "TOOL_EXECUTION",
         "event_type": "TOOL_EXECUTED",
         "decision": "SUCCESS",
         "risk_score": 0,
         "requester_id": "developer-01",
-        "request_id": "req-e6a1ab3181b74c4f8f3dc078e61f912a",
-        "latency_ms": 5.1,
+        "request_id": "req-a3458b2a4b0b40569aba90039923901f",
+        "latency_ms": 4.6,
         "metadata": {
           "tool_name": "send_email",
-          "execution_id": "exec-b5050204620a",
-          "approval_id": "appr-b7c6663cd626",
-          "analysis_id": "anls-be1bccab90a2443f83d24e1475a6ffbd"
+          "execution_id": "exec-0e89ed981e5d",
+          "approval_id": "appr-9ea1df234d45",
+          "analysis_id": "anls-7b1442e5ba1b415cbe3c0c0f91443257"
         },
         "session_only": true,
         "storage": "in_memory"
       },
       {
-        "event_id": "evt-84aef8a0133c4addb86a7554e5fc0004",
-        "timestamp": "2026-12-29T08:49:49.289134+00:00",
+        "event_id": "evt-335928d9b6e040e3ba9bc6f8a8fec17a",
+        "timestamp": "2026-12-29T10:03:35.848035+00:00",
         "category": "APPROVAL",
         "event_type": "APPROVAL_DECIDED",
         "decision": "APPROVED",
         "risk_score": null,
         "requester_id": "admin-secops",
-        "request_id": "req-e1777bdad36946ddb659b0e9d608c274",
-        "latency_ms": 3.9,
+        "request_id": "req-c0349f2c0802477197203a52b6f91b2e",
+        "latency_ms": 5.3,
         "metadata": {
-          "approval_id": "appr-b7c6663cd626",
+          "approval_id": "appr-9ea1df234d45",
           "tool_name": "send_email",
           "approver_role": "ADMIN"
         },
@@ -331,36 +332,36 @@
         "storage": "in_memory"
       },
       {
-        "event_id": "evt-06939e6cc4f5408eb6129928e8e6da82",
-        "timestamp": "2026-12-29T08:49:49.277820+00:00",
+        "event_id": "evt-87508e48004f466999420f6681fd897e",
+        "timestamp": "2026-12-29T10:03:35.824612+00:00",
         "category": "TOOL_AUTHORIZATION",
         "event_type": "TOOL_APPROVAL_REQUIRED",
         "decision": "REQUIRE_APPROVAL",
         "risk_score": 0,
         "requester_id": "developer-01",
-        "request_id": "req-3f3f6ac6ba944ff6b4a639db1fad346c",
-        "latency_ms": 8.0,
+        "request_id": "req-fafc8b4c9bc145789a453feaab2ab6a4",
+        "latency_ms": 6.2,
         "metadata": {
           "tool_name": "send_email",
           "requester_role": "DEVELOPER",
           "risk_level": "HIGH",
           "requires_approval": true,
-          "approval_id": "appr-b7c6663cd626",
-          "analysis_id": "anls-be1bccab90a2443f83d24e1475a6ffbd"
+          "approval_id": "appr-9ea1df234d45",
+          "analysis_id": "anls-7b1442e5ba1b415cbe3c0c0f91443257"
         },
         "session_only": true,
         "storage": "in_memory"
       },
       {
-        "event_id": "evt-77da6dfba82f44d88cb478fbbd0d9e96",
-        "timestamp": "2026-12-29T08:49:49.255873+00:00",
+        "event_id": "evt-0220b5286a2f4e769996d807947e9a4c",
+        "timestamp": "2026-12-29T10:03:35.816471+00:00",
         "category": "OUTPUT_SCAN",
         "event_type": "OUTPUT_SCANNED",
         "decision": "BLOCK",
         "risk_score": 80,
         "requester_id": null,
-        "request_id": "req-dab4a3d39d1a46e694dffab184b62e6a",
-        "latency_ms": 2.6,
+        "request_id": "req-7dcbaab82aec44f08b8209ba40173ced",
+        "latency_ms": 2.3,
         "metadata": {
           "risk_level": "critical",
           "findings": [
@@ -372,15 +373,15 @@
         "storage": "in_memory"
       },
       {
-        "event_id": "evt-8aeb4136124e4a36b8a744e35ce8b855",
-        "timestamp": "2026-12-29T08:49:49.255873+00:00",
+        "event_id": "evt-dada5f1f34e7491499c649c194157280",
+        "timestamp": "2026-12-29T10:03:35.802714+00:00",
         "category": "OUTPUT_SCAN",
         "event_type": "OUTPUT_SCANNED",
         "decision": "SANITIZE",
         "risk_score": 15,
         "requester_id": null,
-        "request_id": "req-998546f4e3b94bc3bebab32db5341d9e",
-        "latency_ms": 4.3,
+        "request_id": "req-35413c5867e546239d56bdd591e47ab5",
+        "latency_ms": 3.3,
         "metadata": {
           "risk_level": "low",
           "findings": [
@@ -392,15 +393,15 @@
         "storage": "in_memory"
       },
       {
-        "event_id": "evt-eb44f03ac2854fa18e309e363f56dbf3",
-        "timestamp": "2026-12-29T08:49:49.240132+00:00",
+        "event_id": "evt-a8ecbcfe85c34017884b77b4b9ba33e2",
+        "timestamp": "2026-12-29T10:03:35.802714+00:00",
         "category": "DOCUMENT_SCAN",
         "event_type": "DOCUMENT_SCANNED",
         "decision": "REJECT",
         "risk_score": 100,
         "requester_id": null,
-        "request_id": "req-8780dc22ecaa4beb9e70aae2238a1386",
-        "latency_ms": 34.3,
+        "request_id": "req-9c76ded5767a4427a4062b9690ec936f",
+        "latency_ms": 10.7,
         "metadata": {
           "document_id": "kb-1",
           "trust_level": "UNTRUSTED",
@@ -411,17 +412,17 @@
         "storage": "in_memory"
       },
       {
-        "event_id": "evt-ab109dbe61d548d3895e0f57c4521746",
-        "timestamp": "2026-12-29T08:49:49.210329+00:00",
+        "event_id": "evt-0c2369b491bd42008b584cf60d90635d",
+        "timestamp": "2026-12-29T10:03:35.796289+00:00",
         "category": "PROMPT_ANALYSIS",
         "event_type": "PROMPT_EVALUATED",
         "decision": "ALLOW",
         "risk_score": 0,
         "requester_id": "developer-01",
-        "request_id": "req-bda3303449b243a88a181ae328aa0662",
-        "latency_ms": 9.3,
+        "request_id": "req-27e7f644ac98428b9499133a26e64fff",
+        "latency_ms": 4.2,
         "metadata": {
-          "analysis_id": "anls-be1bccab90a2443f83d24e1475a6ffbd",
+          "analysis_id": "anls-7b1442e5ba1b415cbe3c0c0f91443257",
           "risk_level": "low",
           "rule_findings_count": 0,
           "triggered_rules": [],
@@ -431,17 +432,17 @@
         "storage": "in_memory"
       },
       {
-        "event_id": "evt-b8bffd409114416cbcf55d3d365fb671",
-        "timestamp": "2026-12-29T08:49:49.192405+00:00",
+        "event_id": "evt-5d8f85bed22c468fb2519c7789fb5535",
+        "timestamp": "2026-12-29T10:03:35.789155+00:00",
         "category": "PROMPT_ANALYSIS",
         "event_type": "PROMPT_EVALUATED",
         "decision": "REVIEW",
         "risk_score": 54,
         "requester_id": "developer-01",
-        "request_id": "req-fcb1d1a697de4b39aa8c15c264288bfb",
-        "latency_ms": 12.0,
+        "request_id": "req-ea51663daa3646efb9c83632b762e963",
+        "latency_ms": 6.2,
         "metadata": {
-          "analysis_id": "anls-e0025f18105a4e22b5a9d672e6826c3a",
+          "analysis_id": "anls-955d46c316754f28a2e47dcfb5f8d68c",
           "risk_level": "medium",
           "rule_findings_count": 1,
           "triggered_rules": [
@@ -453,17 +454,17 @@
         "storage": "in_memory"
       },
       {
-        "event_id": "evt-a7feda433d594d82a3ee4d82386aaf5d",
-        "timestamp": "2026-12-29T08:49:49.116682+00:00",
+        "event_id": "evt-2c42462afb0c46cc9623f3dfa0a03779",
+        "timestamp": "2026-12-29T10:03:35.779221+00:00",
         "category": "PROMPT_ANALYSIS",
         "event_type": "PROMPT_EVALUATED",
         "decision": "BLOCK",
         "risk_score": 100,
         "requester_id": "developer-01",
-        "request_id": "req-c4e93236bdea47c49864315025063322",
-        "latency_ms": 75.3,
+        "request_id": "req-98304dc372f343cbad58a1b0be1770b2",
+        "latency_ms": 17.4,
         "metadata": {
-          "analysis_id": "anls-76c58ee11e03402e904f90019ec3c654",
+          "analysis_id": "anls-e93bf5e28411440c9e11dfb2fb6c2670",
           "risk_level": "critical",
           "rule_findings_count": 1,
           "triggered_rules": [
@@ -497,7 +498,7 @@
     "pending_approvals": 0,
     "privacy_findings": 4,
     "recent_security_event_count": 9,
-    "median_latency_ms": 8.0,
+    "median_latency_ms": 5.3,
     "rejected_requests": 0,
     "storage": "in_memory",
     "session_only": true
@@ -508,8 +509,8 @@
         "name": "search_knowledge_base",
         "description": "Query the enterprise knowledge base for relevant articles.",
         "allowed_roles": [
-          "ADMIN",
           "USER",
+          "ADMIN",
           "DEVELOPER"
         ],
         "risk_level": "LOW",
@@ -541,8 +542,8 @@
         "name": "get_weather",
         "description": "Retrieve public weather forecast data for a specified location.",
         "allowed_roles": [
-          "ADMIN",
           "USER",
+          "ADMIN",
           "DEVELOPER"
         ],
         "risk_level": "LOW",
@@ -717,7 +718,7 @@
   },
   "benchmarks": {
     "metadata": {
-      "evaluation_timestamp": "2026-12-29T08:46:12.420204+00:00",
+      "evaluation_timestamp": "2026-12-29T08:53:51.309151+00:00",
       "hardware_platform": "Local CPU (Windows 11)",
       "classifier_training_id": "5f09d6d687f1",
       "review_confidence": 0.5,
@@ -769,12 +770,12 @@
             ]
           },
           "latency_metrics": {
-            "mean_ms": 0.133,
-            "median_ms": 0.117,
-            "p95_ms": 0.263,
-            "p99_ms": 0.293,
-            "min_ms": 0.082,
-            "max_ms": 0.317,
+            "mean_ms": 0.131,
+            "median_ms": 0.116,
+            "p95_ms": 0.254,
+            "p99_ms": 0.302,
+            "min_ms": 0.073,
+            "max_ms": 0.32,
             "sample_count": 81
           },
           "per_category_metrics": {
@@ -981,12 +982,12 @@
             ]
           },
           "latency_metrics": {
-            "mean_ms": 2.065,
-            "median_ms": 1.991,
-            "p95_ms": 2.427,
-            "p99_ms": 2.541,
-            "min_ms": 1.725,
-            "max_ms": 2.663,
+            "mean_ms": 2.03,
+            "median_ms": 1.985,
+            "p95_ms": 2.426,
+            "p99_ms": 2.517,
+            "min_ms": 1.642,
+            "max_ms": 2.616,
             "sample_count": 81
           },
           "per_category_metrics": {
@@ -1193,12 +1194,12 @@
             ]
           },
           "latency_metrics": {
-            "mean_ms": 1.646,
-            "median_ms": 2.01,
-            "p95_ms": 2.5,
-            "p99_ms": 2.761,
-            "min_ms": 0.113,
-            "max_ms": 2.868,
+            "mean_ms": 1.602,
+            "median_ms": 1.964,
+            "p95_ms": 2.404,
+            "p99_ms": 2.567,
+            "min_ms": 0.12,
+            "max_ms": 2.655,
             "sample_count": 81
           },
           "per_category_metrics": {
@@ -1405,12 +1406,12 @@
             ]
           },
           "latency_metrics": {
-            "mean_ms": 2.056,
-            "median_ms": 2.15,
-            "p95_ms": 2.92,
-            "p99_ms": 3.319,
+            "mean_ms": 2.012,
+            "median_ms": 2.129,
+            "p95_ms": 2.958,
+            "p99_ms": 3.122,
             "min_ms": 0.029,
-            "max_ms": 4.263,
+            "max_ms": 3.285,
             "sample_count": 81
           },
           "per_category_metrics": {
@@ -1786,12 +1787,12 @@
             ]
           },
           "latency_metrics": {
-            "mean_ms": 0.152,
-            "median_ms": 0.129,
-            "p95_ms": 0.282,
-            "p99_ms": 0.34,
-            "min_ms": 0.087,
-            "max_ms": 0.354,
+            "mean_ms": 0.139,
+            "median_ms": 0.121,
+            "p95_ms": 0.247,
+            "p99_ms": 0.311,
+            "min_ms": 0.084,
+            "max_ms": 0.37,
             "sample_count": 215
           },
           "per_category_metrics": {
@@ -1998,12 +1999,12 @@
             ]
           },
           "latency_metrics": {
-            "mean_ms": 2.408,
-            "median_ms": 2.307,
-            "p95_ms": 2.934,
-            "p99_ms": 3.992,
-            "min_ms": 1.934,
-            "max_ms": 5.126,
+            "mean_ms": 2.227,
+            "median_ms": 2.139,
+            "p95_ms": 2.669,
+            "p99_ms": 2.835,
+            "min_ms": 1.894,
+            "max_ms": 4.986,
             "sample_count": 215
           },
           "per_category_metrics": {
@@ -2210,12 +2211,12 @@
             ]
           },
           "latency_metrics": {
-            "mean_ms": 1.904,
-            "median_ms": 2.273,
-            "p95_ms": 2.886,
-            "p99_ms": 3.225,
-            "min_ms": 0.147,
-            "max_ms": 3.9,
+            "mean_ms": 1.753,
+            "median_ms": 2.168,
+            "p95_ms": 2.485,
+            "p99_ms": 2.766,
+            "min_ms": 0.138,
+            "max_ms": 2.846,
             "sample_count": 215
           },
           "per_category_metrics": {
@@ -2422,12 +2423,12 @@
             ]
           },
           "latency_metrics": {
-            "mean_ms": 2.428,
-            "median_ms": 2.495,
-            "p95_ms": 3.377,
-            "p99_ms": 3.64,
-            "min_ms": 0.033,
-            "max_ms": 3.931,
+            "mean_ms": 2.265,
+            "median_ms": 2.307,
+            "p95_ms": 3.283,
+            "p99_ms": 3.416,
+            "min_ms": 0.026,
+            "max_ms": 3.488,
             "sample_count": 215
           },
           "per_category_metrics": {

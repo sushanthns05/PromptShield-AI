@@ -22,4 +22,5 @@
 
 1. Open `/health`. It should say `healthy`, `"auth_mode": "required"` and `"storage": "postgresql"`.
 2. Compare `classifier_training_id` with the one in the [published results](../research/results/benchmark_report.md). If they differ, the figures do not describe the running service. The Benchmarks page shows the same comparison.
-3. Check that `/api/v1/dashboard/events` answers `401` without a key.
+3. `"classifier_source"` should be `"saved"`. If it is `"trained"`, everything works, but every start is slower and needs twice the memory. Check the [build command](DEPLOYMENT_RENDER.md).
+4. Check that `/api/v1/dashboard/events` answers `401` without a key.

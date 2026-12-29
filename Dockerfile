@@ -10,6 +10,8 @@ RUN pip install --no-cache-dir --disable-pip-version-check -r requirements.txt
 # Owned by root, so the running gateway cannot change its own code, rules or training data
 COPY backend backend
 COPY research research
+# Train once here instead of at every start
+RUN python -m backend.app.ml.saved_model
 
 RUN useradd --system --uid 10001 --no-create-home gateway
 USER 10001

@@ -20,7 +20,7 @@ The repository includes a ready-to-use [`render.yaml`](../render.yaml) blueprint
 4. Render will automatically parse `render.yaml` and configure:
    - **Service Name**: `promptshield-ai-backend`
    - **Environment**: Python 3.11
-   - **Build Command**: `pip install -r requirements.txt`
+   - **Build Command**: `pip install -r requirements.txt && python -m backend.app.ml.saved_model`
    - **Start Command**: `uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT`
    - **Allowed Origins**: `https://pomptshieldai.web.app`, `https://pomptshieldai.firebaseapp.com`
 5. Click **Apply**. Render will automatically build the container and deploy your live FastAPI instance.
@@ -42,7 +42,7 @@ If you prefer to configure the Web Service manually:
 | **Branch** | `main` |
 | **Root Directory** | *(leave empty - repository root)* |
 | **Runtime** | `Python 3` |
-| **Build Command** | `pip install -r requirements.txt` |
+| **Build Command** | `pip install -r requirements.txt && python -m backend.app.ml.saved_model` |
 | **Start Command** | `uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT` |
 | **Instance Type** | Free |
 
@@ -60,6 +60,19 @@ If you prefer to configure the Web Service manually:
 
 ---
 
+### Updating the build command of an existing service
+
+A service that was set up by hand keeps its own build command and does not read `render.yaml`. To save the trained models during the build:
+
+1. Open the service in Render, then **Settings**, then **Build Command**.
+2. Replace it with `pip install -r requirements.txt && python -m backend.app.ml.saved_model` and save.
+3. Choose **Manual Deploy**, then **Deploy latest commit**, if Render does not start one itself.
+4. `/health` should then show `"classifier_source": "saved"`.
+
+Without this step the gateway still works, but trains at every start.
+
+---
+
 ## 4. Verifying Backend Deployment
 
 Once the build finishes and shows `Live`:
@@ -74,6 +87,7 @@ Once the build finishes and shows `Live`:
    {
      "status": "healthy",
      "classifier_status": "ready",
+     "classifier_source": "saved",
      "environment": "development_prototype",
      "storage": "in_memory",
      "storage_status": "ready",
