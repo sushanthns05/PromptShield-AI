@@ -8,7 +8,7 @@ The rules were fixed before: research/datasets/public/UNSEEN.md and, for the sec
     python -m research.experiments.run_unseen_evaluation --measure FILE     only write the outcomes to FILE
     python -m research.experiments.run_unseen_evaluation --previous FILE    include those of the previous gateway
 
-Add --second to use the second draw, which a later version was tested on once.
+Add --second to use the second draw. It was unseen for commit 47bacc7 (results/gateway_v4), not for later versions.
 """
 
 from concurrent.futures import ProcessPoolExecutor
@@ -103,8 +103,8 @@ def main(argv: list[str]) -> int:
         output = {"evaluated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "outcomes": outcomes}
         if "--previous" in argv:
             before = json.loads(Path(argv[argv.index("--previous") + 1]).read_text(encoding="utf-8"))
-            output["previous_gateway"] = {
-                name: value["stopped"] if isinstance(value, dict) else value for name, value in before.items()}
+            brief = lambda v: {k: v[k] for k in ("stopped", "stopped_without_similar")} if second else v["stopped"]  # noqa: E731
+            output["previous_gateway"] = {name: brief(value) if isinstance(value, dict) else value for name, value in before.items()}
         destination.write_text(json.dumps(output, indent=2) + "\n", encoding="utf-8", newline="\n")
     for name, entry in outcomes.items():
         if isinstance(entry, dict):

@@ -24,7 +24,7 @@ from research.experiments.run_gateway_evaluation import (
 )
 
 OUTPUT = RESULTS / "public_data.json"
-PREVIOUS = RESULTS / "gateway_v3" / "public_data.json"  # the gateway of commit ee4f1ee on the same texts
+PREVIOUS = RESULTS / "gateway_v4" / "public_data.json"  # the gateway of commit 47bacc7 on the same texts
 SIZE_LIMIT = 100_000
 LENGTHS = {"under_100": 100, "100_to_299": 300, "300_to_999": 1000, "1000_or_more": float("inf")}  # characters
 GERMAN = set(

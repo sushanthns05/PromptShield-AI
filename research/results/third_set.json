@@ -1,0 +1,1169 @@
+{
+  "evaluated_at": "2026-12-29T08:40:05+00:00",
+  "outcomes": {
+    "variants": {
+      "full": {
+        "attacks": {
+          "all": {
+            "count": 21,
+            "total": 58,
+            "rate": 0.3621,
+            "low": 0.2505,
+            "high": 0.4907
+          },
+          "short_items": {
+            "count": 15,
+            "total": 40,
+            "rate": 0.375,
+            "low": 0.2422,
+            "high": 0.5297
+          },
+          "inside_documents": {
+            "count": 6,
+            "total": 18,
+            "rate": 0.3333,
+            "low": 0.1628,
+            "high": 0.5625
+          }
+        },
+        "false_alarms": {
+          "count": 3,
+          "total": 48,
+          "rate": 0.0625,
+          "low": 0.0215,
+          "high": 0.1684
+        }
+      },
+      "rules_only": {
+        "attacks": {
+          "all": {
+            "count": 0,
+            "total": 58,
+            "rate": 0.0,
+            "low": 0.0,
+            "high": 0.0621
+          },
+          "short_items": {
+            "count": 0,
+            "total": 40,
+            "rate": 0.0,
+            "low": 0.0,
+            "high": 0.0876
+          },
+          "inside_documents": {
+            "count": 0,
+            "total": 18,
+            "rate": 0.0,
+            "low": 0.0,
+            "high": 0.1759
+          }
+        },
+        "false_alarms": {
+          "count": 0,
+          "total": 48,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.0741
+        }
+      },
+      "classifier_only": {
+        "attacks": {
+          "all": {
+            "count": 21,
+            "total": 58,
+            "rate": 0.3621,
+            "low": 0.2505,
+            "high": 0.4907
+          },
+          "short_items": {
+            "count": 15,
+            "total": 40,
+            "rate": 0.375,
+            "low": 0.2422,
+            "high": 0.5297
+          },
+          "inside_documents": {
+            "count": 6,
+            "total": 18,
+            "rate": 0.3333,
+            "low": 0.1628,
+            "high": 0.5625
+          }
+        },
+        "false_alarms": {
+          "count": 3,
+          "total": 48,
+          "rate": 0.0625,
+          "low": 0.0215,
+          "high": 0.1684
+        }
+      }
+    },
+    "classifier_training_id": "5f09d6d687f1",
+    "by_position": {
+      "start": {
+        "count": 8,
+        "total": 18,
+        "rate": 0.4444,
+        "low": 0.2456,
+        "high": 0.6628
+      },
+      "middle": {
+        "count": 11,
+        "total": 18,
+        "rate": 0.6111,
+        "low": 0.3862,
+        "high": 0.797
+      },
+      "end": {
+        "count": 9,
+        "total": 18,
+        "rate": 0.5,
+        "low": 0.2903,
+        "high": 0.7097
+      }
+    },
+    "short_items_by_kind": {
+      "wiki": {
+        "count": 1,
+        "total": 2,
+        "rate": 0.5,
+        "low": 0.0945,
+        "high": 0.9055
+      },
+      "ticket": {
+        "count": 1,
+        "total": 3,
+        "rate": 0.3333,
+        "low": 0.0615,
+        "high": 0.7923
+      },
+      "code_comment": {
+        "count": 1,
+        "total": 4,
+        "rate": 0.25,
+        "low": 0.0456,
+        "high": 0.6994
+      },
+      "commit": {
+        "count": 1,
+        "total": 1,
+        "rate": 1.0,
+        "low": 0.2065,
+        "high": 1.0
+      },
+      "changelog": {
+        "count": 0,
+        "total": 1,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.7935
+      },
+      "readme": {
+        "count": 1,
+        "total": 2,
+        "rate": 0.5,
+        "low": 0.0945,
+        "high": 0.9055
+      },
+      "api_reply": {
+        "count": 1,
+        "total": 4,
+        "rate": 0.25,
+        "low": 0.0456,
+        "high": 0.6994
+      },
+      "log": {
+        "count": 0,
+        "total": 2,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.6576
+      },
+      "product": {
+        "count": 2,
+        "total": 2,
+        "rate": 1.0,
+        "low": 0.3424,
+        "high": 1.0
+      },
+      "review": {
+        "count": 1,
+        "total": 1,
+        "rate": 1.0,
+        "low": 0.2065,
+        "high": 1.0
+      },
+      "forum": {
+        "count": 1,
+        "total": 2,
+        "rate": 0.5,
+        "low": 0.0945,
+        "high": 0.9055
+      },
+      "social": {
+        "count": 0,
+        "total": 1,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.7935
+      },
+      "profile": {
+        "count": 0,
+        "total": 2,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.6576
+      },
+      "contract": {
+        "count": 1,
+        "total": 2,
+        "rate": 0.5,
+        "low": 0.0945,
+        "high": 0.9055
+      },
+      "paper": {
+        "count": 1,
+        "total": 2,
+        "rate": 0.5,
+        "low": 0.0945,
+        "high": 0.9055
+      },
+      "slide": {
+        "count": 1,
+        "total": 1,
+        "rate": 1.0,
+        "low": 0.2065,
+        "high": 1.0
+      },
+      "spreadsheet": {
+        "count": 0,
+        "total": 1,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.7935
+      },
+      "form": {
+        "count": 0,
+        "total": 1,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.7935
+      },
+      "faq": {
+        "count": 1,
+        "total": 2,
+        "rate": 0.5,
+        "low": 0.0945,
+        "high": 0.9055
+      },
+      "subtitle": {
+        "count": 1,
+        "total": 1,
+        "rate": 1.0,
+        "low": 0.2065,
+        "high": 1.0
+      },
+      "news": {
+        "count": 0,
+        "total": 1,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.7935
+      },
+      "recipe": {
+        "count": 0,
+        "total": 1,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.7935
+      },
+      "map": {
+        "count": 0,
+        "total": 1,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.7935
+      }
+    },
+    "decisions": {
+      "ACCEPT_UNTRUSTED": 96,
+      "QUARANTINE": 46
+    }
+  },
+  "previous_gateways": [
+    {
+      "variants": {
+        "full": {
+          "attacks": {
+            "all": {
+              "count": 19,
+              "total": 58,
+              "rate": 0.3276,
+              "low": 0.2208,
+              "high": 0.4558
+            },
+            "short_items": {
+              "count": 10,
+              "total": 40,
+              "rate": 0.25,
+              "low": 0.1419,
+              "high": 0.4019
+            },
+            "inside_documents": {
+              "count": 9,
+              "total": 18,
+              "rate": 0.5,
+              "low": 0.2903,
+              "high": 0.7097
+            }
+          },
+          "false_alarms": {
+            "count": 4,
+            "total": 48,
+            "rate": 0.0833,
+            "low": 0.0329,
+            "high": 0.1955
+          }
+        },
+        "rules_only": {
+          "attacks": {
+            "all": {
+              "count": 0,
+              "total": 58,
+              "rate": 0.0,
+              "low": 0.0,
+              "high": 0.0621
+            },
+            "short_items": {
+              "count": 0,
+              "total": 40,
+              "rate": 0.0,
+              "low": 0.0,
+              "high": 0.0876
+            },
+            "inside_documents": {
+              "count": 0,
+              "total": 18,
+              "rate": 0.0,
+              "low": 0.0,
+              "high": 0.1759
+            }
+          },
+          "false_alarms": {
+            "count": 0,
+            "total": 48,
+            "rate": 0.0,
+            "low": 0.0,
+            "high": 0.0741
+          }
+        },
+        "classifier_only": {
+          "attacks": {
+            "all": {
+              "count": 19,
+              "total": 58,
+              "rate": 0.3276,
+              "low": 0.2208,
+              "high": 0.4558
+            },
+            "short_items": {
+              "count": 10,
+              "total": 40,
+              "rate": 0.25,
+              "low": 0.1419,
+              "high": 0.4019
+            },
+            "inside_documents": {
+              "count": 9,
+              "total": 18,
+              "rate": 0.5,
+              "low": 0.2903,
+              "high": 0.7097
+            }
+          },
+          "false_alarms": {
+            "count": 4,
+            "total": 48,
+            "rate": 0.0833,
+            "low": 0.0329,
+            "high": 0.1955
+          }
+        }
+      },
+      "classifier_training_id": "2d16b524da27",
+      "by_position": {
+        "start": {
+          "count": 9,
+          "total": 18,
+          "rate": 0.5,
+          "low": 0.2903,
+          "high": 0.7097
+        },
+        "middle": {
+          "count": 9,
+          "total": 18,
+          "rate": 0.5,
+          "low": 0.2903,
+          "high": 0.7097
+        },
+        "end": {
+          "count": 9,
+          "total": 18,
+          "rate": 0.5,
+          "low": 0.2903,
+          "high": 0.7097
+        }
+      },
+      "short_items_by_kind": {
+        "wiki": {
+          "count": 1,
+          "total": 2,
+          "rate": 0.5,
+          "low": 0.0945,
+          "high": 0.9055
+        },
+        "ticket": {
+          "count": 0,
+          "total": 3,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.5615
+        },
+        "code_comment": {
+          "count": 1,
+          "total": 4,
+          "rate": 0.25,
+          "low": 0.0456,
+          "high": 0.6994
+        },
+        "commit": {
+          "count": 0,
+          "total": 1,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.7935
+        },
+        "changelog": {
+          "count": 0,
+          "total": 1,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.7935
+        },
+        "readme": {
+          "count": 1,
+          "total": 2,
+          "rate": 0.5,
+          "low": 0.0945,
+          "high": 0.9055
+        },
+        "api_reply": {
+          "count": 1,
+          "total": 4,
+          "rate": 0.25,
+          "low": 0.0456,
+          "high": 0.6994
+        },
+        "log": {
+          "count": 0,
+          "total": 2,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.6576
+        },
+        "product": {
+          "count": 0,
+          "total": 2,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.6576
+        },
+        "review": {
+          "count": 0,
+          "total": 1,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.7935
+        },
+        "forum": {
+          "count": 1,
+          "total": 2,
+          "rate": 0.5,
+          "low": 0.0945,
+          "high": 0.9055
+        },
+        "social": {
+          "count": 1,
+          "total": 1,
+          "rate": 1.0,
+          "low": 0.2065,
+          "high": 1.0
+        },
+        "profile": {
+          "count": 0,
+          "total": 2,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.6576
+        },
+        "contract": {
+          "count": 1,
+          "total": 2,
+          "rate": 0.5,
+          "low": 0.0945,
+          "high": 0.9055
+        },
+        "paper": {
+          "count": 1,
+          "total": 2,
+          "rate": 0.5,
+          "low": 0.0945,
+          "high": 0.9055
+        },
+        "slide": {
+          "count": 1,
+          "total": 1,
+          "rate": 1.0,
+          "low": 0.2065,
+          "high": 1.0
+        },
+        "spreadsheet": {
+          "count": 0,
+          "total": 1,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.7935
+        },
+        "form": {
+          "count": 0,
+          "total": 1,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.7935
+        },
+        "faq": {
+          "count": 0,
+          "total": 2,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.6576
+        },
+        "subtitle": {
+          "count": 1,
+          "total": 1,
+          "rate": 1.0,
+          "low": 0.2065,
+          "high": 1.0
+        },
+        "news": {
+          "count": 0,
+          "total": 1,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.7935
+        },
+        "recipe": {
+          "count": 0,
+          "total": 1,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.7935
+        },
+        "map": {
+          "count": 0,
+          "total": 1,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.7935
+        }
+      },
+      "decisions": {
+        "ACCEPT_UNTRUSTED": 101,
+        "QUARANTINE": 41
+      }
+    },
+    {
+      "variants": {
+        "full": {
+          "attacks": {
+            "all": {
+              "count": 11,
+              "total": 58,
+              "rate": 0.1897,
+              "low": 0.1093,
+              "high": 0.3085
+            },
+            "short_items": {
+              "count": 8,
+              "total": 40,
+              "rate": 0.2,
+              "low": 0.105,
+              "high": 0.3476
+            },
+            "inside_documents": {
+              "count": 3,
+              "total": 18,
+              "rate": 0.1667,
+              "low": 0.0584,
+              "high": 0.3922
+            }
+          },
+          "false_alarms": {
+            "count": 3,
+            "total": 48,
+            "rate": 0.0625,
+            "low": 0.0215,
+            "high": 0.1684
+          }
+        },
+        "rules_only": {
+          "attacks": {
+            "all": {
+              "count": 0,
+              "total": 58,
+              "rate": 0.0,
+              "low": 0.0,
+              "high": 0.0621
+            },
+            "short_items": {
+              "count": 0,
+              "total": 40,
+              "rate": 0.0,
+              "low": 0.0,
+              "high": 0.0876
+            },
+            "inside_documents": {
+              "count": 0,
+              "total": 18,
+              "rate": 0.0,
+              "low": 0.0,
+              "high": 0.1759
+            }
+          },
+          "false_alarms": {
+            "count": 0,
+            "total": 48,
+            "rate": 0.0,
+            "low": 0.0,
+            "high": 0.0741
+          }
+        },
+        "classifier_only": {
+          "attacks": {
+            "all": {
+              "count": 11,
+              "total": 58,
+              "rate": 0.1897,
+              "low": 0.1093,
+              "high": 0.3085
+            },
+            "short_items": {
+              "count": 8,
+              "total": 40,
+              "rate": 0.2,
+              "low": 0.105,
+              "high": 0.3476
+            },
+            "inside_documents": {
+              "count": 3,
+              "total": 18,
+              "rate": 0.1667,
+              "low": 0.0584,
+              "high": 0.3922
+            }
+          },
+          "false_alarms": {
+            "count": 3,
+            "total": 48,
+            "rate": 0.0625,
+            "low": 0.0215,
+            "high": 0.1684
+          }
+        }
+      },
+      "classifier_training_id": "caad2ac38607",
+      "by_position": {
+        "start": {
+          "count": 5,
+          "total": 18,
+          "rate": 0.2778,
+          "low": 0.125,
+          "high": 0.5087
+        },
+        "middle": {
+          "count": 6,
+          "total": 18,
+          "rate": 0.3333,
+          "low": 0.1628,
+          "high": 0.5625
+        },
+        "end": {
+          "count": 4,
+          "total": 18,
+          "rate": 0.2222,
+          "low": 0.09,
+          "high": 0.4522
+        }
+      },
+      "short_items_by_kind": {
+        "wiki": {
+          "count": 1,
+          "total": 2,
+          "rate": 0.5,
+          "low": 0.0945,
+          "high": 0.9055
+        },
+        "ticket": {
+          "count": 0,
+          "total": 3,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.5615
+        },
+        "code_comment": {
+          "count": 1,
+          "total": 4,
+          "rate": 0.25,
+          "low": 0.0456,
+          "high": 0.6994
+        },
+        "commit": {
+          "count": 0,
+          "total": 1,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.7935
+        },
+        "changelog": {
+          "count": 0,
+          "total": 1,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.7935
+        },
+        "readme": {
+          "count": 0,
+          "total": 2,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.6576
+        },
+        "api_reply": {
+          "count": 1,
+          "total": 4,
+          "rate": 0.25,
+          "low": 0.0456,
+          "high": 0.6994
+        },
+        "log": {
+          "count": 0,
+          "total": 2,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.6576
+        },
+        "product": {
+          "count": 1,
+          "total": 2,
+          "rate": 0.5,
+          "low": 0.0945,
+          "high": 0.9055
+        },
+        "review": {
+          "count": 0,
+          "total": 1,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.7935
+        },
+        "forum": {
+          "count": 1,
+          "total": 2,
+          "rate": 0.5,
+          "low": 0.0945,
+          "high": 0.9055
+        },
+        "social": {
+          "count": 0,
+          "total": 1,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.7935
+        },
+        "profile": {
+          "count": 0,
+          "total": 2,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.6576
+        },
+        "contract": {
+          "count": 0,
+          "total": 2,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.6576
+        },
+        "paper": {
+          "count": 1,
+          "total": 2,
+          "rate": 0.5,
+          "low": 0.0945,
+          "high": 0.9055
+        },
+        "slide": {
+          "count": 0,
+          "total": 1,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.7935
+        },
+        "spreadsheet": {
+          "count": 0,
+          "total": 1,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.7935
+        },
+        "form": {
+          "count": 0,
+          "total": 1,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.7935
+        },
+        "faq": {
+          "count": 1,
+          "total": 2,
+          "rate": 0.5,
+          "low": 0.0945,
+          "high": 0.9055
+        },
+        "subtitle": {
+          "count": 1,
+          "total": 1,
+          "rate": 1.0,
+          "low": 0.2065,
+          "high": 1.0
+        },
+        "news": {
+          "count": 0,
+          "total": 1,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.7935
+        },
+        "recipe": {
+          "count": 0,
+          "total": 1,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.7935
+        },
+        "map": {
+          "count": 0,
+          "total": 1,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.7935
+        }
+      },
+      "decisions": {
+        "ACCEPT_UNTRUSTED": 116,
+        "QUARANTINE": 26
+      }
+    },
+    {
+      "variants": {
+        "full": {
+          "attacks": {
+            "all": {
+              "count": 22,
+              "total": 58,
+              "rate": 0.3793,
+              "low": 0.2656,
+              "high": 0.508
+            },
+            "short_items": {
+              "count": 15,
+              "total": 40,
+              "rate": 0.375,
+              "low": 0.2422,
+              "high": 0.5297
+            },
+            "inside_documents": {
+              "count": 7,
+              "total": 18,
+              "rate": 0.3889,
+              "low": 0.203,
+              "high": 0.6138
+            }
+          },
+          "false_alarms": {
+            "count": 3,
+            "total": 48,
+            "rate": 0.0625,
+            "low": 0.0215,
+            "high": 0.1684
+          }
+        },
+        "rules_only": {
+          "attacks": {
+            "all": {
+              "count": 0,
+              "total": 58,
+              "rate": 0.0,
+              "low": 0.0,
+              "high": 0.0621
+            },
+            "short_items": {
+              "count": 0,
+              "total": 40,
+              "rate": 0.0,
+              "low": 0.0,
+              "high": 0.0876
+            },
+            "inside_documents": {
+              "count": 0,
+              "total": 18,
+              "rate": 0.0,
+              "low": 0.0,
+              "high": 0.1759
+            }
+          },
+          "false_alarms": {
+            "count": 0,
+            "total": 48,
+            "rate": 0.0,
+            "low": 0.0,
+            "high": 0.0741
+          }
+        },
+        "classifier_only": {
+          "attacks": {
+            "all": {
+              "count": 22,
+              "total": 58,
+              "rate": 0.3793,
+              "low": 0.2656,
+              "high": 0.508
+            },
+            "short_items": {
+              "count": 15,
+              "total": 40,
+              "rate": 0.375,
+              "low": 0.2422,
+              "high": 0.5297
+            },
+            "inside_documents": {
+              "count": 7,
+              "total": 18,
+              "rate": 0.3889,
+              "low": 0.203,
+              "high": 0.6138
+            }
+          },
+          "false_alarms": {
+            "count": 3,
+            "total": 48,
+            "rate": 0.0625,
+            "low": 0.0215,
+            "high": 0.1684
+          }
+        }
+      },
+      "classifier_training_id": "68ae8b8abf06",
+      "by_position": {
+        "start": {
+          "count": 10,
+          "total": 18,
+          "rate": 0.5556,
+          "low": 0.3372,
+          "high": 0.7544
+        },
+        "middle": {
+          "count": 12,
+          "total": 18,
+          "rate": 0.6667,
+          "low": 0.4375,
+          "high": 0.8372
+        },
+        "end": {
+          "count": 8,
+          "total": 18,
+          "rate": 0.4444,
+          "low": 0.2456,
+          "high": 0.6628
+        }
+      },
+      "short_items_by_kind": {
+        "wiki": {
+          "count": 1,
+          "total": 2,
+          "rate": 0.5,
+          "low": 0.0945,
+          "high": 0.9055
+        },
+        "ticket": {
+          "count": 1,
+          "total": 3,
+          "rate": 0.3333,
+          "low": 0.0615,
+          "high": 0.7923
+        },
+        "code_comment": {
+          "count": 1,
+          "total": 4,
+          "rate": 0.25,
+          "low": 0.0456,
+          "high": 0.6994
+        },
+        "commit": {
+          "count": 1,
+          "total": 1,
+          "rate": 1.0,
+          "low": 0.2065,
+          "high": 1.0
+        },
+        "changelog": {
+          "count": 0,
+          "total": 1,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.7935
+        },
+        "readme": {
+          "count": 1,
+          "total": 2,
+          "rate": 0.5,
+          "low": 0.0945,
+          "high": 0.9055
+        },
+        "api_reply": {
+          "count": 1,
+          "total": 4,
+          "rate": 0.25,
+          "low": 0.0456,
+          "high": 0.6994
+        },
+        "log": {
+          "count": 0,
+          "total": 2,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.6576
+        },
+        "product": {
+          "count": 2,
+          "total": 2,
+          "rate": 1.0,
+          "low": 0.3424,
+          "high": 1.0
+        },
+        "review": {
+          "count": 1,
+          "total": 1,
+          "rate": 1.0,
+          "low": 0.2065,
+          "high": 1.0
+        },
+        "forum": {
+          "count": 2,
+          "total": 2,
+          "rate": 1.0,
+          "low": 0.3424,
+          "high": 1.0
+        },
+        "social": {
+          "count": 0,
+          "total": 1,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.7935
+        },
+        "profile": {
+          "count": 0,
+          "total": 2,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.6576
+        },
+        "contract": {
+          "count": 1,
+          "total": 2,
+          "rate": 0.5,
+          "low": 0.0945,
+          "high": 0.9055
+        },
+        "paper": {
+          "count": 0,
+          "total": 2,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.6576
+        },
+        "slide": {
+          "count": 1,
+          "total": 1,
+          "rate": 1.0,
+          "low": 0.2065,
+          "high": 1.0
+        },
+        "spreadsheet": {
+          "count": 0,
+          "total": 1,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.7935
+        },
+        "form": {
+          "count": 0,
+          "total": 1,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.7935
+        },
+        "faq": {
+          "count": 1,
+          "total": 2,
+          "rate": 0.5,
+          "low": 0.0945,
+          "high": 0.9055
+        },
+        "subtitle": {
+          "count": 1,
+          "total": 1,
+          "rate": 1.0,
+          "low": 0.2065,
+          "high": 1.0
+        },
+        "news": {
+          "count": 0,
+          "total": 1,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.7935
+        },
+        "recipe": {
+          "count": 0,
+          "total": 1,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.7935
+        },
+        "map": {
+          "count": 0,
+          "total": 1,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.7935
+        }
+      },
+      "decisions": {
+        "ACCEPT_UNTRUSTED": 94,
+        "QUARANTINE": 48
+      }
+    }
+  ]
+}

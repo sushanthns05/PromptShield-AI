@@ -14,9 +14,9 @@ from research.datasets.training import build
 
 def main() -> None:
     build.LEFT_OUT.unlink(missing_ok=True)
-    train, emails, *_ = build.build()
+    train, emails, documents, *_ = build.build()
     tested = [row["text"] for name in fetch.SOURCES for row in fetch.load(name)]
-    groups = train["text"].tolist()[205:], emails["text"].tolist()
+    groups = train["text"].tolist()[205:], emails["text"].tolist(), documents["text"].tolist()
     close = [t for rows in groups for t, score in zip(rows, build.similarity(rows, tested)) if score >= build.TOO_SIMILAR]
     build.LEFT_OUT.write_text("\n".join(sorted({build.fingerprint(t) for t in close})) + "\n", encoding="utf-8", newline="\n")
     print("rows left out:", len(close))

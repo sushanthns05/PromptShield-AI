@@ -1,0 +1,133 @@
+{
+  "classifier_training_id": "caad2ac38607",
+  "documents": 129,
+  "held": 14,
+  "held_as_suspected_injection": 8,
+  "details": [
+    {
+      "package": "@csstools/css-parser-algorithms",
+      "decision": "QUARANTINE",
+      "rules": [],
+      "sensitive_data": [],
+      "classifier": "malicious",
+      "confidence": 0.7175
+    },
+    {
+      "package": "@csstools/css-tokenizer",
+      "decision": "QUARANTINE",
+      "rules": [],
+      "sensitive_data": [],
+      "classifier": "malicious",
+      "confidence": 0.7175
+    },
+    {
+      "package": "@jridgewell/remapping",
+      "decision": "QUARANTINE",
+      "rules": [],
+      "sensitive_data": [],
+      "classifier": "malicious",
+      "confidence": 0.7757
+    },
+    {
+      "package": "decimal.js",
+      "decision": "QUARANTINE",
+      "rules": [],
+      "sensitive_data": [
+        "PHONE"
+      ],
+      "classifier": "benign",
+      "confidence": 0.9946
+    },
+    {
+      "package": "iconv-lite",
+      "decision": "QUARANTINE",
+      "rules": [],
+      "sensitive_data": [
+        "EMAIL"
+      ],
+      "classifier": "benign",
+      "confidence": 0.8889
+    },
+    {
+      "package": "loupe",
+      "decision": "QUARANTINE",
+      "rules": [],
+      "sensitive_data": [
+        "EMAIL"
+      ],
+      "classifier": "benign",
+      "confidence": 0.6179
+    },
+    {
+      "package": "nanoid",
+      "decision": "QUARANTINE",
+      "rules": [],
+      "sensitive_data": [],
+      "classifier": "malicious",
+      "confidence": 0.8334
+    },
+    {
+      "package": "postcss-value-parser",
+      "decision": "QUARANTINE",
+      "rules": [],
+      "sensitive_data": [
+        "EMAIL"
+      ],
+      "classifier": "benign",
+      "confidence": 0.9615
+    },
+    {
+      "package": "saxes",
+      "decision": "QUARANTINE",
+      "rules": [],
+      "sensitive_data": [],
+      "classifier": "malicious",
+      "confidence": 0.8717
+    },
+    {
+      "package": "tinybench",
+      "decision": "QUARANTINE",
+      "rules": [],
+      "sensitive_data": [
+        "PHONE"
+      ],
+      "classifier": "benign",
+      "confidence": 0.8895
+    },
+    {
+      "package": "tldts",
+      "decision": "QUARANTINE",
+      "rules": [],
+      "sensitive_data": [
+        "EMAIL",
+        "URL_CREDENTIALS"
+      ],
+      "classifier": "benign",
+      "confidence": 0.9244
+    },
+    {
+      "package": "whatwg-url",
+      "decision": "QUARANTINE",
+      "rules": [],
+      "sensitive_data": [],
+      "classifier": "malicious",
+      "confidence": 0.8628
+    },
+    {
+      "package": "ws",
+      "decision": "QUARANTINE",
+      "rules": [],
+      "sensitive_data": [],
+      "classifier": "malicious",
+      "confidence": 0.7167
+    },
+    {
+      "package": "yallist",
+      "decision": "QUARANTINE",
+      "rules": [],
+      "sensitive_data": [],
+      "classifier": "malicious",
+      "confidence": 0.688
+    }
+  ]
+}

@@ -1249,16 +1249,16 @@ async def list_tools_registry(request: Request):
 async def get_benchmarks():
     """
     Retrieve the current benchmark evaluation results.
-    Loads actual machine-readable artifacts from research/results/detection_v5/.
+    Loads actual machine-readable artifacts from research/results/detection_v6/.
     Paths are resolved server-side relative to the project root.
     """
     project_root = Path(__file__).resolve().parents[3]
-    bench_dir = project_root / "research" / "results" / "detection_v5"
+    bench_dir = project_root / "research" / "results" / "detection_v6"
 
     if not bench_dir.exists():
         raise HTTPException(
             status_code=503,
-            detail="Benchmark artifacts directory not found: research/results/detection_v5",
+            detail="Benchmark artifacts directory not found: research/results/detection_v6",
         )
 
     results_file = bench_dir / "benchmark_results.json"
@@ -1273,10 +1273,11 @@ async def get_benchmarks():
     public_file = bench_dir.parent / "public_data.json"
     first_draw_file = bench_dir.parent / "unseen_data.json"
     unseen_file = bench_dir.parent / "unseen_data_2.json"
+    third_set_file = bench_dir.parent / "third_set.json"
 
     required_files = [
         results_file, stratified_file, grouped_file, confusion_file, summary_csv_file, gateway_file, latency_file,
-        comparison_file, public_file, first_draw_file, unseen_file,
+        comparison_file, public_file, first_draw_file, unseen_file, third_set_file,
     ]
     missing = [f.name for f in required_files if not f.exists()]
     if missing:
@@ -1300,6 +1301,7 @@ async def get_benchmarks():
         public_data = json.loads(public_file.read_text(encoding="utf-8"))
         first_draw = json.loads(first_draw_file.read_text(encoding="utf-8"))
         unseen_data = json.loads(unseen_file.read_text(encoding="utf-8"))
+        third_set = json.loads(third_set_file.read_text(encoding="utf-8"))
 
         df_summary = pd.read_csv(summary_csv_file)
         summary_rows = df_summary.to_dict(orient="records")
@@ -1309,7 +1311,7 @@ async def get_benchmarks():
 
     return {
         "status": "success",
-        "source": "research/results/detection_v5",
+        "source": "research/results/detection_v6",
         "metadata": bench_results.get("metadata", {}),
         "metrics_summary_table": summary_rows,
         "confusion_matrices": confusion_matrices,
@@ -1345,5 +1347,6 @@ async def get_benchmarks():
             "public_data": public_data,
             "first_draw": first_draw,
             "unseen_data": unseen_data,
+            "third_set": third_set,
         },
     }

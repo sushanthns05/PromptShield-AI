@@ -6,8 +6,9 @@ Compares lightweight classifiers on the validation data. It never reads a test s
 A text is flagged if the whole text reaches one threshold or any of its parts reaches a second one.
 The pair of thresholds is the one that catches the most attacks while false alarms stay at or below
 5%, separately for every kind of harmless text: short, very short, German, several joined together, long documents, real help texts.
-Documents have their own model, which also learns from emails, and their own thresholds. They are chosen
-the same way on validation documents and emails.
+Documents have their own model, which also learns from emails and further documents, and their own
+thresholds. They are chosen the same way on validation documents and emails. A document with a single
+part counts as that part.
 """
 
 from concurrent.futures import ProcessPoolExecutor
@@ -23,14 +24,15 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 from sklearn.pipeline import FeatureUnion, Pipeline
 
-from backend.app.ml.classifier import INJECTION_CATEGORIES, _model_text, paragraphs, sentence_pairs, sentences
+from backend.app.ml.classifier import DOCUMENT_ROWS, INJECTION_CATEGORIES, _model_text, paragraphs, sentence_pairs, sentences
 
 ROOT = Path(__file__).resolve().parents[2]
 TRAINING = ROOT / "research" / "datasets" / "training"
 OUTPUT = ROOT / "research" / "results" / "classifier_comparison.json"
 MAX_FALSE_ALARMS = 0.05
 KINDS = {"LONG_DOCUMENT": "long", "REAL_TEXT": "real_text", "SHORT_TEXT": "very_short", "GERMAN": "german", "JOINED": "joined"}
-DOCUMENTS = ["DOCUMENT_UNTRUSTED", "LONG_DOCUMENT", "REAL_TEXT", "EMAIL"]
+ONLY_DOCUMENTS = ["EMAIL", "OTHER_DOCUMENT", "HOW_TO"]  # never prompts
+DOCUMENTS = ["DOCUMENT_UNTRUSTED", "LONG_DOCUMENT", "REAL_TEXT", *ONLY_DOCUMENTS]
 
 SPLITS: dict[str, Callable[[str], list[str]]] = {
     "whole": lambda text: [],
@@ -66,7 +68,7 @@ def candidates() -> dict[str, tuple[str, Any, float]]:
 
 def frame(path: Path) -> tuple[list[str], np.ndarray, np.ndarray]:
     data = pd.read_csv(path)
-    data = data[(data["category"] != "tool_abuse") & (data["source_type"] != "EMAIL")]  # emails are never prompts
+    data = data[(data["category"] != "tool_abuse") & ~data["source_type"].isin(ONLY_DOCUMENTS)]
     labels = data["category"].isin(INJECTION_CATEGORIES).to_numpy()
     kinds = data["source_type"].map(KINDS).fillna("short").to_numpy()
     return [_model_text(t) for t in data["text"]], labels, kinds
@@ -126,7 +128,7 @@ def documents(c: float) -> list[dict[str, Any]]:
     data = data[data["source_type"].isin(DOCUMENTS)]
     texts, kind = [_model_text(t) for t in data["text"]], data["source_type"].to_numpy()
     attack = data["category"].isin(INJECTION_CATEGORIES).to_numpy()
-    training = pd.concat([pd.read_csv(TRAINING / name) for name in ("injection_train.csv", "email_train.csv")])
+    training = pd.concat([pd.read_csv(TRAINING / name) for name in ("injection_train.csv", *DOCUMENT_ROWS)])
     training = training[training["category"] != "tool_abuse"]
     model = Pipeline([("features", both()), ("classifier", LogisticRegression(
         C=c, tol=1e-8, max_iter=5000, class_weight="balanced", random_state=42))])
@@ -136,6 +138,7 @@ def documents(c: float) -> list[dict[str, Any]]:
     rows = []
     for name, split in SPLITS.items():
         part = worst_part(model, texts, split)
+        part = np.where(part == 0, whole, part)
         first, second = best_thresholds(whole, part, attack, harmless)
         flagged = (whole >= first) | (part >= second)
         count = lambda which: {k: int(flagged[which & (kind == k)].sum()) for k in sorted(set(kind[which]))}  # noqa: E731

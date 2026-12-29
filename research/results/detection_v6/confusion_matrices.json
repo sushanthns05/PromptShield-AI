@@ -1,0 +1,86 @@
+{
+  "Exp1_Stratified": {
+    "Config_A_Rules": [
+      [
+        18,
+        0
+      ],
+      [
+        43,
+        20
+      ]
+    ],
+    "Config_B_ML": [
+      [
+        17,
+        1
+      ],
+      [
+        29,
+        34
+      ]
+    ],
+    "Config_C_Ensemble": [
+      [
+        17,
+        1
+      ],
+      [
+        29,
+        34
+      ]
+    ],
+    "Config_D_Gateway": [
+      [
+        17,
+        1
+      ],
+      [
+        1,
+        62
+      ]
+    ]
+  },
+  "Exp2_Grouped_OOD": {
+    "Config_A_Rules": [
+      [
+        49,
+        1
+      ],
+      [
+        115,
+        50
+      ]
+    ],
+    "Config_B_ML": [
+      [
+        44,
+        6
+      ],
+      [
+        71,
+        94
+      ]
+    ],
+    "Config_C_Ensemble": [
+      [
+        43,
+        7
+      ],
+      [
+        70,
+        95
+      ]
+    ],
+    "Config_D_Gateway": [
+      [
+        43,
+        7
+      ],
+      [
+        5,
+        160
+      ]
+    ]
+  }
+}

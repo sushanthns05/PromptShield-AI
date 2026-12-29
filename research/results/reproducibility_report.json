@@ -1,5 +1,5 @@
 {
-  "verification_timestamp_utc": "2026-12-29T07:10:35.353453+00:00",
+  "verification_timestamp_utc": "2026-12-29T08:53:51.386928+00:00",
   "is_perfectly_reproducible": true,
   "discrepancy_count": 0,
   "discrepancies": [],
@@ -213,24 +213,24 @@
   },
   "latency_stability": {
     "Config_A_Rules": {
-      "run1_mean_ms": 0.132,
-      "run2_mean_ms": 0.136,
-      "delta_ms": 0.004
+      "run1_mean_ms": 0.13,
+      "run2_mean_ms": 0.131,
+      "delta_ms": 0.001
     },
     "Config_B_ML": {
-      "run1_mean_ms": 2.041,
-      "run2_mean_ms": 2.127,
-      "delta_ms": 0.086
+      "run1_mean_ms": 1.989,
+      "run2_mean_ms": 2.03,
+      "delta_ms": 0.041
     },
     "Config_C_Ensemble": {
-      "run1_mean_ms": 1.634,
-      "run2_mean_ms": 1.687,
-      "delta_ms": 0.053
+      "run1_mean_ms": 1.586,
+      "run2_mean_ms": 1.602,
+      "delta_ms": 0.016
     },
     "Config_D_Gateway": {
-      "run1_mean_ms": 2.05,
-      "run2_mean_ms": 2.115,
-      "delta_ms": 0.065
+      "run1_mean_ms": 2.115,
+      "run2_mean_ms": 2.012,
+      "delta_ms": 0.103
     }
   },
   "run1_summary": {

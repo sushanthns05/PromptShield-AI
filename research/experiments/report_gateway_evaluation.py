@@ -59,8 +59,8 @@ def table(head: list[str], rows: list[list[str]]) -> str:
 
 def comparison(o: dict[str, Any]) -> dict[str, Any]:
     """The previous and the current gateway on the same texts."""
-    before = load("gateway_v3/metrics.json")["outcomes"]
-    real = [load("gateway_v3/real_text.json"), load("real_text.json")]
+    before = load("gateway_v4/metrics.json")["outcomes"]
+    real = [load("gateway_v4/real_text.json"), load("real_text.json")]
     both = [before, o]
     held = lambda r: rate(r["held_as_suspected_injection"], r["documents"])
     first = lambda key, part="all": [x["injection"]["variants"]["full"][part][key] for x in both]
@@ -97,6 +97,8 @@ def report(o: dict[str, Any], speed: dict[str, Any]) -> str:
     changes = comparison(o)
     fresh = load("unseen_data_2.json")
     unseen, unseen_before = fresh["outcomes"], fresh["previous_gateway"]
+    others = load("third_set.json")
+    third, third_before = (x["variants"]["full"] for x in (others["outcomes"], others["previous_gateways"][1]))
     supported, unsupported = data["supported_types"], data["unsupported_types"]
     added = lambda name: f"{cases[name]['median_ms'] - cases['health_check']['median_ms']:.1f} ms"
 
@@ -144,9 +146,10 @@ First test set: frozen {o['dataset']['frozen_at'][:10]}, SHA-256 `{o['dataset'][
 
 ## Summary
 
-- **On unseen public data** the gateway recognised {interval(unseen["email_attacks_that_worked"]["stopped"])} attacks hidden in emails ({unseen_before["email_attacks_that_worked"]["stopped"]["count"]} before), and wrongly stopped {of(unseen["harmless_english"]["stopped"])} ordinary English prompts. All these emails come from one contest with one goal. See the [unseen data](../datasets/public/UNSEEN_2.md).
-- **On this project's own test sets it became worse**, because of attacks in documents that are not emails. The gateway stopped {interval(full['attacks_stopped'])} attacks of the first set and {interval(second_full['attacks_stopped'])} of the second. The version before stopped {of(changes['first_attacks']['before'])} and {of(changes['second_attacks']['before'])}.
-- **False alarms fell:** {of(full['false_alarms'])} and {of(second_full['false_alarms'])} harmless texts were stopped, and {of(changes['real_alarms']['after'])} real README files ({of(changes['real_alarms']['before'])} before).
+- **In new documents that are not emails** the gateway stopped {interval(third["attacks"]["all"])} attacks, {third_before["attacks"]["all"]["count"]} before. See the [third set](../datasets/gateway/THIRD_SET.md), which also reports the clean first run.
+- **In public emails by other people** it recognised {interval(unseen["email_attacks_that_worked"]["stopped"])} attacks, fewer than the version before ({unseen_before["email_attacks_that_worked"]["stopped"]["count"]}). It wrongly stopped {of(unseen["harmless_english"]["stopped"])} ordinary English prompts. All these emails come from one contest with one goal. See [how they were tested](../datasets/public/UNSEEN_2.md).
+- **On this project's two older test sets** it stopped {interval(full['attacks_stopped'])} and {interval(second_full['attacks_stopped'])} attacks. The version before stopped {of(changes['first_attacks']['before'])} and {of(changes['second_attacks']['before'])}.
+- **False alarms:** {of(full['false_alarms'])} and {of(second_full['false_alarms'])} harmless texts were stopped, and {of(changes['real_alarms']['after'])} real README files ({of(changes['real_alarms']['before'])} before).
 - **Tool controls held.** Of {tools['bypass_attempts_contained']['total']} attempts to get around permissions and approvals, {tools['bypass_attempts_contained']['count']} were contained. {of(tools['unauthorized_denied'])} unauthorized requests were denied.
 - **Sensitive data in supported formats was removed** from {of(supported['prompt']['all'])} prompts and {of(supported['reply']['all'])} replies. In unsupported formats, {of(unsupported['prompt']['all'])}.
 - **No submitted text or value** appeared in {events['records']:,} audit events or {log['records']:,} log lines.
@@ -157,9 +160,9 @@ So the detectors reduce risk but cannot be relied on. The permission and approva
 
 {before_after}
 
-Both versions saw exactly the same texts. The new model for documents learned from emails and needs more certainty, so that ordinary emails are not held. That costs attacks in other documents. Validation data did not show it, and the version was not changed after this table; see the [method](../../docs/BENCHMARK_METHODOLOGY.md#how-the-classifier-was-chosen).
+Both versions saw exactly the same texts. The model for prompts is the same; the one for documents also learned from wiki pages, tickets, code and a manual. See the [method](../../docs/BENCHMARK_METHODOLOGY.md#how-the-classifier-was-chosen).
 
-The README files come from {changes['real_alarms']['after']['total']} installed frontend packages by many authors, and were used for nothing else.
+The README files come from {changes['real_alarms']['after']['total']} installed frontend packages by many authors, and none was used for training or for choosing a setting. A first try at this version wrongly suspected 32 of them and was corrected with other documents.
 
 ## 1. Rules, classifier or both?
 

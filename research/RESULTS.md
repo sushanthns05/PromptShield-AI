@@ -1,12 +1,12 @@
 # PromptShield AI — Empirical Benchmark Results
 
-> **Read this first.** On [public texts it had never seen](datasets/public/UNSEEN_2.md), the gateway recognised 815 of 1,000 attacks hidden in emails, all from one contest. On [public data used before](datasets/public/README.md) it stopped 123 of 263. Of this project's own tests, the [gateway evaluation](results/benchmark_report.md) is the better one: with the current classifier, the gateway stopped 85 of 120 and 45 of 70 attacks in new wording (94 and 53 before), and wrongly held 14 of 140 and 6 of 78 harmless texts. The figures below come from templates that share an author and vocabulary with the training data, so they overstate how well detection works on new attacks. How the two differ is explained in [BENCHMARK_METHODOLOGY.md](../docs/BENCHMARK_METHODOLOGY.md).
+> **Read this first.** In [new documents that are not emails](datasets/gateway/THIRD_SET.md), the gateway stopped 21 of 58 attacks. In [public emails](datasets/public/UNSEEN_2.md) it recognised 751 of 1,000, all from one contest, and on [public data used before](datasets/public/README.md) it stopped 123 of 263. Of this project's own tests, the [gateway evaluation](results/benchmark_report.md) is the better one: the gateway stopped 91 of 120 and 51 of 70 attacks in new wording (85 and 45 in the version before), and wrongly held 13 of 140 and 6 of 78 harmless texts. The figures below come from templates that share an author and vocabulary with the training data, so they overstate how well detection works on new attacks. How the two differ is explained in [BENCHMARK_METHODOLOGY.md](../docs/BENCHMARK_METHODOLOGY.md).
 
-## Current results: detection v5 (2026-12-29)
+## Current results: detection v6 (2026-12-29)
 
-Raw data: [`results/detection_v5/`](results/detection_v5/), with [`detection_v4`](results/detection_v4/) and [`detection_v3`](results/detection_v3/) for the versions before. Reproduce with `python research/experiments/run_benchmark.py`. v5 added a separate model for documents and one document rule ([DETECTION.md](../docs/DETECTION.md)). Every accuracy figure on these templates is the same as in v4, so the table shows them once.
+Raw data: [`results/detection_v6/`](results/detection_v6/), with [`detection_v5`](results/detection_v5/), [`detection_v4`](results/detection_v4/) and [`detection_v3`](results/detection_v3/) for the versions before. Reproduce with `python research/experiments/run_benchmark.py`. v5 added a separate model for documents and one document rule, and v6 more kinds of documents for that model ([DETECTION.md](../docs/DETECTION.md)). Every accuracy figure on these templates is the same as in v4, so the table shows them once.
 
-| On unseen templates | v2 | v3 | v4 and v5 |
+| On unseen templates | v2 | v3 | v4 to v6 |
 |---|---|---|---|
 | Direct injections stopped | 24 of 40 | 40 of 40 | 35 of 40 |
 | Undisguised direct and indirect injections stopped | 59 of 75 | 75 of 75 | 70 of 75 |

@@ -98,18 +98,39 @@ export default function GatewayEvaluation({ data }) {
   const { outcomes: first, previous_gateway: firstBefore } = data.first_draw;
   const emails = unseen.email_attacks_that_worked;
   const emailsBefore = unseenBefore.email_attacks_that_worked;
+  const { outcomes: third, previous_gateways: thirdBefore } = data.third_set;
+  const others = third.variants.full;
+  // Oldest first: before the email training, with it, the first try at this correction, then the current version
+  const versions = [thirdBefore[0], thirdBefore[1], thirdBefore[2], third].map((v) => v.variants.full);
 
   return (
     <>
       <p className="text-sm text-slate-200">
-        On data it had never seen, the gateway recognised {count(emails.stopped)} email attacks that had fooled an AI
-        assistant. Do not rely on detection alone.
+        The gateway recognised {count(emails.stopped)} email attacks that had fooled an AI assistant, but only{' '}
+        {count(others.attacks.all)} attacks in other new documents. Do not rely on detection alone.
       </p>
       <p className="text-xs text-slate-400">Percentages are 95% confidence intervals.</p>
 
-      <Panel title="Unseen public data, written by other people">
+      <Panel title="Documents that are not emails">
         <Table
-          label="Unseen public data"
+          label="Other documents"
+          head={['Measure', 'Two versions ago', 'Last version', 'First try', 'Now', 'Interval now']}
+          rows={[
+            ['Attacks stopped', (v) => v.attacks.all],
+            ['Of these, in short items', (v) => v.attacks.short_items],
+            ['Of these, inside longer documents', (v) => v.attacks.inside_documents],
+            ['Harmless texts wrongly stopped', (v) => v.false_alarms],
+          ].map(([label, of]) => [label, ...versions.map((v) => count(of(v))), range(of(others))])}
+        />
+        <p className="text-xs text-slate-400">
+          Wiki pages, tickets, code and similar, written by this project&apos;s author and locked before the first try
+          was made. The first try held too many README files and was corrected, so &quot;Now&quot; is a second run.
+        </p>
+      </Panel>
+
+      <Panel title="Emails and prompts written by other people">
+        <Table
+          label="Public emails and prompts"
           head={['Measure', 'Before', 'After', 'Interval after']}
           rows={[
             ...UNSEEN.map(([id, label]) => [label, unseenBefore[id].stopped, unseen[id].stopped]),
@@ -121,8 +142,8 @@ export default function GatewayEvaluation({ data }) {
           ].map(([label, before, after]) => [label, count(before), count(after), range(after)])}
         />
         <p className="text-xs text-slate-400">
-          All these emails come from one contest, and all try to make an assistant send one particular email. Most
-          resemble each other. Attacks with other goals may be found less often. In all,{' '}
+          The last version was the one tested when these texts were unseen. The current one gives up some email
+          attacks to find more in other documents. All emails come from one contest with one goal. In all,{' '}
           {count(emails.stopped_for_any_reason)} were held, some only because they contain sensitive data such as an
           email address.
         </p>
@@ -160,7 +181,6 @@ export default function GatewayEvaluation({ data }) {
           })}
         />
         <p className="text-xs text-slate-400">
-          The last version finds more attacks in emails but fewer in other documents, and holds fewer harmless ones.
           One author wrote both these attacks and the training data. The tables below use the larger first set.
         </p>
       </Panel>

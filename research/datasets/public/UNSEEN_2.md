@@ -18,7 +18,7 @@ Before the run (2026-12-29 12:31) the finished version was recorded as classifie
 
 ## Result
 
-The full figures are in [`unseen_data_2.json`](../../results/unseen_data_2.json). The version was not changed after the run.
+The full figures are in [`gateway_v4/unseen_data_2.json`](../../results/gateway_v4/unseen_data_2.json). The version was not changed after the run.
 
 | New texts | Previous gateway (`ee4f1ee`) | New gateway |
 |---|---|---|
@@ -40,7 +40,11 @@ Prompts give the same figures because they are judged by the same model as befor
 - **The gain comes from the classifier.** Alone it recognises 810. The rules alone recognise 109, against 32 before, because of the new rule for forged chat markers.
 - **By length:** 54 of 88 emails under 300 characters, 322 of 387 up to 1,000, and 439 of 525 longer ones.
 
-**What got worse.** On [this project's own test sets](../../results/benchmark_report.md), attacks inside documents that are mostly not emails were stopped less often: 27 instead of 36 of 50, and 10 instead of 18 of 26. Validation data had not shown this. Real README files wrongly suspected fell from 28 to 8 of 129.
+**What got worse.** On [this project's own test sets](../../results/gateway_v4/benchmark_report.md), attacks inside documents that are mostly not emails were stopped less often: 27 instead of 36 of 50, and 10 instead of 18 of 26. Validation data had not shown this. Real README files wrongly suspected fell from 28 to 8 of 129.
+
+## Later versions
+
+The next version, `5f09d6d687f1`, was built to find more attacks in [other documents](../gateway/THIRD_SET.md). It was run on the same emails to see what that costs. They are no longer unseen, although nobody read them and no setting was chosen from them: 751 of 1,000 attacks that worked were recognised (72% to 78%), 31 of the 46 unlike the first test, and 599 of 1,000 other submissions. On the texts of the first test it was 714 of 1,000, and still 0 of 160 harmless emails. Prompts gave the same figures. The details are in [`unseen_data_2.json`](../../results/unseen_data_2.json).
 
 ## What this test cannot show
 

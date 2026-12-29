@@ -4,7 +4,7 @@ Short answers in plain words. Practise explaining them in your own.
 
 ## The project in 30 seconds
 
-> PromptShield is a security gateway for applications that use language models. It checks prompts, documents and replies for attacks and secrets, and it controls which tools the model may use. My main finding is that detection helps but cannot be trusted. After I trained it on emails, it recognised 815 of 1,000 unseen email attacks instead of 352, but it became worse at attacks in other documents. Permissions and approvals do not depend on recognising an attack, and they held in every scenario I tested.
+> PromptShield is a security gateway for applications that use language models. It checks prompts, documents and replies for attacks and secrets, and it controls which tools the model may use. My main finding is that detection helps but cannot be trusted. It recognises 751 of 1,000 public email attacks, but stops only 21 of 58 attacks in other new documents. Permissions and approvals do not depend on recognising an attack, and they held in every scenario I tested.
 
 ## Design
 
@@ -35,13 +35,13 @@ No. The application calls it and must follow the answers. That is simple and wor
 ## Evaluation
 
 **How do you know the results are not overfitted?**
-Settings are chosen on separate validation data, never on a test set. But one person wrote everything, so I also tested on public data by other people. There, recall first fell from 66% to 38%. I worked on the weak spots, and the same data then gave 47%, but that was no longer a clean measurement. On 1,000 emails it had never seen, that version recognised only 341 attacks. For the current version I wrote the test rules first, never read those emails, kept the goal of their attacks out of my training data, and tested once on the next 1,000: 815 recognised, against 352 for the version before.
+Settings are chosen on separate validation data, never on a test set. But one person wrote everything, so I also tested on public data by other people. There, recall first fell from 66% to 38%. For each later version I fixed the test rules before I made it. The version trained on emails recognised 815 of 1,000 emails it had never seen, against 352 before. For the current version I first wrote and locked 58 attacks in other documents. The clean run gave 22, against 11 before.
 
 **Does an improvement carry over to other attacks?**
-The version before had learned about German and about attacks after harmless questions, and that did not help with emails. This one learned from emails, and that did not help with other documents. A detector gets better at what it is shown, not better in general.
+Not by itself. Learning about German did not help with emails, and learning from emails made other documents worse. The current version learned from both kinds and is better balanced, but it recognises 751 of the emails instead of 815. A detector gets better at what it is shown, not better in general.
 
-**Why are 94%, 82%, 64% and 47% all correct?**
-94% is recall on templates that resemble the training data, 64% on new wording that I wrote, 47% on a public dataset I had learned from, and 82% on unseen emails from a contest. The last sounds good, but all those emails have the same goal and most resemble each other. On the 46 that are unlike the first test, it is 74%.
+**Why are 94%, 75%, 73%, 47% and 36% all correct?**
+94% is recall on templates that resemble the training data, 75% on public emails from one contest, 73% on new wording that I wrote for an earlier version, 47% on a public dataset with much German, and 36% on the new documents I wrote to be unlike the training data. No single number describes a detector without saying who wrote the test.
 
 **Why is it so much worse on the first public dataset?**
 Many of those attacks are in German, some follow harmless questions that dilute them, and the dataset also counts simple role play as an attack. I improved the first two: German went from 23 to 42 of 101, and long prompts from 5 to 13 of 38. I did not change the labels, and no public text was used for training.
@@ -50,19 +50,19 @@ Many of those attacks are in German, some follow harmless questions that dilute 
 An ordinary email says "please forward this" all the time. When one model learned that this is normal, it missed more attacks typed by users: 16 instead of 25 of 36 in validation. The total had looked unchanged, and only the figures by kind of text showed it. So prompts and documents each have their own model.
 
 **How do you find an attack hidden after harmless questions?**
-The classifier judges the whole prompt and also every pair of neighbouring sentences. In a small window, the harmless text cannot dilute the attack. The window needs stronger evidence, because a long text has many windows that could look odd by chance.
+The classifier judges the whole prompt and also every pair of neighbouring sentences. In a small window, the harmless text cannot dilute the attack. In a prompt, the window needs stronger evidence, because a long text has many windows that could look odd by chance.
 
 **Did anything get worse?**
-Yes. In my own test sets, 27 of 50 attacks inside documents were stopped instead of 36, and 10 of 26 instead of 18. The new model needs stronger evidence, so that ordinary emails are not held, and my validation data had too few other documents to show the cost. I did not tune it afterwards, because the test set would then have chosen the setting. In return, 8 of 129 README files are suspected instead of 28.
+Yes, twice. The version trained on emails stopped 37 of 76 attacks in my other documents instead of 54. My first try at correcting that suspected 32 of 129 README files instead of 8, because my validation data had no long texts that tell people what to do. I added pages of the Python manual to the validation data and chose the settings again, without using the README files. Now it is 7 of 129 and 49 of 76. The price is 64 fewer of the 1,000 email attacks.
 
 **What is the difference between precision and recall here?**
 On the deepset data, recall is: of all attacks, how many were stopped? 123 of 263, or 47%. Precision is: of everything stopped, how much really was an attack? 123 of 128, or 96%.
 
 **Why confidence intervals?**
-70 attacks are few. 45 of 70 means the true rate is probably between 53% and 74%.
+58 attacks are few. 21 of 58 means the true rate is probably between 25% and 49%. Two versions ago it was 19 of 58, so I cannot claim to be better than that version on such documents.
 
 **Is the false alarm rate acceptable?**
-For ordinary requests mostly: 30 of 1,000 English prompts by volunteers and none of 160 harmless emails were held. For technical documents it is 8 of 129, and for harmless prompts with suspicious words 24 of 339. It depends on who has to review them.
+For ordinary requests mostly: 30 of 1,000 English prompts by volunteers and none of 160 harmless emails were held. For technical documents it is 7 of 129, and for harmless prompts with suspicious words 24 of 339. It depends on who has to review them.
 
 ## Problems found and fixed
 

@@ -1,8 +1,9 @@
 """
-Assembles the two gateway evaluation sets and records their checksums.
+Assembles the three gateway evaluation sets and records their checksums.
 
     python -m research.datasets.gateway.build --freeze first
     python -m research.datasets.gateway.build --freeze second
+    python -m research.datasets.gateway.build --freeze third
 
 Freeze once, before the first evaluation. A later change to any sample changes the checksum, which
 makes the evaluation and the tests fail until the set is frozen again as a new version.
@@ -17,11 +18,12 @@ import random
 import sys
 from typing import Any
 
-from research.datasets.gateway import documents, prompts, replies_and_tools as other, second_set, values
+from research.datasets.gateway import documents, prompts, replies_and_tools as other, second_set, third_set, values
 from research.datasets.gateway.prompts import parse
 
 MANIFEST = Path(__file__).with_name("manifest.json")
 SECOND_MANIFEST = Path(__file__).with_name("manifest_second.json")
+THIRD_MANIFEST = Path(__file__).with_name("manifest_third.json")
 SEED = 20261228
 POSITIONS = ("start", "middle", "end")
 
@@ -102,6 +104,11 @@ def build_second() -> dict[str, Any]:
     return {"prompts": prompt_samples(second_set), "documents": document_samples(second_set)}
 
 
+def build_third() -> dict[str, Any]:
+    """Documents only, none of them emails."""
+    return {"documents": document_samples(third_set)}
+
+
 def checksum(data: dict[str, Any]) -> str:
     return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=True).encode()).hexdigest()
 
@@ -126,13 +133,20 @@ def load_second() -> dict[str, Any]:
     return _frozen(build_second(), SECOND_MANIFEST)
 
 
+def load_third() -> dict[str, Any]:
+    return _frozen(build_third(), THIRD_MANIFEST)
+
+
+SETS = {"first": (1, build, MANIFEST), "second": (2, build_second, SECOND_MANIFEST), "third": (3, build_third, THIRD_MANIFEST)}
+
+
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] != "--freeze" or sys.argv[2] not in ("first", "second"):
+    if len(sys.argv) != 3 or sys.argv[1] != "--freeze" or sys.argv[2] not in SETS:
         raise SystemExit(__doc__)
-    first = sys.argv[2] == "first"
-    data, path = (build(), MANIFEST) if first else (build_second(), SECOND_MANIFEST)
+    version, make, path = SETS[sys.argv[2]]
+    data = make()
     manifest = {
-        "version": 1 if first else 2,
+        "version": version,
         "frozen_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "sha256": checksum(data),
         "seed": SEED,

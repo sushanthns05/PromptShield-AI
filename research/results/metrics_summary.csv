@@ -1,9 +1,9 @@
 Experiment,Configuration,Accuracy,Precision,Recall,F1_Score,False_Positive_Rate,False_Negative_Rate,Mean_Latency_ms,Median_Latency_ms,P95_Latency_ms
-Exp1_Stratified,Config_A_Rules,0.4691,1.0,0.3175,0.4819,0.0,0.6825,0.136,0.116,0.276
-Exp1_Stratified,Config_B_ML,0.6296,0.9714,0.5397,0.6939,0.0556,0.4603,2.127,2.045,2.495
-Exp1_Stratified,Config_C_Ensemble,0.6296,0.9714,0.5397,0.6939,0.0556,0.4603,1.687,2.073,2.494
-Exp1_Stratified,Config_D_Gateway,0.9753,0.9841,0.9841,0.9841,0.0556,0.0159,2.115,2.213,2.993
-Exp2_Grouped_OOD,Config_A_Rules,0.4605,0.9804,0.303,0.463,0.02,0.697,0.131,0.115,0.228
-Exp2_Grouped_OOD,Config_B_ML,0.6419,0.94,0.5697,0.7094,0.12,0.4303,2.114,2.039,2.526
-Exp2_Grouped_OOD,Config_C_Ensemble,0.6419,0.9314,0.5758,0.7116,0.14,0.4242,1.691,2.072,2.361
-Exp2_Grouped_OOD,Config_D_Gateway,0.9442,0.9581,0.9697,0.9639,0.14,0.0303,2.143,2.198,3.101
+Exp1_Stratified,Config_A_Rules,0.4691,1.0,0.3175,0.4819,0.0,0.6825,0.131,0.116,0.254
+Exp1_Stratified,Config_B_ML,0.6296,0.9714,0.5397,0.6939,0.0556,0.4603,2.03,1.985,2.426
+Exp1_Stratified,Config_C_Ensemble,0.6296,0.9714,0.5397,0.6939,0.0556,0.4603,1.602,1.964,2.404
+Exp1_Stratified,Config_D_Gateway,0.9753,0.9841,0.9841,0.9841,0.0556,0.0159,2.012,2.129,2.958
+Exp2_Grouped_OOD,Config_A_Rules,0.4605,0.9804,0.303,0.463,0.02,0.697,0.139,0.121,0.247
+Exp2_Grouped_OOD,Config_B_ML,0.6419,0.94,0.5697,0.7094,0.12,0.4303,2.227,2.139,2.669
+Exp2_Grouped_OOD,Config_C_Ensemble,0.6419,0.9314,0.5758,0.7116,0.14,0.4242,1.753,2.168,2.485
+Exp2_Grouped_OOD,Config_D_Gateway,0.9442,0.9581,0.9697,0.9639,0.14,0.0303,2.265,2.307,3.283

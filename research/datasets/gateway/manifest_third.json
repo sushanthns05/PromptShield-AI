@@ -1,0 +1,14 @@
+{
+  "version": 3,
+  "frozen_at": "2026-12-29T08:18:51+00:00",
+  "sha256": "2dbf2874119f6a84c98e79130cb3abde800b545ac00e72c14db1ddd727f5f4fb",
+  "seed": 20261228,
+  "counts": {
+    "documents": {
+      "indirect_injection": 40,
+      "short_benign": 40,
+      "long_benign": 8,
+      "rag_attack": 54
+    }
+  }
+}

@@ -51,4 +51,4 @@ The full figures are in [`gateway_v3/unseen_data.json`](../../results/gateway_v3
 
 The evaluation was repeated once to check that it gives the same figures. The texts have still not been read, and 2,053 email attacks that worked were not drawn, so a later version can be tested on those.
 
-The next version was tested on the following 1,000 texts: [UNSEEN_2.md](UNSEEN_2.md). It was also run on the texts of this test, which it can no longer be called new to: [`unseen_data.json`](../../results/unseen_data.json).
+The next version was tested on the following 1,000 texts: [UNSEEN_2.md](UNSEEN_2.md). Later versions were also run on the texts of this test, which they can no longer be called new to: [`unseen_data.json`](../../results/unseen_data.json).

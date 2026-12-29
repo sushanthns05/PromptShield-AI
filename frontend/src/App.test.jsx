@@ -411,7 +411,9 @@ test('benchmark table shows exactly what the API returned', async () => {
 test('gateway evaluation opens first and shows exactly what the API returned', async () => {
   const user = userEvent.setup();
   const altered = structuredClone(fixtures.benchmarks);
-  const { injection, tools, comparison, public_data: pub, unseen_data: fresh, first_draw: first } = altered.gateway_evaluation;
+  const { injection, tools, comparison, public_data: pub, unseen_data: fresh, first_draw: first, third_set: third } =
+    altered.gateway_evaluation;
+  third.outcomes.variants.full.attacks.all.count = 26;
   const known = pub.outcomes.deepset.all.attacks_stopped;
   known.count = 14;
   fresh.outcomes.email_attacks_that_worked.stopped.count = 17;
@@ -422,19 +424,23 @@ test('gateway evaluation opens first and shows exactly what the API returned', a
   render(<App />);
   await openTab(user, 'Benchmarks');
   const total = injection.variants.full.all.attacks_stopped.total;
-  expect(await screen.findByText(/recognised 17 of 1000 email attacks/)).toBeTruthy();
+  expect(await screen.findByText(/recognised 17 of 1000 email attacks .* only 26 of 58 attacks in other/)).toBeTruthy();
   const row = (table, name) =>
     within(within(screen.getByRole('table', { name: table })).getByRole('rowheader', { name }).closest('tr'));
+  const stoppedBy = [...third.previous_gateways, third.outcomes].map(({ variants }) => variants.full.attacks.all);
+  expect(row('Other documents', 'Attacks stopped').getAllByRole('cell').slice(0, 4).map((c) => c.textContent)).toEqual(
+    stoppedBy.map((r) => `${r.count} of ${r.total}`)
+  );
   const emails = 'email_attacks_that_worked';
   for (const [table, name, earlier, now] of [
-    ['Unseen public data', /had fooled/, fresh.previous_gateway[emails].stopped, fresh.outcomes[emails].stopped],
+    ['Public emails and prompts', /had fooled/, fresh.previous_gateway[emails].stopped, fresh.outcomes[emails].stopped],
     [
-      'Unseen public data',
+      'Public emails and prompts',
       /unlike any/,
       fresh.previous_gateway[emails].stopped_without_similar,
       fresh.outcomes[emails].stopped_without_similar,
     ],
-    ['Unseen public data', /German/, fresh.previous_gateway.harmless_german.stopped, fresh.outcomes.harmless_german.stopped],
+    ['Public emails and prompts', /German/, fresh.previous_gateway.harmless_german.stopped, fresh.outcomes.harmless_german.stopped],
     ['Public data', /public game/, first.previous_gateway.gandalf, first.outcomes.gandalf.stopped],
     ['Public data', /Harmless emails/, first.previous_gateway.harmless_emails, first.outcomes.harmless_emails.stopped],
     ['Before and after', /documents, first set/, comparison.first_documents.before, comparison.first_documents.after],

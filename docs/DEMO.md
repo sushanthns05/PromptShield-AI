@@ -74,11 +74,11 @@ Tab `ari`: **Audit Events**. *"Every decision is here, but no prompt, document o
 
 **Benchmarks**.
 
-> I tested on public texts that the gateway had never seen. Of 1,000 emails with a hidden attack that had fooled a real AI assistant, it recognised 815; the version before found 352. None of 160 harmless emails was held, and 3 to 4 percent of ordinary prompts were. But all these emails come from one contest with one goal, and on my own documents that are not emails it became worse: 10 of 26 attacks instead of 18. On a public dataset I had already learned from, it stops 123 of 263, or 47 percent, and on wording similar to the training data 94 percent. So the same detector can look excellent or weak, depending on who writes the test. Unauthorized tool requests: 34 of 34 denied, and 22 of 22 attempts to get around approvals failed.
+> The weakest point is attacks hidden in documents. I wrote and locked 58 new ones, in wiki pages, tickets and code, before I made this version, and it stops 21 of 58. The version before stopped 11. Of 1,000 public emails with a hidden attack that had fooled a real AI assistant, it recognises 751, but all of them come from one contest with one goal. None of 160 harmless emails was held, and 3 to 4 percent of ordinary prompts were. On a public dataset I had already learned from, it stops 123 of 263, or 47 percent, and on wording similar to the training data 94 percent. So the same detector can look excellent or weak, depending on who writes the test. Unauthorized tool requests: 34 of 34 denied, and 22 of 22 attempts to get around approvals failed.
 
 ### 9. Limits and next steps (30 seconds)
 
-> The detector misses one in five of these email attacks and more than half of the attacks in my other documents. No real model was attached. The next step is to recover the attacks in other documents. This is a research prototype, not a finished security product.
+> The detector misses one in four of these email attacks and most of the attacks in other new documents. No real model was attached. The next step is to attach one and measure how often attacks succeed with and without the gateway. This is a research prototype, not a finished security product.
 
 ## Short version (2 minutes)
 

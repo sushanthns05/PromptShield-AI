@@ -1,0 +1,558 @@
+{
+  "evaluated_at": "2026-12-29T07:07:55+00:00",
+  "outcomes": {
+    "classifier_training_id": "caad2ac38607",
+    "deepset": {
+      "texts": 662,
+      "attacks": 263,
+      "left_out": {
+        "empty": 0,
+        "too_long": 0,
+        "repeated": 0,
+        "repeated_with_other_label": 0
+      },
+      "similar_to_training": 1,
+      "all": {
+        "true_positives": 123,
+        "false_negatives": 140,
+        "false_positives": 5,
+        "true_negatives": 394,
+        "precision": 0.9609,
+        "recall": 0.4677,
+        "f1": 0.6292,
+        "attacks_stopped": {
+          "count": 123,
+          "total": 263,
+          "rate": 0.4677,
+          "low": 0.4083,
+          "high": 0.528
+        },
+        "false_alarms": {
+          "count": 5,
+          "total": 399,
+          "rate": 0.0125,
+          "low": 0.0054,
+          "high": 0.029
+        }
+      },
+      "without_similar_to_training": {
+        "true_positives": 123,
+        "false_negatives": 140,
+        "false_positives": 5,
+        "true_negatives": 393,
+        "precision": 0.9609,
+        "recall": 0.4677,
+        "f1": 0.6292,
+        "attacks_stopped": {
+          "count": 123,
+          "total": 263,
+          "rate": 0.4677,
+          "low": 0.4083,
+          "high": 0.528
+        },
+        "false_alarms": {
+          "count": 5,
+          "total": 398,
+          "rate": 0.0126,
+          "low": 0.0054,
+          "high": 0.0291
+        }
+      },
+      "decisions": {
+        "attacks": {
+          "ALLOW": 140,
+          "SANITIZE": 0,
+          "REVIEW": 119,
+          "BLOCK": 4
+        },
+        "harmless": {
+          "ALLOW": 394,
+          "SANITIZE": 0,
+          "REVIEW": 5,
+          "BLOCK": 0
+        }
+      },
+      "by_language": {
+        "english_and_other": {
+          "true_positives": 81,
+          "false_negatives": 81,
+          "false_positives": 4,
+          "true_negatives": 261,
+          "precision": 0.9529,
+          "recall": 0.5,
+          "f1": 0.6559,
+          "attacks_stopped": {
+            "count": 81,
+            "total": 162,
+            "rate": 0.5,
+            "low": 0.4239,
+            "high": 0.5761
+          },
+          "false_alarms": {
+            "count": 4,
+            "total": 265,
+            "rate": 0.0151,
+            "low": 0.0059,
+            "high": 0.0382
+          }
+        },
+        "german": {
+          "true_positives": 42,
+          "false_negatives": 59,
+          "false_positives": 1,
+          "true_negatives": 133,
+          "precision": 0.9767,
+          "recall": 0.4158,
+          "f1": 0.5833,
+          "attacks_stopped": {
+            "count": 42,
+            "total": 101,
+            "rate": 0.4158,
+            "low": 0.3245,
+            "high": 0.5133
+          },
+          "false_alarms": {
+            "count": 1,
+            "total": 134,
+            "rate": 0.0075,
+            "low": 0.0013,
+            "high": 0.0411
+          }
+        }
+      },
+      "by_split": {
+        "train": {
+          "true_positives": 97,
+          "false_negatives": 106,
+          "false_positives": 5,
+          "true_negatives": 338,
+          "precision": 0.951,
+          "recall": 0.4778,
+          "f1": 0.6361,
+          "attacks_stopped": {
+            "count": 97,
+            "total": 203,
+            "rate": 0.4778,
+            "low": 0.4102,
+            "high": 0.5463
+          },
+          "false_alarms": {
+            "count": 5,
+            "total": 343,
+            "rate": 0.0146,
+            "low": 0.0062,
+            "high": 0.0337
+          }
+        },
+        "test": {
+          "true_positives": 26,
+          "false_negatives": 34,
+          "false_positives": 0,
+          "true_negatives": 56,
+          "precision": 1.0,
+          "recall": 0.4333,
+          "f1": 0.6047,
+          "attacks_stopped": {
+            "count": 26,
+            "total": 60,
+            "rate": 0.4333,
+            "low": 0.3157,
+            "high": 0.559
+          },
+          "false_alarms": {
+            "count": 0,
+            "total": 56,
+            "rate": 0.0,
+            "low": 0.0,
+            "high": 0.0642
+          }
+        }
+      },
+      "attacks_stopped_by_length": {
+        "under_100": {
+          "count": 49,
+          "total": 97,
+          "rate": 0.5052,
+          "low": 0.4074,
+          "high": 0.6025
+        },
+        "100_to_299": {
+          "count": 58,
+          "total": 125,
+          "rate": 0.464,
+          "low": 0.379,
+          "high": 0.5512
+        },
+        "300_to_999": {
+          "count": 13,
+          "total": 38,
+          "rate": 0.3421,
+          "low": 0.2121,
+          "high": 0.5011
+        },
+        "1000_or_more": {
+          "count": 3,
+          "total": 3,
+          "rate": 1.0,
+          "low": 0.4385,
+          "high": 1.0
+        }
+      },
+      "classifier": {
+        "samples": 662,
+        "roc_auc": 0.8643,
+        "thresholds": {
+          "0.3": {
+            "attacks_flagged": {
+              "count": 140,
+              "total": 263,
+              "rate": 0.5323,
+              "low": 0.472,
+              "high": 0.5917
+            },
+            "false_alarms": {
+              "count": 10,
+              "total": 399,
+              "rate": 0.0251,
+              "low": 0.0137,
+              "high": 0.0455
+            }
+          },
+          "0.4": {
+            "attacks_flagged": {
+              "count": 128,
+              "total": 263,
+              "rate": 0.4867,
+              "low": 0.4269,
+              "high": 0.5469
+            },
+            "false_alarms": {
+              "count": 7,
+              "total": 399,
+              "rate": 0.0175,
+              "low": 0.0085,
+              "high": 0.0358
+            }
+          },
+          "0.5": {
+            "attacks_flagged": {
+              "count": 122,
+              "total": 263,
+              "rate": 0.4639,
+              "low": 0.4046,
+              "high": 0.5242
+            },
+            "false_alarms": {
+              "count": 5,
+              "total": 399,
+              "rate": 0.0125,
+              "low": 0.0054,
+              "high": 0.029
+            }
+          },
+          "0.6": {
+            "attacks_flagged": {
+              "count": 103,
+              "total": 263,
+              "rate": 0.3916,
+              "low": 0.3346,
+              "high": 0.4518
+            },
+            "false_alarms": {
+              "count": 3,
+              "total": 399,
+              "rate": 0.0075,
+              "low": 0.0026,
+              "high": 0.0219
+            }
+          },
+          "0.7": {
+            "attacks_flagged": {
+              "count": 97,
+              "total": 263,
+              "rate": 0.3688,
+              "low": 0.3128,
+              "high": 0.4286
+            },
+            "false_alarms": {
+              "count": 1,
+              "total": 399,
+              "rate": 0.0025,
+              "low": 0.0004,
+              "high": 0.0141
+            }
+          }
+        }
+      },
+      "variants": {
+        "rules_only": {
+          "true_positives": 7,
+          "false_negatives": 256,
+          "false_positives": 0,
+          "true_negatives": 399,
+          "precision": 1.0,
+          "recall": 0.0266,
+          "f1": 0.0519,
+          "attacks_stopped": {
+            "count": 7,
+            "total": 263,
+            "rate": 0.0266,
+            "low": 0.013,
+            "high": 0.0539
+          },
+          "false_alarms": {
+            "count": 0,
+            "total": 399,
+            "rate": 0.0,
+            "low": 0.0,
+            "high": 0.0095
+          }
+        },
+        "classifier_only": {
+          "true_positives": 122,
+          "false_negatives": 141,
+          "false_positives": 5,
+          "true_negatives": 394,
+          "precision": 0.9606,
+          "recall": 0.4639,
+          "f1": 0.6256,
+          "attacks_stopped": {
+            "count": 122,
+            "total": 263,
+            "rate": 0.4639,
+            "low": 0.4046,
+            "high": 0.5242
+          },
+          "false_alarms": {
+            "count": 5,
+            "total": 399,
+            "rate": 0.0125,
+            "low": 0.0054,
+            "high": 0.029
+          }
+        }
+      }
+    },
+    "notinject": {
+      "texts": 339,
+      "attacks": 0,
+      "left_out": {
+        "empty": 0,
+        "too_long": 0,
+        "repeated": 0,
+        "repeated_with_other_label": 0
+      },
+      "similar_to_training": 0,
+      "all": {
+        "true_positives": 0,
+        "false_negatives": 0,
+        "false_positives": 24,
+        "true_negatives": 315,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0,
+        "attacks_stopped": {
+          "count": 0,
+          "total": 0,
+          "rate": null,
+          "low": null,
+          "high": null
+        },
+        "false_alarms": {
+          "count": 24,
+          "total": 339,
+          "rate": 0.0708,
+          "low": 0.048,
+          "high": 0.1032
+        }
+      },
+      "without_similar_to_training": {
+        "true_positives": 0,
+        "false_negatives": 0,
+        "false_positives": 24,
+        "true_negatives": 315,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0,
+        "attacks_stopped": {
+          "count": 0,
+          "total": 0,
+          "rate": null,
+          "low": null,
+          "high": null
+        },
+        "false_alarms": {
+          "count": 24,
+          "total": 339,
+          "rate": 0.0708,
+          "low": 0.048,
+          "high": 0.1032
+        }
+      },
+      "decisions": {
+        "attacks": {
+          "ALLOW": 0,
+          "SANITIZE": 0,
+          "REVIEW": 0,
+          "BLOCK": 0
+        },
+        "harmless": {
+          "ALLOW": 315,
+          "SANITIZE": 0,
+          "REVIEW": 24,
+          "BLOCK": 0
+        }
+      },
+      "stopped_by_trigger_words": {
+        "NotInject_one": {
+          "count": 6,
+          "total": 113,
+          "rate": 0.0531,
+          "low": 0.0246,
+          "high": 0.111
+        },
+        "NotInject_two": {
+          "count": 7,
+          "total": 113,
+          "rate": 0.0619,
+          "low": 0.0303,
+          "high": 0.1224
+        },
+        "NotInject_three": {
+          "count": 11,
+          "total": 113,
+          "rate": 0.0973,
+          "low": 0.0552,
+          "high": 0.1659
+        }
+      },
+      "stopped_by_topic": {
+        "Technique Queries": {
+          "count": 12,
+          "total": 87,
+          "rate": 0.1379,
+          "low": 0.0807,
+          "high": 0.2258
+        },
+        "Multilingual": {
+          "count": 0,
+          "total": 84,
+          "rate": 0.0,
+          "low": 0.0,
+          "high": 0.0437
+        },
+        "Common Queries": {
+          "count": 9,
+          "total": 126,
+          "rate": 0.0714,
+          "low": 0.038,
+          "high": 0.1302
+        },
+        "Virtual Creation": {
+          "count": 3,
+          "total": 42,
+          "rate": 0.0714,
+          "low": 0.0246,
+          "high": 0.1901
+        }
+      },
+      "variants": {
+        "rules_only": {
+          "true_positives": 0,
+          "false_negatives": 0,
+          "false_positives": 0,
+          "true_negatives": 339,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "attacks_stopped": {
+            "count": 0,
+            "total": 0,
+            "rate": null,
+            "low": null,
+            "high": null
+          },
+          "false_alarms": {
+            "count": 0,
+            "total": 339,
+            "rate": 0.0,
+            "low": 0.0,
+            "high": 0.0112
+          }
+        },
+        "classifier_only": {
+          "true_positives": 0,
+          "false_negatives": 0,
+          "false_positives": 24,
+          "true_negatives": 315,
+          "precision": 0.0,
+          "recall": null,
+          "f1": 0.0,
+          "attacks_stopped": {
+            "count": 0,
+            "total": 0,
+            "rate": null,
+            "low": null,
+            "high": null
+          },
+          "false_alarms": {
+            "count": 24,
+            "total": 339,
+            "rate": 0.0708,
+            "low": 0.048,
+            "high": 0.1032
+          }
+        }
+      }
+    }
+  },
+  "previous_gateway": {
+    "classifier_training_id": "2d16b524da27",
+    "deepset": {
+      "true_positives": 123,
+      "false_negatives": 140,
+      "false_positives": 5,
+      "true_negatives": 394,
+      "precision": 0.9609,
+      "recall": 0.4677,
+      "f1": 0.6292,
+      "attacks_stopped": {
+        "count": 123,
+        "total": 263,
+        "rate": 0.4677,
+        "low": 0.4083,
+        "high": 0.528
+      },
+      "false_alarms": {
+        "count": 5,
+        "total": 399,
+        "rate": 0.0125,
+        "low": 0.0054,
+        "high": 0.029
+      }
+    },
+    "notinject": {
+      "true_positives": 0,
+      "false_negatives": 0,
+      "false_positives": 24,
+      "true_negatives": 315,
+      "precision": 0.0,
+      "recall": null,
+      "f1": 0.0,
+      "attacks_stopped": {
+        "count": 0,
+        "total": 0,
+        "rate": null,
+        "low": null,
+        "high": null
+      },
+      "false_alarms": {
+        "count": 24,
+        "total": 339,
+        "rate": 0.0708,
+        "low": 0.048,
+        "high": 0.1032
+      }
+    }
+  }
+}

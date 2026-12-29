@@ -365,7 +365,7 @@ Returns safe tool metadata and Pydantic argument schemas for all registered gate
 ---
 
 ### 3.8 `GET /api/v1/benchmarks`
-Returns stored offline results, never live figures: the detector benchmark from `research/results/detection_v5/`, and under `gateway_evaluation` the outcomes and delays from `research/results/metrics.json`, `comparison.json`, `latency_report.json`, `public_data.json`, `unseen_data.json` (as `first_draw`) and `unseen_data_2.json` (as `unseen_data`). Answers 503 if a file is missing.
+Returns stored offline results, never live figures: the detector benchmark from `research/results/detection_v6/`, and under `gateway_evaluation` the outcomes and delays from `research/results/metrics.json`, `comparison.json`, `latency_report.json`, `public_data.json`, `unseen_data.json` (as `first_draw`), `unseen_data_2.json` (as `unseen_data`) and `third_set.json` (as `third_set`). Answers 503 if a file is missing.
 
 **Response (HTTP 200)**:
 ```json

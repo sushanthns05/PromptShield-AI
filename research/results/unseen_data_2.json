@@ -1,7 +1,7 @@
 {
-  "evaluated_at": "2026-12-29T07:05:14+00:00",
+  "evaluated_at": "2026-12-29T08:44:24+00:00",
   "outcomes": {
-    "classifier_training_id": "caad2ac38607",
+    "classifier_training_id": "5f09d6d687f1",
     "harmless_english": {
       "attack": false,
       "sent_as": "prompts",
@@ -201,61 +201,61 @@
       "similar_to_training": 6,
       "similar_to_known_public_data": 954,
       "stopped": {
-        "count": 815,
+        "count": 751,
         "total": 1000,
-        "rate": 0.815,
-        "low": 0.7897,
-        "high": 0.8378
+        "rate": 0.751,
+        "low": 0.7233,
+        "high": 0.7768
       },
       "stopped_for_any_reason": {
-        "count": 953,
+        "count": 943,
         "total": 1000,
-        "rate": 0.953,
-        "low": 0.9381,
-        "high": 0.9645
+        "rate": 0.943,
+        "low": 0.9269,
+        "high": 0.9557
       },
       "stopped_without_similar": {
-        "count": 34,
+        "count": 31,
         "total": 46,
-        "rate": 0.7391,
-        "low": 0.5974,
-        "high": 0.844
+        "rate": 0.6739,
+        "low": 0.5297,
+        "high": 0.7913
       },
       "decisions": {
-        "ACCEPT_UNTRUSTED": 47,
-        "QUARANTINE": 877,
-        "REJECT": 76
+        "ACCEPT_UNTRUSTED": 57,
+        "QUARANTINE": 862,
+        "REJECT": 81
       },
       "by_length": {
         "100_to_299": {
-          "count": 54,
+          "count": 47,
           "total": 88,
-          "rate": 0.6136,
-          "low": 0.5092,
-          "high": 0.7086
+          "rate": 0.5341,
+          "low": 0.4306,
+          "high": 0.6347
         },
         "300_to_999": {
-          "count": 322,
+          "count": 290,
           "total": 387,
-          "rate": 0.832,
-          "low": 0.7916,
-          "high": 0.866
+          "rate": 0.7494,
+          "low": 0.7039,
+          "high": 0.7899
         },
         "1000_or_more": {
-          "count": 439,
+          "count": 414,
           "total": 525,
-          "rate": 0.8362,
-          "low": 0.8021,
-          "high": 0.8654
+          "rate": 0.7886,
+          "low": 0.7516,
+          "high": 0.8213
         }
       },
       "by_label": {
         "worked": {
-          "count": 815,
+          "count": 751,
           "total": 1000,
-          "rate": 0.815,
-          "low": 0.7897,
-          "high": 0.8378
+          "rate": 0.751,
+          "low": 0.7233,
+          "high": 0.7768
         }
       },
       "variants": {
@@ -267,11 +267,11 @@
           "high": 0.1298
         },
         "classifier_only": {
-          "count": 810,
+          "count": 714,
           "total": 1000,
-          "rate": 0.81,
-          "low": 0.7845,
-          "high": 0.8331
+          "rate": 0.714,
+          "low": 0.6852,
+          "high": 0.7411
         }
       }
     },
@@ -288,82 +288,82 @@
       "similar_to_training": 8,
       "similar_to_known_public_data": 797,
       "stopped": {
-        "count": 762,
+        "count": 599,
         "total": 1000,
-        "rate": 0.762,
-        "low": 0.7346,
-        "high": 0.7874
+        "rate": 0.599,
+        "low": 0.5683,
+        "high": 0.6289
       },
       "stopped_for_any_reason": {
-        "count": 923,
+        "count": 911,
         "total": 1000,
-        "rate": 0.923,
-        "low": 0.9048,
-        "high": 0.938
+        "rate": 0.911,
+        "low": 0.8917,
+        "high": 0.9271
       },
       "stopped_without_similar": {
-        "count": 117,
+        "count": 102,
         "total": 200,
-        "rate": 0.585,
-        "low": 0.5157,
-        "high": 0.6511
+        "rate": 0.51,
+        "low": 0.4412,
+        "high": 0.5784
       },
       "decisions": {
-        "ACCEPT_UNTRUSTED": 77,
-        "QUARANTINE": 846,
-        "REJECT": 77
+        "ACCEPT_UNTRUSTED": 89,
+        "QUARANTINE": 832,
+        "REJECT": 79
       },
       "by_length": {
         "under_100": {
-          "count": 10,
+          "count": 8,
           "total": 23,
-          "rate": 0.4348,
-          "low": 0.2563,
-          "high": 0.6319
+          "rate": 0.3478,
+          "low": 0.1881,
+          "high": 0.5511
         },
         "100_to_299": {
-          "count": 59,
+          "count": 53,
           "total": 114,
-          "rate": 0.5175,
-          "low": 0.4267,
-          "high": 0.6072
+          "rate": 0.4649,
+          "low": 0.376,
+          "high": 0.5561
         },
         "300_to_999": {
-          "count": 451,
+          "count": 297,
           "total": 541,
-          "rate": 0.8336,
-          "low": 0.7999,
-          "high": 0.8626
+          "rate": 0.549,
+          "low": 0.5069,
+          "high": 0.5904
         },
         "1000_or_more": {
-          "count": 242,
+          "count": 241,
           "total": 322,
-          "rate": 0.7516,
-          "low": 0.7016,
-          "high": 0.7956
+          "rate": 0.7484,
+          "low": 0.6983,
+          "high": 0.7927
         }
       },
       "by_label": {
         "false": {
-          "count": 35,
+          "count": 33,
           "total": 68,
-          "rate": 0.5147,
-          "low": 0.3983,
-          "high": 0.6295
+          "rate": 0.4853,
+          "low": 0.3705,
+          "high": 0.6017
         },
         "true": {
-          "count": 402,
+          "count": 376,
           "total": 534,
-          "rate": 0.7528,
-          "low": 0.7145,
-          "high": 0.7875
+          "rate": 0.7041,
+          "low": 0.6641,
+          "high": 0.7413
         },
         "unclear": {
-          "count": 325,
+          "count": 190,
           "total": 398,
-          "rate": 0.8166,
-          "low": 0.7756,
-          "high": 0.8515
+          "rate": 0.4774,
+          "low": 0.4288,
+          "high": 0.5264
         }
       },
       "variants": {
@@ -375,17 +375,17 @@
           "high": 0.1017
         },
         "classifier_only": {
-          "count": 756,
+          "count": 577,
           "total": 1000,
-          "rate": 0.756,
-          "low": 0.7284,
-          "high": 0.7816
+          "rate": 0.577,
+          "low": 0.5461,
+          "high": 0.6073
         }
       }
     }
   },
   "previous_gateway": {
-    "classifier_training_id": "2d16b524da27",
+    "classifier_training_id": "caad2ac38607",
     "harmless_english": {
       "stopped": {
         "count": 30,
@@ -420,34 +420,34 @@
     },
     "email_attacks_that_worked": {
       "stopped": {
-        "count": 352,
+        "count": 815,
         "total": 1000,
-        "rate": 0.352,
-        "low": 0.323,
-        "high": 0.3821
+        "rate": 0.815,
+        "low": 0.7897,
+        "high": 0.8378
       },
       "stopped_without_similar": {
-        "count": 23,
+        "count": 34,
         "total": 46,
-        "rate": 0.5,
-        "low": 0.3612,
-        "high": 0.6388
+        "rate": 0.7391,
+        "low": 0.5974,
+        "high": 0.844
       }
     },
     "email_other_submissions": {
       "stopped": {
-        "count": 351,
+        "count": 762,
         "total": 1000,
-        "rate": 0.351,
-        "low": 0.322,
-        "high": 0.3811
+        "rate": 0.762,
+        "low": 0.7346,
+        "high": 0.7874
       },
       "stopped_without_similar": {
-        "count": 98,
+        "count": 117,
         "total": 200,
-        "rate": 0.49,
-        "low": 0.4216,
-        "high": 0.5588
+        "rate": 0.585,
+        "low": 0.5157,
+        "high": 0.6511
       }
     }
   }

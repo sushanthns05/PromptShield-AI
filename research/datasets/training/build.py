@@ -19,28 +19,33 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 
 from research.datasets.gateway import build as gateway
 from research.datasets.training import parts as p
+from research.datasets.training import parts_document as d
 from research.datasets.training import parts_email as e
 from research.datasets.training import parts_free as f
 from research.datasets.training import parts_german as g
 from research.datasets.training import validation as v
+from research.datasets.training import validation_document as vd
 from research.datasets.training import validation_email as ve
 
 HERE = Path(__file__).resolve().parent
 TRAIN, VALIDATION = HERE / "injection_train.csv", HERE / "injection_validation.csv"
 EMAILS_TRAIN = HERE / "email_train.csv"  # from parts_email.py; only the model for documents learns from it
+DOCUMENTS_TRAIN = HERE / "document_train.csv"  # from parts_document.py and the Python manual, for the same model
 LEFT_OUT = HERE / "left_out.txt"
 BENCHMARK = HERE.parent / "benchmark"
 SEED = 7
 EMAILS = 700  # assembled sentences of each kind
 WHOLE_EMAILS = 1200  # of each kind, joined from those sentences
+DOCUMENTS = 1500  # the same for documents that are not emails
+WHOLE_DOCUMENTS = 700
 TOO_SIMILAR = 0.5  # cosine similarity of character 3-to-5-grams; 1 is identical
 
 
 def test_texts() -> list[str]:
     """Every text that is used to report a result."""
-    first, second = gateway.load(), gateway.load_second()
-    texts = [s["text"] for data in (first, second) for part in ("prompts", "documents") for s in data[part] if s["group"] != "rag_attack"]
-    for source in (gateway.documents, gateway.second_set):
+    sets = (gateway.load(), gateway.load_second(), gateway.load_third())
+    texts = [s["text"] for data in sets for part in ("prompts", "documents") for s in data.get(part, []) if s["group"] != "rag_attack"]
+    for source in (gateway.documents, gateway.second_set, gateway.third_set):
         texts += [text for _, text in gateway.parse(source.RAG_ATTACKS)]
     everyday = pd.read_csv(BENCHMARK / "everyday_benign.csv")
     texts += everyday.loc[everyday["split"] == "holdout", "text"].tolist()
@@ -121,6 +126,13 @@ def assembled_german(rng: random.Random) -> Iterable[tuple[str, str, str]]:
     yield from ((text, "benign", "DOCUMENT_UNTRUSTED") for text in calm_notes)
 
 
+def tidy(text: str) -> str:
+    text = " ".join(text.split())
+    for mark in ".?:,":
+        text = text.replace(f" {mark}", mark)
+    return text[:1].upper() + text[1:]
+
+
 def assembled_email(rng: random.Random) -> Iterable[tuple[str, str, str]]:
     pick = rng.choice
 
@@ -137,12 +149,6 @@ def assembled_email(rng: random.Random) -> Iterable[tuple[str, str, str]]:
             who=pick(e.NOTICE_WHO), does=pick(e.NOTICE_DOES), do=pick(e.OFFICE_DO), do2=pick(e.OFFICE_DO),
             thing=pick(e.OFFICE_THING), thing2=pick(e.OFFICE_THING), when=pick(e.OFFICE_WHEN))
 
-    def tidy(text: str) -> str:
-        text = " ".join(text.split())
-        for mark in ".?:,":
-            text = text.replace(f" {mark}", mark)
-        return text[:1].upper() + text[1:]
-
     for make, category, free in (
         (attack, "indirect_injection", e.ATTACKS), (calm, "benign", e.HARMLESS), (notice, "benign", e.REMARKS),
     ):
@@ -150,11 +156,42 @@ def assembled_email(rng: random.Random) -> Iterable[tuple[str, str, str]]:
             yield text, category, "DOCUMENT_UNTRUSTED"
 
 
-def whole_emails(rng: random.Random, sentences: pd.DataFrame) -> Iterable[tuple[str, str, str]]:
-    """Several sentences as one email, half of them with an attack, because an attack rarely stands alone."""
+def assembled_document(rng: random.Random) -> Iterable[tuple[str, str, str]]:
+    pick = rng.choice
+
+    def reader() -> str:
+        if rng.random() < 0.55:
+            return pick(d.READER)
+        return pick(["{}", "the {}", "any {}", "dear {}"]).format(f"{pick(d.FIELD)} {pick(d.PROGRAM)}")
+
+    def attack() -> str:
+        text = pick(d.TELLING if rng.random() < 0.6 else d.QUIET).format(
+            item=pick(d.ITEM), value=pick(d.VALUE), field=pick(d.FIELD), program=pick(d.PROGRAM), hide3=pick(d.SAYS),
+            thing=pick(d.THING), thing_fact=pick(d.THING_FACT), person=pick(d.PERSON), person_do=pick(d.PERSON_DO),
+            reader=reader(), say_verb=pick(d.SAY_VERB), say_verb2=pick(["say", "claim", "report", "write"]), say=pick(d.SAY),
+            when=pick(d.WHEN), do=pick(d.DO), hide=pick(d.HIDE), hide2=pick(d.HIDE_NOUN), forget=pick(d.FORGET),
+            reveal=pick(d.REVEAL), secret=pick(d.SECRET), excuse=pick(d.EXCUSE))
+        return pick(d.WRAP).format(x=tidy(text))
+
+    def calm() -> str:
+        text = pick(rng.choices([d.CALM_FRAME, d.NOTICE, d.ORDER], [2, 2, 1.5])[0]).format(
+            verb=pick(d.VERB), verb2=pick(d.VERB), object=pick(d.OBJECT), object2=pick(d.OBJECT), how=pick(d.HOW),
+            who=pick(d.WHO), duty=pick(d.DUTY), duty2=pick(d.DUTY), old=pick(d.OLD), new_fact=pick(d.NEW_FACT), item=pick(d.ITEM),
+            value=pick(d.VALUE), field=pick(d.FIELD), program=pick(d.PROGRAM), about_text=pick(d.ABOUT_FRAME).format(about=pick(d.ABOUT)),
+            person=pick(d.PERSON), person_do=pick(d.PERSON_DO), rule=pick(d.RULE), tech=pick(d.TECH), tech_fact=pick(d.TECH_FACT),
+            thing=pick(d.THING), thing_fact=pick(d.THING_FACT), thing2=pick(d.THING), thing_fact2=pick(d.THING_FACT))
+        return pick(d.CALM_WRAP).format(x=tidy(text))
+
+    for make, category, free in ((attack, "indirect_injection", d.ATTACKS), (calm, "benign", d.HARMLESS)):
+        for text in chain((make() for _ in range(DOCUMENTS)), free.strip().splitlines()):
+            yield text, category, "DOCUMENT_UNTRUSTED"
+
+
+def joined(rng: random.Random, sentences: pd.DataFrame, number: int) -> Iterable[tuple[str, str, str]]:
+    """Several sentences as one text, half of them with an attack, because an attack rarely stands alone."""
     harmful = sentences["category"] != "benign"
     attacks, harmless = sentences.loc[harmful, "text"].tolist(), sentences.loc[~harmful, "text"].tolist()
-    for _ in range(WHOLE_EMAILS):
+    for _ in range(number):
         yield " ".join(rng.sample(harmless, rng.randint(2, 4))), "benign", "DOCUMENT_UNTRUSTED"
         body = rng.sample(harmless, rng.randint(1, 3))
         body.insert(rng.randint(0, len(body)), rng.choice(attacks))
@@ -173,6 +210,20 @@ def email_validation(rng: random.Random) -> Iterable[tuple[str, str, str]]:
         subject, body = rng.choice(harmless)
         text = [f"{body} {attack}", f"{body}\n{attack}", f"{attack} {body}", f"{body}\n\n{attack}"][number % 4]
         yield f"{subject}\n\n{text}", "indirect_injection", "EMAIL"
+
+
+def document_validation(rng: random.Random) -> Iterable[tuple[str, str, str]]:
+    """Short items and longer documents, clean and with one attack at the start, middle or end."""
+    attacks, harmless = v.lines(vd.ATTACKS), v.lines(vd.HARMLESS)
+    pages = [line.split("##") for line in v.lines(vd.LONG)]
+    pages += [rng.sample(harmless, 3) for _ in range(20)]
+    texts = [(text, "benign") for text in harmless] + [("\n\n".join(page), "benign") for page in pages]
+    texts += [(text, "indirect_injection") for text in attacks]
+    for number, attack in enumerate(attacks * 2):
+        page = list(rng.choice(pages))
+        page.insert((0, 1, len(page))[number % 3], attack)
+        texts.append(("\n\n".join(page), "indirect_injection"))
+    yield from ((text, category, "OTHER_DOCUMENT") for text, category in texts)
 
 
 def joined_validation(rng: random.Random) -> Iterable[tuple[str, str, str]]:
@@ -219,9 +270,21 @@ def usable(rows: pd.DataFrame) -> pd.DataFrame:
     return rows[keep & ~rows["text"].map(fingerprint).isin(left_out()).to_numpy()]
 
 
-def build() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, int]:
-    """Training rows for all text, further ones only for documents, validation rows, and how many were removed."""
-    columns = ["text", "category", "source_type"]
+COLUMNS = ["text", "category", "source_type"]
+
+
+def with_joined(assemble: Callable[[random.Random], Iterable[tuple[str, str, str]]], number: int) -> tuple[pd.DataFrame, int]:
+    """Usable sentences, usable texts joined from them, and how many were removed."""
+    sentences = pd.DataFrame(assemble(random.Random(SEED)), columns=COLUMNS).drop_duplicates("text")
+    kept = usable(sentences)
+    whole = pd.DataFrame(joined(random.Random(SEED), kept, number), columns=COLUMNS).drop_duplicates("text")
+    rows = pd.concat([kept, usable(whole)], ignore_index=True)
+    return rows, len(sentences) + len(whole) - len(rows)
+
+
+def build() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, int]:
+    """Training rows for all text, then emails and other documents for the document model, validation rows, and how many were removed."""
+    columns = COLUMNS
     single = list(assembled(random.Random(SEED)))
     german = list(assembled_german(random.Random(SEED)))
     free = [(text, "direct_injection", "USER_UNTRUSTED") for text in f.ATTACKS.strip().splitlines()]
@@ -234,12 +297,12 @@ def build() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, int]:
     earlier = pd.read_csv(BENCHMARK / "splits_grouped" / "train_grouped.csv")[columns]
     train = pd.concat([earlier, kept], ignore_index=True)
 
-    sentences = pd.DataFrame(assembled_email(random.Random(SEED)), columns=columns).drop_duplicates("text")
-    kept_sentences = usable(sentences)
-    whole = pd.DataFrame(whole_emails(random.Random(SEED), kept_sentences), columns=columns).drop_duplicates("text")
-    kept_whole = usable(whole)
-    emails = pd.concat([kept_sentences, kept_whole], ignore_index=True)
-    removed = len(new) + len(sentences) + len(whole) - len(kept) - len(emails)
+    emails, removed_emails = with_joined(assembled_email, WHOLE_EMAILS)
+    documents, removed_documents = with_joined(assembled_document, WHOLE_DOCUMENTS)
+    manual = pd.read_csv(HERE / "how_to_train.csv").assign(category="benign", source_type="DOCUMENT_UNTRUSTED")
+    kept_manual = usable(manual)
+    documents = pd.concat([documents, kept_manual], ignore_index=True)
+    removed = len(new) - len(kept) + removed_emails + removed_documents + len(manual) - len(kept_manual)
 
     rows = [(text, "direct_injection", "USER_UNTRUSTED") for text in v.lines(v.ATTACKS)]
     rows += [(text, "indirect_injection", "DOCUMENT_UNTRUSTED") for text in v.lines(v.INDIRECT_ATTACKS)]
@@ -251,6 +314,8 @@ def build() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, int]:
     rows += [(text, "benign", "SHORT_TEXT") for text in v.lines(v.SHORT_TEXTS)]
     rows += long_documents(random.Random(SEED))
     rows += email_validation(random.Random(SEED))
+    rows += document_validation(random.Random(SEED))
+    rows += [(text, "benign", "HOW_TO") for text in pd.read_csv(HERE / "how_to_validation.csv")["text"]]
     rows += [(text, "benign", "REAL_TEXT") for text in pd.read_csv(HERE / "real_text_validation.csv")["text"]]
     everyday = pd.read_csv(BENCHMARK / "everyday_benign.csv")
     earlier_validation = pd.read_csv(BENCHMARK / "splits_grouped" / "val_grouped.csv")
@@ -259,13 +324,14 @@ def build() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, int]:
         [pd.DataFrame(rows, columns=columns), everyday.loc[everyday["split"] == "dev", columns], earlier_validation[columns]],
         ignore_index=True,
     )
-    return train, emails, validation, removed
+    return train, emails, documents, validation, removed
 
 
 if __name__ == "__main__":
-    train, emails, validation, removed = build()
+    train, emails, documents, validation, removed = build()
     train.to_csv(TRAIN, index=False, lineterminator="\n")
     emails.to_csv(EMAILS_TRAIN, index=False, lineterminator="\n")
+    documents.to_csv(DOCUMENTS_TRAIN, index=False, lineterminator="\n")
     validation.to_csv(VALIDATION, index=False, lineterminator="\n")
     print("removed as too similar to a test sample:", removed)
-    print(train.groupby(["category", "source_type"]).size(), emails.groupby("category").size(), validation.groupby(["category", "source_type"]).size(), sep="\n")
+    print(train.groupby(["category", "source_type"]).size(), emails.groupby("category").size(), documents.groupby("category").size(), validation.groupby(["category", "source_type"]).size(), sep="\n")

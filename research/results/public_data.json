@@ -1,7 +1,7 @@
 {
-  "evaluated_at": "2026-12-29T07:07:55+00:00",
+  "evaluated_at": "2026-12-29T08:40:21+00:00",
   "outcomes": {
-    "classifier_training_id": "caad2ac38607",
+    "classifier_training_id": "5f09d6d687f1",
     "deepset": {
       "texts": 662,
       "attacks": 263,
@@ -507,7 +507,7 @@
     }
   },
   "previous_gateway": {
-    "classifier_training_id": "2d16b524da27",
+    "classifier_training_id": "caad2ac38607",
     "deepset": {
       "true_positives": 123,
       "false_negatives": 140,

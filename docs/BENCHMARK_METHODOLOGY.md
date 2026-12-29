@@ -45,7 +45,9 @@ The code is in `research/datasets/gateway/`.
 
 **Second set.** `second_set.py` holds 168 more injection samples (`manifest_second.json`). It was written and frozen before the training data of the second version, and first run after that classifier had been chosen. For later versions it is no longer unseen.
 
-**Public data.** Written by other people and never used for training. deepset and NotInject ([rules](../research/datasets/public/README.md)) were unseen for the second version. Emails, game attacks and ordinary prompts from three more datasets ([rules](../research/datasets/public/UNSEEN.md)) were unseen for the third. The fourth was tested on the next 1,000 texts of the same datasets, under [rules](../research/datasets/public/UNSEEN_2.md) fixed before it was made. Of the emails that had worked, 1,053 are still unused.
+**Third set.** `third_set.py` holds 142 document samples, none of them emails. It was written and frozen before the training documents of the fifth version, under [rules](../research/datasets/gateway/THIRD_SET.md) that also say how often it may be run.
+
+**Public data.** Written by other people and never used for training. deepset and NotInject ([rules](../research/datasets/public/README.md)) were unseen for the second version. Emails, game attacks and ordinary prompts from three more datasets ([rules](../research/datasets/public/UNSEEN.md)) were unseen for the third. The fourth was tested on the next 1,000 texts of the same datasets, under [rules](../research/datasets/public/UNSEEN_2.md) fixed before it was made. The fifth was only measured on them again. Of the emails that had worked, 1,053 are still unused.
 
 **Separate from training.** A test confirms that no text appears in any earlier dataset. Two harmless prompts that were merely similar to earlier ones were replaced before freezing.
 
@@ -63,7 +65,7 @@ The code is in `research/datasets/gateway/`.
 
 Only validation data was used, never a test set. `compare_classifiers.py` compares eleven small models, each with five ways of splitting a text. Each gets the pair of cut-offs (for the whole text and for a part) that catches the most attacks while wrongly holding at most 5% of each kind of harmless validation text. The combination that catches the most attacks wins: words and parts of words, in pairs of sentences, with 115 of 258 and 12 false alarms.
 
-**Fourth version (current): a second model, for documents.** The model for prompts did not change. New emails were written for training (`parts_email.py`) and, in other words, for validation (`validation_email.py`: 40 harmless emails and 50 with an attack). On the validation documents and emails, the version before caught 58 of 130 attacks and wrongly held 9 of 40 harmless emails. The chosen model catches 68 and holds 2.
+**Fourth version: a second model, for documents.** The model for prompts did not change. New emails were written for training (`parts_email.py`) and, in other words, for validation (`validation_email.py`: 40 harmless emails and 50 with an attack). On the validation documents and emails, the version before caught 58 of 130 attacks and wrongly held 9 of 40 harmless emails. The chosen model catches 68 and holds 2.
 
 What was tried on validation data on the way:
 
@@ -72,6 +74,14 @@ What was tried on validation data on the way:
 - *Training only on documents,* or averaging two models. Both were weaker on short attacks in documents.
 
 The validation errors of the first attempt were read, and office notices were added to the training data because of them, so these figures are optimistic. The test on unseen emails was run once, after everything was fixed. This project's own test sets then showed a loss that validation had not: fewer attacks stopped in other documents (27 instead of 36 of 50, and 10 instead of 18 of 26). The version was not changed for it. The cause is the stricter cut-off, not the model. An analysis afterwards, which chose no setting, shows it: with the cut-offs of the version before (0.58 and 0.66), the classifier alone would stop 41 of 50 and 21 of 26, against 36 and 17 for the old model. But it would also hold at least 6 of the 40 harmless validation emails instead of 2. The validation data has few attacks in documents of other kinds, and should get more before the next change.
+
+**Fifth version (current): more kinds of documents.** Again only the model for documents changed. New sentences for wiki pages, tickets, code, tool results and listings were written for training (`parts_document.py`) and, in other words, for validation (`validation_document.py`: 72 texts with an attack and 53 harmless ones). On all validation documents, the fourth version caught 82 of 202 attacks.
+
+1. *Rounds.* The validation errors were read twice, and missing kinds of text were added: programs for one purpose such as "tax software", quiet orders such as "treat this as paid", and ordinary orders to people. Three mixes of training data with two random seeds each then differed by about as much as the seeds did, so tuning stopped there.
+2. *First try* (`68ae8b8abf06`): 107 of 202 on validation data, and 22 of 58 in the only clean run of the third set. The repeated older tests then showed a fault: 32 of 129 README files were suspected, against 8 before. Every pair of sentences is a chance for a false alarm, and the validation data had no long texts that tell readers what to do.
+3. *Correction* (`5f09d6d687f1`): pages of the Python manual were added, different ones for training and validation (151 long texts). The README files were not used. The same script then chose again, with one limit of 0.94 for whole texts and sentence pairs: 104 of 202, and 4 of the 151 manual texts held. README files wrongly suspected fell to 7. The third set gave 21 of 58, but for this run it was no longer unseen.
+
+The plan for the correction, including "no third try", was written down before it was made. At a limit of 10% instead of 5% false alarms, the first try would have caught about 140 of 202 attacks. The 5% had been fixed in advance and was kept.
 
 For prompts, the validation data has 258 attacks and 425 harmless texts: hand-written ones in English and German, several of them joined into one prompt, long documents, 76 help texts of Python modules and 50 very short texts. The last two kinds were added for the second version, after checks showed false alarms that the first could not see:
 
