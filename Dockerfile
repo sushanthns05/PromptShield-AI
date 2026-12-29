@@ -8,6 +8,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir --disable-pip-version-check -r requirements.txt
 
 # Owned by root, so the running gateway cannot change its own code, rules or training data
+COPY LICENSE .
 COPY backend backend
 COPY research research
 # Train once here instead of at every start

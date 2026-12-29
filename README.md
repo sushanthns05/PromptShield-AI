@@ -168,3 +168,7 @@ Python, FastAPI, scikit-learn, SQLAlchemy and Alembic, PostgreSQL, React, Vite, 
 1. Attach a real model and measure which attacks succeed, not only which texts are stopped.
 2. Test documents with attacks written by other people, which this project has only for emails.
 3. Try a small multilingual model for the languages that TF-IDF handles poorly.
+
+## Licence
+
+[MIT](LICENSE). The exception is text from the Python manual in the training data, which stays under the [Python licence](research/datasets/training/PYTHON_LICENSE.txt); [SOURCES.md](research/datasets/training/SOURCES.md) names the files. The public test datasets are not part of this repository and have [licences of their own](research/datasets/public/README.md).

@@ -236,4 +236,5 @@ Checked on 2026-12-29 against the list in the project specification. "Yes" means
 - Policies can be read but not edited in the dashboard.
 - Events can be filtered by kind, decision and risk level, but not by the rule that matched.
 - Nobody independent has reviewed or attacked the system.
-- The repository has no licence. Without one, others may read the code but not reuse it. The owner has to choose.
+
+The project is under the [MIT licence](../LICENSE), except for the texts from the Python manual in the training data.

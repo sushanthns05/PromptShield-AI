@@ -1,10 +1,12 @@
 # Nothing enters the image unless it is listed here, so secrets such as .env stay out
 *
 !requirements.txt
+!LICENSE
 !backend
 !research/datasets/training/injection_train.csv
 !research/datasets/training/email_train.csv
 !research/datasets/training/document_train.csv
+!research/datasets/training/PYTHON_LICENSE.txt
 !research/results/detection_v6
 !research/results/metrics.json
 !research/results/latency_report.json
