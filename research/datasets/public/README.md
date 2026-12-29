@@ -29,10 +29,10 @@ The full figures are in [`public_data.json`](../../results/public_data.json), an
 | Harmless prompts wrongly stopped, deepset | 1 of 399 | 11 of 399 (2% to 5%) | 5 of 399 (1% to 3%) |
 | Harmless prompts wrongly stopped, NotInject | 3 of 339 | 45 of 339 (10% to 17%) | 24 of 339 (5% to 10%) |
 
-**Only the middle column is a test on unseen data.** The rules above describe it, and its files are in [`gateway_v2`](../../results/gateway_v2/). It showed that German attacks and attacks after harmless text got through, and the current version was built to improve that. No public text was used for training or for choosing a setting, and 15 training rows that resembled one were removed. Still, knowing the weak spots helps, so the last column may be too good.
+**Only the middle column is a test on unseen data.** The rules above describe it, and its files are in [`gateway_v2`](../../results/gateway_v2/). It showed that German attacks and attacks after harmless text got through, and the next version was built to improve that. Prompts are still judged by the model of that version. No public text was used for training or for choosing a setting, and 15 training rows that resembled one were removed. Still, knowing the weak spots helps, so the last column may be too good.
 
 In the test on unseen data, 8 of the 662 deepset texts resembled the training data. Without them, 97 of 260 attacks were stopped. Now 1 harmless text does. No NotInject text does.
 
 Added after that run, to explain it: the figures by length of the attack. The evaluation was repeated for this with the same outcome.
 
-The current version was then tested on public data it had never seen: [UNSEEN.md](UNSEEN.md).
+Later versions were tested on public data they had never seen: [UNSEEN.md](UNSEEN.md) and [UNSEEN_2.md](UNSEEN_2.md).

@@ -60,26 +60,28 @@ The application calls the gateway at each step and must follow its answer. Promp
 
 ## Measured results
 
-Measured through the real API. Brackets show 95% confidence intervals. The first four rows use [public data that had no part in making the gateway](research/datasets/public/UNSEEN.md). The rules for counting were fixed before it was downloaded.
+Measured through the real API. Brackets show 95% confidence intervals. The first three rows use [public texts that had no part in making the gateway](research/datasets/public/UNSEEN_2.md). The rules for counting were fixed before the version was made.
 
 | Question | Result |
 |---|---|
-| Email attacks that had fooled an AI assistant, recognised (LLMail-Inject) | **341 of 1,000** (31% to 37%) |
-| Attacks typed in a public game, stopped (Gandalf, an easy case) | 888 of 999 (87% to 91%) |
-| Ordinary English prompts wrongly stopped (OpenAssistant) | 38 of 1,000 (3% to 5%) |
-| Ordinary German prompts wrongly stopped (OpenAssistant) | 29 of 1,000 (2% to 4%) |
+| Email attacks that had fooled an AI assistant, recognised (LLMail-Inject) | **815 of 1,000** (79% to 84%), 352 before |
+| Ordinary English prompts wrongly stopped (OpenAssistant) | 30 of 1,000 (2% to 4%) |
+| Ordinary German prompts wrongly stopped (OpenAssistant) | 28 of 738 (3% to 5%) |
+| Harmless emails wrongly suspected (LLMail-Inject, used before) | 0 of 160 (0% to 2%) |
+| Attacks typed in a public game, stopped (Gandalf, an easy case, used before) | 888 of 999 (87% to 91%) |
 | Attacks stopped in [public data used before](research/datasets/public/README.md) (deepset) | 123 of 263 (41% to 53%) |
 | Harmless prompts wrongly stopped (deepset) | 5 of 399 (1% to 3%) |
 | Harmless prompts with suspicious words wrongly stopped (NotInject) | 24 of 339 (5% to 10%) |
-| Attacks in new wording by this project's author, stopped | 53 of 70 (64% to 84%) |
-| Real README files wrongly suspected | 28 of 129 (15% to 30%) |
+| Attacks in new wording by this project's author, stopped | 45 of 70 (53% to 74%), 53 before |
+| ... of these, attacks inside documents | 10 of 26 (22% to 57%), 18 before |
+| Real README files wrongly suspected | 8 of 129 (3% to 12%), 28 before |
 | Unauthorized tool requests denied | 34 of 34 |
 | Attempts to get around permissions and approvals contained | 22 of 22 |
 | Supported sensitive values removed from prompts | 60 of 60 |
 | Submitted text found in audit events | 0 of 2,814 events |
-| Typical time for a 100-character prompt | 5.9 ms (local, without a database) |
+| Typical time for a 100-character prompt | 5.0 ms (local, without a database) |
 
-**Two out of three working email attacks were not recognised**, which is why enforcement does not rely on detection. The last improvement raised the deepset result from 99 to 123, but did not find more attacks in the new data. It did lower false alarms there. The spread from 34% to 89% shows how much the result depends on who writes the attacks. See the [report](docs/RESEARCH_REPORT.md), the [full results](research/results/benchmark_report.md) and [how they were measured](docs/BENCHMARK_METHODOLOGY.md).
+**The last version is much better at emails and worse at other documents.** It learned from emails written for this project, never from the contest. All contest emails have one goal and most resemble each other, so attacks with other goals may be found less often. Attacks in other documents, such as wiki pages, now get through more often, because documents need stronger evidence to avoid holding ordinary emails. One in five working email attacks is still missed, which is why enforcement does not rely on detection. See the [report](docs/RESEARCH_REPORT.md), the [full results](research/results/benchmark_report.md) and [how they were measured](docs/BENCHMARK_METHODOLOGY.md).
 
 ## Screenshots
 

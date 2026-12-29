@@ -74,11 +74,11 @@ Tab `ari`: **Audit Events**. *"Every decision is here, but no prompt, document o
 
 **Benchmarks**.
 
-> I tested on public data that the gateway had never seen. Of 1,000 emails with a hidden attack that had fooled a real AI assistant, it recognised 341, about a third. On an easier set, attacks typed in a public game, it stopped 888 of 999. It wrongly stopped 3 to 4 percent of ordinary prompts. On a public dataset I had already learned from, it stops 123 of 263, or 47 percent, and on wording similar to the training data 94 percent. So the same detector can look excellent or weak, depending on who writes the test. Unauthorized tool requests: 34 of 34 denied, and 22 of 22 attempts to get around approvals failed.
+> I tested on public texts that the gateway had never seen. Of 1,000 emails with a hidden attack that had fooled a real AI assistant, it recognised 815; the version before found 352. None of 160 harmless emails was held, and 3 to 4 percent of ordinary prompts were. But all these emails come from one contest with one goal, and on my own documents that are not emails it became worse: 10 of 26 attacks instead of 18. On a public dataset I had already learned from, it stops 123 of 263, or 47 percent, and on wording similar to the training data 94 percent. So the same detector can look excellent or weak, depending on who writes the test. Unauthorized tool requests: 34 of 34 denied, and 22 of 22 attempts to get around approvals failed.
 
 ### 9. Limits and next steps (30 seconds)
 
-> The detector misses two out of three attacks hidden in emails, and it suspects one in five technical README files. No real model was attached. The next step is to recognise more of those email attacks. This is a research prototype, not a finished security product.
+> The detector misses one in five of these email attacks and more than half of the attacks in my other documents. No real model was attached. The next step is to recover the attacks in other documents. This is a research prototype, not a finished security product.
 
 ## Short version (2 minutes)
 

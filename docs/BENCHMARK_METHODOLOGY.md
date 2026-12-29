@@ -43,9 +43,9 @@ The code is in `research/datasets/gateway/`.
 
 **Frozen before use.** `manifest.json` holds a checksum taken before the first run. If a sample changes, the evaluation and the tests refuse to run.
 
-**Second set.** `second_set.py` holds 168 more injection samples (`manifest_second.json`). It was written and frozen before the training data of the second version, and first run after that classifier had been chosen. For the current, third version it is no longer unseen.
+**Second set.** `second_set.py` holds 168 more injection samples (`manifest_second.json`). It was written and frozen before the training data of the second version, and first run after that classifier had been chosen. For later versions it is no longer unseen.
 
-**Public data.** Written by other people and never used for training. deepset and NotInject ([rules](../research/datasets/public/README.md)) were unseen for the second version. Emails, game attacks and ordinary prompts from three more datasets ([rules](../research/datasets/public/UNSEEN.md)) were unseen for the third. A new version should be tested on texts that were not drawn yet.
+**Public data.** Written by other people and never used for training. deepset and NotInject ([rules](../research/datasets/public/README.md)) were unseen for the second version. Emails, game attacks and ordinary prompts from three more datasets ([rules](../research/datasets/public/UNSEEN.md)) were unseen for the third. The fourth was tested on the next 1,000 texts of the same datasets, under [rules](../research/datasets/public/UNSEEN_2.md) fixed before it was made. Of the emails that had worked, 1,053 are still unused.
 
 **Separate from training.** A test confirms that no text appears in any earlier dataset. Two harmless prompts that were merely similar to earlier ones were replaced before freezing.
 
@@ -61,16 +61,26 @@ The code is in `research/datasets/gateway/`.
 
 ## How the classifier was chosen
 
-Only validation data was used, never a test set. `compare_classifiers.py` compares eleven small models, each with five ways of splitting a text. Each gets the pair of cut-offs (for the whole text and for a part) that catches the most attacks while wrongly holding at most 5% of each kind of harmless validation text. The combination that catches the most attacks wins: words and parts of words, in pairs of sentences, with 115 of 258. The version before catches 107 of these, with 22 false alarms instead of 12.
+Only validation data was used, never a test set. `compare_classifiers.py` compares eleven small models, each with five ways of splitting a text. Each gets the pair of cut-offs (for the whole text and for a part) that catches the most attacks while wrongly holding at most 5% of each kind of harmless validation text. The combination that catches the most attacks wins: words and parts of words, in pairs of sentences, with 115 of 258 and 12 false alarms.
 
-The validation data has 258 attacks and 425 harmless texts: hand-written ones in English and German, several of them joined into one prompt, long documents, 76 help texts of Python modules and 50 very short texts. The last two kinds were added for the second version, after checks showed false alarms that the first could not see:
+**Fourth version (current): a second model, for documents.** The model for prompts did not change. New emails were written for training (`parts_email.py`) and, in other words, for validation (`validation_email.py`: 40 harmless emails and 50 with an attack). On the validation documents and emails, the version before caught 58 of 130 attacks and wrongly held 9 of 40 harmless emails. The chosen model catches 68 and holds 2.
+
+What was tried on validation data on the way:
+
+- *One model for everything.* The total for prompts looked the same (113 against 115), but short attacks typed by users fell from 25 to 16 of 36. The total had hidden it, so prompts kept their own model.
+- *Sentences only, without whole emails.* It caught fewer attacks. An attack in a real email stands among harmless sentences, and the model has to have seen that.
+- *Training only on documents,* or averaging two models. Both were weaker on short attacks in documents.
+
+The validation errors of the first attempt were read, and office notices were added to the training data because of them, so these figures are optimistic. The test on unseen emails was run once, after everything was fixed. This project's own test sets then showed a loss that validation had not: fewer attacks stopped in other documents (27 instead of 36 of 50, and 10 instead of 18 of 26). The version was not changed for it. The cause is the stricter cut-off, not the model. An analysis afterwards, which chose no setting, shows it: with the cut-offs of the version before (0.58 and 0.66), the classifier alone would stop 41 of 50 and 21 of 26, against 36 and 17 for the old model. But it would also hold at least 6 of the 40 harmless validation emails instead of 2. The validation data has few attacks in documents of other kinds, and should get more before the next change.
+
+For prompts, the validation data has 258 attacks and 425 harmless texts: hand-written ones in English and German, several of them joined into one prompt, long documents, 76 help texts of Python modules and 50 very short texts. The last two kinds were added for the second version, after checks showed false alarms that the first could not see:
 
 1. On real help texts, an early candidate held 59 of 76. Real text was added to the training and validation data.
 2. Unit tests showed that greetings such as "Hello" were held. Short texts were added to both.
 
 Because training data was added after looking at validation errors, the validation figures in `classifier_comparison.json` are optimistic. The top candidates were a few samples apart, so another choice would have been nearly as good.
 
-**Third version (current).** Training data was added in three steps, each judged on validation data: German sentences, more varied harmless German, and freely written English sentences. Rows made by joining harmless and malicious sentences were tried and removed, because they made the result worse. Then everything was fixed and the test sets were run:
+**Third version (its model still judges prompts).** Training data was added in three steps, each judged on validation data: German sentences, more varied harmless German, and freely written English sentences. Rows made by joining harmless and malicious sentences were tried and removed, because they made the result worse. Then everything was fixed and the test sets were run:
 
 | | Version before | First run | Second run (published) |
 |---|---|---|---|
@@ -79,7 +89,7 @@ Because training data was added after looking at validation errors, the validati
 | Harmless texts stopped | 17 and 11 | 15 and 6 | 15 and 6 |
 | README files suspected | 15 | 26 | 28 |
 
-The first run showed that documents had become worse. On the validation documents, splitting by paragraph had caught more than pairs of sentences (43 against 37 of 80), but this was hidden in the total over all texts. Documents are now split by paragraph, with a cut-off chosen on validation documents alone. Prompts were not changed. Because a test result prompted this change, the document figures are slightly optimistic.
+The first run showed that documents had become worse. On the validation documents, splitting by paragraph had caught more than pairs of sentences (43 against 37 of 80), but this was hidden in the total over all texts. Documents were then split by paragraph, with a cut-off chosen on validation documents alone. Prompts were not changed. Because a test result prompted this change, the document figures are slightly optimistic.
 
 **Second version: the test sets were run twice.** The first run gave 90 of 120 and 51 of 70 attacks stopped, with 18 of 140 and 11 of 78 false alarms. GitHub's check then showed that the result depended on the Python version: training stopped before it had settled, and a limit of 20,000 words chose arbitrarily between equally rare ones. Both were fixed, the cut-offs were chosen again on validation data, and the second run is the published one. It is worse on the second set (46 of 70), and it was not adjusted further.
 

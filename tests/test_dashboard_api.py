@@ -480,7 +480,7 @@ def test_benchmarks_endpoint_success(client):
     status, body, _ = client.get("/api/v1/benchmarks")
     assert status == 200
     assert body["status"] == "success"
-    assert body["source"] == "research/results/detection_v4"
+    assert body["source"] == "research/results/detection_v5"
 
     # Verify Experiment 1 structure
     exp1 = body["experiment_1_stratified"]
@@ -1753,5 +1753,5 @@ def test_docker_image_contains_the_benchmark_results(client):
     _, body, _ = client.get("/api/v1/benchmarks")
     assert "!" + body["source"] in listed
     files = re.findall(r'bench_dir\.parent / "(.+?)"', (root / "backend/app/api/routes.py").read_text("utf-8"))
-    assert "unseen_data.json" in files
+    assert {"unseen_data.json", "unseen_data_2.json"} <= set(files)
     assert {f"!research/results/{name}" for name in files} <= set(listed)

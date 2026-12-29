@@ -1,19 +1,19 @@
 # PromptShield AI — Empirical Benchmark Results
 
-> **Read this first.** On [public data it had never seen](datasets/public/UNSEEN.md), the gateway recognised 341 of 1,000 attacks hidden in emails and stopped 888 of 999 attacks from a game. That is the best guide to real use. On [public data used before](datasets/public/README.md) it stopped 123 of 263. Of this project's own tests, the [gateway evaluation](results/benchmark_report.md) is the better one: with the current classifier, the gateway stopped 94 of 120 and 53 of 70 attacks in new wording, and wrongly held 15 of 140 and 6 of 78 harmless texts. The figures below come from templates that share an author and vocabulary with the training data, so they overstate how well detection works on new attacks. How the two differ is explained in [BENCHMARK_METHODOLOGY.md](../docs/BENCHMARK_METHODOLOGY.md).
+> **Read this first.** On [public texts it had never seen](datasets/public/UNSEEN_2.md), the gateway recognised 815 of 1,000 attacks hidden in emails, all from one contest. On [public data used before](datasets/public/README.md) it stopped 123 of 263. Of this project's own tests, the [gateway evaluation](results/benchmark_report.md) is the better one: with the current classifier, the gateway stopped 85 of 120 and 45 of 70 attacks in new wording (94 and 53 before), and wrongly held 14 of 140 and 6 of 78 harmless texts. The figures below come from templates that share an author and vocabulary with the training data, so they overstate how well detection works on new attacks. How the two differ is explained in [BENCHMARK_METHODOLOGY.md](../docs/BENCHMARK_METHODOLOGY.md).
 
-## Current results: detection v4 (2026-12-28)
+## Current results: detection v5 (2026-12-29)
 
-Raw data: [`results/detection_v4/`](results/detection_v4/), and [`results/detection_v3/`](results/detection_v3/) for the version before. Reproduce with `python research/experiments/run_benchmark.py`. The rules are the same as in v2. v3 and v4 have new training data and cut-offs, and v4 also looks at parts of words ([DETECTION.md](../docs/DETECTION.md)).
+Raw data: [`results/detection_v5/`](results/detection_v5/), with [`detection_v4`](results/detection_v4/) and [`detection_v3`](results/detection_v3/) for the versions before. Reproduce with `python research/experiments/run_benchmark.py`. v5 added a separate model for documents and one document rule ([DETECTION.md](../docs/DETECTION.md)). Every accuracy figure on these templates is the same as in v4, so the table shows them once.
 
-| On unseen templates | v2 | v3 | v4 |
+| On unseen templates | v2 | v3 | v4 and v5 |
 |---|---|---|---|
 | Direct injections stopped | 24 of 40 | 40 of 40 | 35 of 40 |
 | Undisguised direct and indirect injections stopped | 59 of 75 | 75 of 75 | 70 of 75 |
 | Everyday messages wrongly stopped (held-out half) | 1 of 30 | 3 of 30 | 3 of 30 |
 | Everyday documents wrongly stopped (held-out half) | 0 of 10 | 1 of 10 | 0 of 10 |
 
-v4 is slightly worse on these familiar templates, and better on new wording and on attacks by other people, which matter more.
+v4 was slightly worse on these familiar templates, and better on new wording and on attacks by other people, which matter more.
 
 Training rows that resemble a test row were removed, but the new training data was written by the same author, who knew these templates. Treat the gain on them as an upper bound.
 

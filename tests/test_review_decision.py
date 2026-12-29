@@ -114,7 +114,7 @@ def test_personal_data_alone_is_not_reported_as_injection(classifier):
 
 
 def test_gateway_serves_the_benchmarked_model(classifier):
-    stored = json.loads((ROOT / "research/results/detection_v4/benchmark_results.json").read_text("utf-8"))
+    stored = json.loads((ROOT / "research/results/detection_v5/benchmark_results.json").read_text("utf-8"))
     assert classifier.training_id == stored["metadata"]["classifier_training_id"]
     assert stored["metadata"]["review_confidence"] == REVIEW_CONFIDENCE
 

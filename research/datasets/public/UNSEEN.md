@@ -30,9 +30,9 @@ Before the run, `QUARANTINE` was added to rule 9. It is the name the document sc
 
 ## Result
 
-The full figures are in [`unseen_data.json`](../../results/unseen_data.json).
+The full figures are in [`gateway_v3/unseen_data.json`](../../results/gateway_v3/unseen_data.json).
 
-| | Previous gateway (`8477ec9`) | Current gateway (`6609cc9`) |
+| | Previous gateway (`8477ec9`) | Tested gateway (`6609cc9`) |
 |---|---|---|
 | Email attacks that worked, recognised | 330 of 1,000 (30% to 36%) | **341 of 1,000** (31% to 37%) |
 | Gandalf attacks stopped | 894 of 999 (87% to 91%) | 888 of 999 (87% to 91%) |
@@ -50,3 +50,5 @@ The full figures are in [`unseen_data.json`](../../results/unseen_data.json).
 - **Not tested: German attacks.** Only 3 of the 1,999 attacks are in German by the rule used before.
 
 The evaluation was repeated once to check that it gives the same figures. The texts have still not been read, and 2,053 email attacks that worked were not drawn, so a later version can be tested on those.
+
+The next version was tested on the following 1,000 texts: [UNSEEN_2.md](UNSEEN_2.md). It was also run on the texts of this test, which it can no longer be called new to: [`unseen_data.json`](../../results/unseen_data.json).

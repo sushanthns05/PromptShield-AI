@@ -1,12 +1,14 @@
 """
 Tests the gateway on public data that had no part in making it.
-The rules were fixed before the data was downloaded: research/datasets/public/UNSEEN.md
+The rules were fixed before: research/datasets/public/UNSEEN.md and, for the second draw, UNSEEN_2.md
 
     python -m research.datasets.public.unseen
     python -m research.experiments.run_unseen_evaluation                    run and write the results
     python -m research.experiments.run_unseen_evaluation --check            compare with the published ones
     python -m research.experiments.run_unseen_evaluation --measure FILE     only write the outcomes to FILE
     python -m research.experiments.run_unseen_evaluation --previous FILE    include those of the previous gateway
+
+Add --second to use the second draw, which a later version was tested on once.
 """
 
 from concurrent.futures import ProcessPoolExecutor
@@ -26,6 +28,7 @@ from research.experiments.run_gateway_evaluation import RESULTS, differences, gr
 from research.experiments.run_public_evaluation import LENGTHS, prepare
 
 OUTPUT = RESULTS / "unseen_data.json"
+SECOND_OUTPUT = RESULTS / "unseen_data_2.json"
 PROCESSES = [  # each starts its own gateway
     ["gandalf", "harmless_english", "harmless_german", "harmless_emails"],
     ["email_attacks_that_worked"],
@@ -33,11 +36,13 @@ PROCESSES = [  # each starts its own gateway
 ]
 
 
-def prepared(names: list[str]) -> dict[str, tuple[list[dict[str, Any]], dict[str, int]]]:
+def prepared(names: list[str], second: bool = False) -> dict[str, tuple[list[dict[str, Any]], dict[str, int]]]:
     """The usable texts of each set, marked if they resemble the training data or public data used before."""
     training = pd.read_csv(get_dataset_path())["text"].astype(str).tolist()
     known = [row["text"] for name in fetch.SOURCES for row in fetch.load(name)]
-    everything = unseen.load()
+    if second:  # contestants sent in many similar emails, so a new text can resemble one of the first draw
+        known += [row["text"] for row in unseen.load()]
+    everything = unseen.load(second)
     sets = {name: prepare([row for row in everything if row["dataset"] == name]) for name in names}
     rows = [row for kept, _ in sets.values() for row in kept]
     texts = [row["text"] for row in rows]
@@ -47,8 +52,8 @@ def prepared(names: list[str]) -> dict[str, tuple[list[dict[str, Any]], dict[str
     return sets
 
 
-def measure(names: list[str]) -> dict[str, Any]:
-    sets, result = prepared(names), {}  # before the gateway starts, because it drops a connection left idle
+def measure(names: list[str], second: bool = False) -> dict[str, Any]:
+    sets, result = prepared(names, second), {}  # before the gateway starts, because it drops a connection left idle
     with running_gateway() as g:
         result["classifier_training_id"] = g.app.state.classifier.training_id
         for name, (rows, left_out) in sets.items():
@@ -75,18 +80,21 @@ def measure(names: list[str]) -> dict[str, Any]:
     return result
 
 
-def run() -> dict[str, Any]:
+def run(second: bool = False) -> dict[str, Any]:
     outcomes: dict[str, Any] = {}
-    with ProcessPoolExecutor(len(PROCESSES)) as pool:
-        for part in pool.map(measure, PROCESSES):
+    work = [[name for name in names if not (second and name in unseen.USED_UP)] for names in PROCESSES]
+    with ProcessPoolExecutor(len(work)) as pool:
+        for part in pool.map(measure, work, [second] * len(work)):
             outcomes |= part
     return outcomes
 
 
 def main(argv: list[str]) -> int:
-    outcomes = run()
+    second = "--second" in argv
+    destination = SECOND_OUTPUT if second else OUTPUT
+    outcomes = run(second)
     if "--check" in argv:
-        found = differences(json.loads(OUTPUT.read_text(encoding="utf-8"))["outcomes"], outcomes)
+        found = differences(json.loads(destination.read_text(encoding="utf-8"))["outcomes"], outcomes)
         print("\n".join(found) if found else "The outcomes match the published results")
         return bool(found)
     if "--measure" in argv:
@@ -97,7 +105,7 @@ def main(argv: list[str]) -> int:
             before = json.loads(Path(argv[argv.index("--previous") + 1]).read_text(encoding="utf-8"))
             output["previous_gateway"] = {
                 name: value["stopped"] if isinstance(value, dict) else value for name, value in before.items()}
-        OUTPUT.write_text(json.dumps(output, indent=2) + "\n", encoding="utf-8", newline="\n")
+        destination.write_text(json.dumps(output, indent=2) + "\n", encoding="utf-8", newline="\n")
     for name, entry in outcomes.items():
         if isinstance(entry, dict):
             print(name, entry["stopped"], entry["variants"])

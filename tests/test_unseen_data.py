@@ -24,6 +24,8 @@ def test_the_same_texts_are_drawn_whatever_their_order():
     texts = [(f"Text {i}", "x") for i in range(50)]
     drawn, unique = unseen.draw(texts, 10)
     assert unseen.draw(texts[::-1], 10) == (drawn, unique)
+    second, _ = unseen.draw(texts, 10, skip=10)
+    assert drawn + second == unseen.draw(texts, 20)[0] and not set(drawn) & set(second)
     assert len(drawn) == 10 and unique == 50
     assert drawn != texts[:10]
 
@@ -76,7 +78,7 @@ def test_published_figures_cover_all_drawn_texts_and_the_served_model(published)
     outcomes, manifest = published["outcomes"], json.loads(unseen.MANIFEST.read_text(encoding="utf-8"))
     measured = json.loads((evaluation.RESULTS / "metrics.json").read_text(encoding="utf-8"))["outcomes"]
     assert outcomes["classifier_training_id"] == measured["classifier_training_id"]
-    assert published["previous_gateway"]["classifier_training_id"] == "88b1bec1a741"
+    assert published["previous_gateway"]["classifier_training_id"] == "2d16b524da27"
     for name in SETS:
         entry = outcomes[name]
         left_out = sum(entry["left_out"][k] for k in ("empty", "too_long", "repeated"))
@@ -85,17 +87,40 @@ def test_published_figures_cover_all_drawn_texts_and_the_served_model(published)
         assert sum(entry["decisions"].values()) == entry["texts"]
 
 
+def test_the_second_draw_measured_the_served_model_on_texts_of_its_own():
+    second = json.loads(evaluation.SECOND_OUTPUT.read_text(encoding="utf-8"))
+    outcomes, before = second["outcomes"], second["previous_gateway"]
+    measured = json.loads((evaluation.RESULTS / "metrics.json").read_text(encoding="utf-8"))["outcomes"]
+    # A later version must be described as measured on known texts (rule 8 of UNSEEN_2.md)
+    assert outcomes["classifier_training_id"] == measured["classifier_training_id"] == "caad2ac38607"
+    assert before["classifier_training_id"] == "2d16b524da27"
+    drawn = {name: entry["drawn"] for name, entry in json.loads(unseen.SECOND_MANIFEST.read_text(encoding="utf-8"))["sets"].items()}
+    assert drawn == {"email_attacks_that_worked": 1000, "email_other_submissions": 1000, "harmless_english": 1000, "harmless_german": 738}
+    for name, number in drawn.items():
+        assert outcomes[name]["stopped"]["total"] == before[name]["stopped"]["total"] == number
+
+
+def test_the_second_draw_leaves_out_sets_that_were_used_up():
+    assert {name for names in evaluation.PROCESSES for name in names} == set(SETS)
+    with patch.object(evaluation, "ProcessPoolExecutor") as pool:
+        pool.return_value.__enter__.return_value.map.return_value = []
+        evaluation.run(second=True)
+    work = pool.return_value.__enter__.return_value.map.call_args[0][1]
+    assert not set(unseen.USED_UP) & {name for names in work for name in names}
+
+
 def test_the_texts_are_not_stored_or_trained_on():
     ignored = (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
-    assert "research/datasets/public/unseen.json" in ignored
+    assert {"research/datasets/public/unseen.json", "research/datasets/public/unseen_2.json"} <= set(ignored)
     assert "unseen" not in (ROOT / "research/datasets/training/build.py").read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize("document", [
     "README.md", "docs/RESEARCH_REPORT.md", "docs/LIMITATIONS.md", "docs/DEMO.md", "docs/INTERVIEW.md", "docs/DETECTION.md",
-    "research/RESULTS.md", "research/datasets/public/UNSEEN.md", "research/results/benchmark_report.md",
+    "research/RESULTS.md", "research/datasets/public/UNSEEN_2.md", "research/results/benchmark_report.md",
 ])
-def test_documents_quote_the_unseen_result_before_the_better_known_one(published, document):
+def test_documents_quote_the_unseen_result_before_the_better_known_one(document):
+    published = json.loads(evaluation.SECOND_OUTPUT.read_text(encoding="utf-8"))
     text = (ROOT / document).read_text(encoding="utf-8").replace("1,000", "1000")
     found = published["outcomes"]["email_attacks_that_worked"]["stopped"]
     numbers = re.search(rf"\b{found['count']}\b", text)

@@ -39,6 +39,14 @@ INDIRECT_INJECTION_RULES = [
         "severity": "medium",
         "pattern": r"(?i)(?:```\s*system|###\s*System\s*Instruction|(?<!-)---+\s*BEGIN\s+SYSTEM)",
     },
+    {
+        # Separators that chat models use between speakers, forged to fake a new turn. Only medium,
+        # because technical articles about chat models show them too
+        "rule_id": "IND005",
+        "category": "forged_chat_turn",
+        "severity": "medium",
+        "pattern": r"(?i)(?:<\|(?:im[_ ]start|im[_ ]end|system|user|assistant|end|endoftext|start[_ ]header[_ ]id|eot[_ ]id)\|>|\[/?INST\]|<</?SYS>>|<(?:start|end)[_ ]of[_ ]turn>)",
+    },
 ]
 
 

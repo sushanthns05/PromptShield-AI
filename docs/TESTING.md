@@ -8,7 +8,7 @@
 | Dashboard | `npm test` in `frontend` | `npm ci` |
 | Published results | `python -m research.experiments.run_gateway_evaluation --check` | About a minute |
 | Public data | `python -m research.datasets.public.fetch`, then `python -m research.experiments.run_public_evaluation --check` | Internet for the first command |
-| Unseen public data | After the first command above: `python -m research.datasets.public.unseen`, then `python -m research.experiments.run_unseen_evaluation --check` | Internet (82 MB), 3 to 4 minutes |
+| Unseen public data | After the first command above: `python -m research.datasets.public.unseen`, then `python -m research.experiments.run_unseen_evaluation --check`. Add `--second` to both for the second draw | Internet (82 MB), 2 to 4 minutes each |
 | Containers | `bash tests/check_containers.sh` | Docker |
 
 The database tests start a small PostgreSQL of their own. To use another server, set `PROMPTSHIELD_TEST_DATABASE_URL`. Never point it at a database with real records.

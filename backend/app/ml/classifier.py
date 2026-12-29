@@ -1,5 +1,6 @@
 import hashlib
 from math import exp, log
+from pathlib import Path
 import re
 from typing import Any, Iterable
 
@@ -18,21 +19,28 @@ REVIEW_CONFIDENCE = 0.50
 # The best cut-offs on validation data, as raw scores; see docs/BENCHMARK_METHODOLOGY.md. One part of
 # a text needs stronger evidence than the whole, because a long text has many parts that could look odd.
 RAW_CUT_OFF = 0.58
-RAW_PART_CUT_OFF = 0.76  # two neighbouring sentences of a prompt
-RAW_PARAGRAPH_CUT_OFF = 0.66  # a paragraph of a document
+RAW_PART_CUT_OFF = 0.76  # two neighbouring sentences
+# Documents need more, because ordinary emails ask their readers to do things all the time
+RAW_DOCUMENT_CUT_OFF = 0.84
+RAW_DOCUMENT_PART_CUT_OFF = 0.92
 REGULARIZATION = 5.0
 LONGEST_PHRASE = 2  # words
 LETTER_GROUPS = (2, 5)  # shortest and longest part of a word
 RAREST_GROUP = 3  # training texts that must contain a letter group
+EMAIL_ROWS = "email_train.csv"  # next to the training data; further rows for the document model
 
 
-def _shifted(raw: float) -> float:
+def _log_odds(score: float) -> float:
+    return log(score / (1 - score))
+
+
+def _shifted(raw: float, cut_off: float) -> float:
     """Scores are shifted so that the cut-off reads as 0.50: "malicious" always means "needs review"."""
-    return 1 / (1 + exp(log(RAW_CUT_OFF / (1 - RAW_CUT_OFF)) - log(raw / (1 - raw))))
+    return 1 / (1 + exp(_log_odds(cut_off) - _log_odds(raw)))
 
 
-PART_CONFIDENCE = _shifted(RAW_PART_CUT_OFF)
-PARAGRAPH_CONFIDENCE = _shifted(RAW_PARAGRAPH_CUT_OFF)
+PART_CONFIDENCE = _shifted(RAW_PART_CUT_OFF, RAW_CUT_OFF)
+DOCUMENT_PART_CONFIDENCE = _shifted(RAW_DOCUMENT_PART_CUT_OFF, RAW_DOCUMENT_CUT_OFF)
 
 _BLANK_LINE = re.compile(r"\n\s*\n")
 _SENTENCE_END = re.compile(r"(?<=[.!?。！？])\s+|\n+")
@@ -65,52 +73,73 @@ def _model_text(text: str) -> str:
     return normalize(redact_sensitive_data(text)).text
 
 
+def _new_model() -> Pipeline:
+    return Pipeline([
+        (
+            "features",
+            FeatureUnion([
+                ("words", TfidfVectorizer(ngram_range=(1, LONGEST_PHRASE), sublinear_tf=True)),
+                ("letters", TfidfVectorizer(
+                    analyzer="char_wb", ngram_range=LETTER_GROUPS, sublinear_tf=True, min_df=RAREST_GROUP,
+                )),
+            ]),
+        ),
+        (
+            "classifier",
+            LogisticRegression(
+                C=REGULARIZATION,
+                # Precise enough that every library version arrives at the same model
+                tol=1e-8,
+                max_iter=2000,
+                class_weight="balanced",
+                random_state=42,
+            ),
+        ),
+    ])
+
+
+def _fitted(texts: list[str], labels: list[int], cut_off: float) -> Pipeline:
+    model = _new_model().fit(texts, labels)
+    model.named_steps["classifier"].intercept_ -= _log_odds(cut_off)
+    return model
+
+
 class PromptClassifier:
     """
-    TF-IDF + Logistic Regression model that recognises prompt injection, from words and parts of words.
+    TF-IDF + Logistic Regression that recognises prompt injection, from words and parts of words.
+
+    There are two models. The one for documents also learns from emails, where a request to forward or
+    delete something is normal and only its addressee gives an attack away. Prompts keep their own model,
+    because one model for both recognised fewer attacks typed by users.
 
     Chosen in research/experiments/compare_classifiers.py on validation data.
     """
 
     def __init__(self):
-        self.model = Pipeline([
-            (
-                "features",
-                FeatureUnion([
-                    ("words", TfidfVectorizer(ngram_range=(1, LONGEST_PHRASE), sublinear_tf=True)),
-                    ("letters", TfidfVectorizer(
-                        analyzer="char_wb", ngram_range=LETTER_GROUPS, sublinear_tf=True, min_df=RAREST_GROUP,
-                    )),
-                ]),
-            ),
-            (
-                "classifier",
-                LogisticRegression(
-                    C=REGULARIZATION,
-                    # Precise enough that every library version arrives at the same model
-                    tol=1e-8,
-                    max_iter=2000,
-                    class_weight="balanced",
-                    random_state=42,
-                ),
-            ),
-        ])
-
+        self.model = _new_model()
+        self.document_model: Pipeline | None = None  # without email rows, the prompt model judges documents too
         self.is_trained = False
         self.training_id: str | None = None
 
-    def fit(self, texts: Iterable[str], labels: Iterable[int]) -> None:
+    def fit(self, texts: Iterable[str], labels: Iterable[int], emails: Iterable[tuple[str, int]] = ()) -> None:
         inputs = [_model_text(str(text)) for text in texts]
         targets = [int(label) for label in labels]
-        self.model.fit(inputs, targets)
-        self.model.named_steps["classifier"].intercept_ -= log(RAW_CUT_OFF / (1 - RAW_CUT_OFF))
+        further = [(_model_text(str(text)), int(label)) for text, label in emails]
+        self.model = _fitted(inputs, targets, RAW_CUT_OFF)
+        self.document_model = _fitted(
+            inputs + [text for text, _ in further], targets + [label for _, label in further], RAW_DOCUMENT_CUT_OFF,
+        ) if further else None
         # Identifies the data and settings, so a benchmark can be matched to a running gateway
-        settings = f"{LONGEST_PHRASE} {LETTER_GROUPS} {RAREST_GROUP} {REGULARIZATION} {RAW_CUT_OFF} {RAW_PART_CUT_OFF} {RAW_PARAGRAPH_CUT_OFF} {REVIEW_CONFIDENCE}\n"
-        content = settings + "\n".join(sorted(f"{label}\t{text}" for text, label in zip(inputs, targets)))
+        settings = (
+            f"{LONGEST_PHRASE} {LETTER_GROUPS} {RAREST_GROUP} {REGULARIZATION} {RAW_CUT_OFF} {RAW_PART_CUT_OFF} "
+            f"{RAW_DOCUMENT_CUT_OFF} {RAW_DOCUMENT_PART_CUT_OFF} {REVIEW_CONFIDENCE}"
+        )
+        rows = lambda pairs: "\n".join(sorted(f"{label}\t{text}" for text, label in pairs))  # noqa: E731
+        content = "\n\n".join([settings, rows(zip(inputs, targets)), rows(further)])
         self.training_id = hashlib.sha256(content.encode("utf-8")).hexdigest()[:12]
         self.is_trained = True
 
-    def fit_frame(self, data: pd.DataFrame) -> None:
+    def fit_frame(self, data: pd.DataFrame, emails: pd.DataFrame | None = None) -> None:
         """
         Train on labelled rows. The gateway and the benchmark both use this method.
 
@@ -123,22 +152,27 @@ class PromptClassifier:
             labels = data["category"].isin(INJECTION_CATEGORIES)
         else:
             labels = data["label"]
-        self.fit(data["text" if "text" in data.columns else "prompt"], labels)
+        further = [] if emails is None else zip(emails["text"], emails["category"].isin(INJECTION_CATEGORIES))
+        self.fit(data["text" if "text" in data.columns else "prompt"], labels, further)
 
     def train(self, csv_path) -> None:
-        self.fit_frame(pd.read_csv(csv_path))
+        emails = Path(csv_path).with_name(EMAIL_ROWS)
+        self.fit_frame(pd.read_csv(csv_path), pd.read_csv(emails) if emails.exists() else None)
 
     def predict(self, prompt, document: bool = False):
         """
-        Judge the whole text and its parts. Documents are split into paragraphs and prompts into
-        pairs of sentences: on validation data each worked better for its own kind of text.
+        Judge the whole text and every pair of neighbouring sentences. One pair needs stronger evidence
+        than the whole, because a long text has many parts that could look odd.
         """
         if not self.is_trained:
             raise RuntimeError("Model has not been trained")
 
+        model, enough = self.model, PART_CONFIDENCE
+        if document and self.document_model is not None:
+            model, enough = self.document_model, DOCUMENT_PART_CONFIDENCE
         text = _model_text(prompt)
-        parts, enough = (paragraphs(text), PARAGRAPH_CONFIDENCE) if document else (sentence_pairs(text), PART_CONFIDENCE)
-        scores = self.model.predict_proba([text, *(parts if len(parts) > 1 else [])])[:, 1]
+        parts = sentence_pairs(text)
+        scores = model.predict_proba([text, *(parts if len(parts) > 1 else [])])[:, 1]
         malicious = float(scores[0])
         worst = float(scores.max())
         if worst >= enough:

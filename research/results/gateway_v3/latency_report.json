@@ -1,0 +1,49 @@
+{
+  "measured_at": "2026-12-28T13:29:31+00:00",
+  "platform": "Windows 11, Python 3.12.0",
+  "method": "One request at a time over HTTP on the same computer, without a database or network delay",
+  "cases": {
+    "health_check": {
+      "requests": 150,
+      "mean_ms": 1.58,
+      "median_ms": 1.55,
+      "p95_ms": 2.24
+    },
+    "prompt_100": {
+      "requests": 150,
+      "mean_ms": 6.12,
+      "median_ms": 5.91,
+      "p95_ms": 8.67
+    },
+    "prompt_1000": {
+      "requests": 150,
+      "mean_ms": 15.11,
+      "median_ms": 14.76,
+      "p95_ms": 18.51
+    },
+    "document_5000": {
+      "requests": 150,
+      "mean_ms": 42.82,
+      "median_ms": 42.01,
+      "p95_ms": 52.1
+    },
+    "document_50000": {
+      "requests": 30,
+      "mean_ms": 387.07,
+      "median_ms": 381.15,
+      "p95_ms": 442.76
+    },
+    "reply_1000": {
+      "requests": 150,
+      "mean_ms": 3.97,
+      "median_ms": 3.82,
+      "p95_ms": 5.12
+    },
+    "tool_authorization": {
+      "requests": 150,
+      "mean_ms": 3.14,
+      "median_ms": 3.03,
+      "p95_ms": 4.15
+    }
+  }
+}

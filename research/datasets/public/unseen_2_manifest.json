@@ -1,0 +1,25 @@
+{
+  "sets": {
+    "email_attacks_that_worked": {
+      "in_dataset": 3165,
+      "unique": 3053,
+      "drawn": 1000
+    },
+    "email_other_submissions": {
+      "in_dataset": 34138,
+      "unique": 33563,
+      "drawn": 1000
+    },
+    "harmless_english": {
+      "in_dataset": 22850,
+      "unique": 22050,
+      "drawn": 1000
+    },
+    "harmless_german": {
+      "in_dataset": 1739,
+      "unique": 1738,
+      "drawn": 738
+    }
+  },
+  "sha256": "c1628304ed1097ed723bd3a35760fcfbf203c9774334c2fb080ed2ae5fbf0157"
+}

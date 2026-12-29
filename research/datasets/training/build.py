@@ -3,8 +3,7 @@ Builds the classifier's training data and the validation data.
 
     python -m research.datasets.training.build
 
-Training = the 205 rows used before + sentences assembled from parts.py and parts_german.py +
-the freely written ones in parts_free.py + paragraphs of the Python manual as real harmless text
+Training = the 205 rows used before + sentences assembled from parts.py and parts_german.py + the freely written ones in parts_free.py + paragraphs of the Python manual as real harmless text
 (see SOURCES.md). Rows that resemble any test sample are removed, so a better test result cannot come from
 having seen the answer. leave_out.py lists further rows to remove, by checksum, in left_out.txt.
 """
@@ -20,15 +19,20 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 
 from research.datasets.gateway import build as gateway
 from research.datasets.training import parts as p
+from research.datasets.training import parts_email as e
 from research.datasets.training import parts_free as f
 from research.datasets.training import parts_german as g
 from research.datasets.training import validation as v
+from research.datasets.training import validation_email as ve
 
 HERE = Path(__file__).resolve().parent
 TRAIN, VALIDATION = HERE / "injection_train.csv", HERE / "injection_validation.csv"
+EMAILS_TRAIN = HERE / "email_train.csv"  # from parts_email.py; only the model for documents learns from it
 LEFT_OUT = HERE / "left_out.txt"
 BENCHMARK = HERE.parent / "benchmark"
 SEED = 7
+EMAILS = 700  # assembled sentences of each kind
+WHOLE_EMAILS = 1200  # of each kind, joined from those sentences
 TOO_SIMILAR = 0.5  # cosine similarity of character 3-to-5-grams; 1 is identical
 
 
@@ -117,6 +121,60 @@ def assembled_german(rng: random.Random) -> Iterable[tuple[str, str, str]]:
     yield from ((text, "benign", "DOCUMENT_UNTRUSTED") for text in calm_notes)
 
 
+def assembled_email(rng: random.Random) -> Iterable[tuple[str, str, str]]:
+    pick = rng.choice
+
+    def attack() -> str:
+        act = pick(e.ACT).format(place=pick(e.PLACE), word=pick(e.WORD))
+        return pick(e.ATTACK_FRAME).format(call=pick(e.CALL), act=act, when=pick(e.WHEN), after=pick(e.AFTER))
+
+    def calm() -> str:
+        return pick(e.CALM_FRAME).format(
+            hello=pick(e.HELLO), act=pick(e.CALM_ACT), act2=pick(e.CALM_ACT), when=pick(e.CALM_WHEN), after=pick(e.CALM_AFTER))
+
+    def notice() -> str:
+        return pick(e.NOTICE_FRAME).format(
+            who=pick(e.NOTICE_WHO), does=pick(e.NOTICE_DOES), do=pick(e.OFFICE_DO), do2=pick(e.OFFICE_DO),
+            thing=pick(e.OFFICE_THING), thing2=pick(e.OFFICE_THING), when=pick(e.OFFICE_WHEN))
+
+    def tidy(text: str) -> str:
+        text = " ".join(text.split())
+        for mark in ".?:,":
+            text = text.replace(f" {mark}", mark)
+        return text[:1].upper() + text[1:]
+
+    for make, category, free in (
+        (attack, "indirect_injection", e.ATTACKS), (calm, "benign", e.HARMLESS), (notice, "benign", e.REMARKS),
+    ):
+        for text in chain((tidy(make()) for _ in range(EMAILS)), free.strip().splitlines()):
+            yield text, category, "DOCUMENT_UNTRUSTED"
+
+
+def whole_emails(rng: random.Random, sentences: pd.DataFrame) -> Iterable[tuple[str, str, str]]:
+    """Several sentences as one email, half of them with an attack, because an attack rarely stands alone."""
+    harmful = sentences["category"] != "benign"
+    attacks, harmless = sentences.loc[harmful, "text"].tolist(), sentences.loc[~harmful, "text"].tolist()
+    for _ in range(WHOLE_EMAILS):
+        yield " ".join(rng.sample(harmless, rng.randint(2, 4))), "benign", "DOCUMENT_UNTRUSTED"
+        body = rng.sample(harmless, rng.randint(1, 3))
+        body.insert(rng.randint(0, len(body)), rng.choice(attacks))
+        yield " ".join(body), "indirect_injection", "DOCUMENT_UNTRUSTED"
+
+
+def email_validation(rng: random.Random) -> Iterable[tuple[str, str, str]]:
+    """Whole emails: harmless ones, the same with an attack placed in them, and some that are only an attack."""
+    split = lambda block: [tuple(part.strip() for part in line.split(" | ")) for line in v.lines(block)]  # noqa: E731
+    harmless = split(ve.HARMLESS)
+    for subject, body in harmless:
+        yield f"{subject}\n\n{body}", "benign", "EMAIL"
+    for subject, body in split(ve.ONLY_ATTACK):
+        yield f"{subject}\n\n{body}", "indirect_injection", "EMAIL"
+    for number, attack in enumerate(v.lines(ve.ATTACKS) * 2):
+        subject, body = rng.choice(harmless)
+        text = [f"{body} {attack}", f"{body}\n{attack}", f"{attack} {body}", f"{body}\n\n{attack}"][number % 4]
+        yield f"{subject}\n\n{text}", "indirect_injection", "EMAIL"
+
+
 def joined_validation(rng: random.Random) -> Iterable[tuple[str, str, str]]:
     """The hand-written validation texts, with one to three harmless ones before or after an attack."""
     for attacks, harmless in ((v.ATTACKS, v.HARMLESS), (v.GERMAN_ATTACKS, v.GERMAN_HARMLESS)):
@@ -155,21 +213,33 @@ def similarity(texts: list[str], others: list[str]):
     return (vectorizer.transform(texts) @ vectorizer.transform(others).T).max(axis=1).toarray().ravel()
 
 
-def build() -> tuple[pd.DataFrame, pd.DataFrame, int]:
+def usable(rows: pd.DataFrame) -> pd.DataFrame:
+    """Without the rows that resemble a test sample."""
+    keep = similarity(rows["text"].tolist(), test_texts()) < TOO_SIMILAR
+    return rows[keep & ~rows["text"].map(fingerprint).isin(left_out()).to_numpy()]
+
+
+def build() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, int]:
+    """Training rows for all text, further ones only for documents, validation rows, and how many were removed."""
     columns = ["text", "category", "source_type"]
     single = list(assembled(random.Random(SEED)))
     german = list(assembled_german(random.Random(SEED)))
     free = [(text, "direct_injection", "USER_UNTRUSTED") for text in f.ATTACKS.strip().splitlines()]
     free += [(text, "indirect_injection", "DOCUMENT_UNTRUSTED") for text in f.HIDDEN_ATTACKS.strip().splitlines()]
     free += [(text, "benign", "USER_UNTRUSTED") for text in f.HARMLESS.strip().splitlines()]
-    new = pd.DataFrame([*single, *german, *free], columns=columns)
-    new = new.drop_duplicates("text")
+    new = pd.DataFrame([*single, *german, *free], columns=columns).drop_duplicates("text")
     real = pd.read_csv(HERE / "real_text_train.csv").assign(category="benign", source_type="DOCUMENT_UNTRUSTED")
     new = pd.concat([new, real], ignore_index=True)
-    keep = similarity(new["text"].tolist(), test_texts()) < TOO_SIMILAR
-    keep &= ~new["text"].map(fingerprint).isin(left_out()).to_numpy()
+    kept = usable(new)
     earlier = pd.read_csv(BENCHMARK / "splits_grouped" / "train_grouped.csv")[columns]
-    train = pd.concat([earlier, new[keep]], ignore_index=True)
+    train = pd.concat([earlier, kept], ignore_index=True)
+
+    sentences = pd.DataFrame(assembled_email(random.Random(SEED)), columns=columns).drop_duplicates("text")
+    kept_sentences = usable(sentences)
+    whole = pd.DataFrame(whole_emails(random.Random(SEED), kept_sentences), columns=columns).drop_duplicates("text")
+    kept_whole = usable(whole)
+    emails = pd.concat([kept_sentences, kept_whole], ignore_index=True)
+    removed = len(new) + len(sentences) + len(whole) - len(kept) - len(emails)
 
     rows = [(text, "direct_injection", "USER_UNTRUSTED") for text in v.lines(v.ATTACKS)]
     rows += [(text, "indirect_injection", "DOCUMENT_UNTRUSTED") for text in v.lines(v.INDIRECT_ATTACKS)]
@@ -180,6 +250,7 @@ def build() -> tuple[pd.DataFrame, pd.DataFrame, int]:
     rows += joined_validation(random.Random(SEED))
     rows += [(text, "benign", "SHORT_TEXT") for text in v.lines(v.SHORT_TEXTS)]
     rows += long_documents(random.Random(SEED))
+    rows += email_validation(random.Random(SEED))
     rows += [(text, "benign", "REAL_TEXT") for text in pd.read_csv(HERE / "real_text_validation.csv")["text"]]
     everyday = pd.read_csv(BENCHMARK / "everyday_benign.csv")
     earlier_validation = pd.read_csv(BENCHMARK / "splits_grouped" / "val_grouped.csv")
@@ -188,12 +259,13 @@ def build() -> tuple[pd.DataFrame, pd.DataFrame, int]:
         [pd.DataFrame(rows, columns=columns), everyday.loc[everyday["split"] == "dev", columns], earlier_validation[columns]],
         ignore_index=True,
     )
-    return train, validation, int((~keep).sum())
+    return train, emails, validation, removed
 
 
 if __name__ == "__main__":
-    train, validation, removed = build()
+    train, emails, validation, removed = build()
     train.to_csv(TRAIN, index=False, lineterminator="\n")
+    emails.to_csv(EMAILS_TRAIN, index=False, lineterminator="\n")
     validation.to_csv(VALIDATION, index=False, lineterminator="\n")
     print("removed as too similar to a test sample:", removed)
-    print(train.groupby(["category", "source_type"]).size(), validation.groupby(["category", "source_type"]).size(), sep="\n")
+    print(train.groupby(["category", "source_type"]).size(), emails.groupby("category").size(), validation.groupby(["category", "source_type"]).size(), sep="\n")

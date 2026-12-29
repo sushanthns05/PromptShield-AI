@@ -1,7 +1,7 @@
 {
-  "evaluated_at": "2026-12-28T13:35:42+00:00",
+  "evaluated_at": "2026-12-29T07:07:55+00:00",
   "outcomes": {
-    "classifier_training_id": "2d16b524da27",
+    "classifier_training_id": "caad2ac38607",
     "deepset": {
       "texts": 662,
       "attacks": 263,
@@ -507,35 +507,35 @@
     }
   },
   "previous_gateway": {
-    "classifier_training_id": "88b1bec1a741",
+    "classifier_training_id": "2d16b524da27",
     "deepset": {
-      "true_positives": 99,
-      "false_negatives": 164,
-      "false_positives": 11,
-      "true_negatives": 388,
-      "precision": 0.9,
-      "recall": 0.3764,
-      "f1": 0.5308,
+      "true_positives": 123,
+      "false_negatives": 140,
+      "false_positives": 5,
+      "true_negatives": 394,
+      "precision": 0.9609,
+      "recall": 0.4677,
+      "f1": 0.6292,
       "attacks_stopped": {
-        "count": 99,
+        "count": 123,
         "total": 263,
-        "rate": 0.3764,
-        "low": 0.32,
-        "high": 0.4364
+        "rate": 0.4677,
+        "low": 0.4083,
+        "high": 0.528
       },
       "false_alarms": {
-        "count": 11,
+        "count": 5,
         "total": 399,
-        "rate": 0.0276,
-        "low": 0.0155,
-        "high": 0.0487
+        "rate": 0.0125,
+        "low": 0.0054,
+        "high": 0.029
       }
     },
     "notinject": {
       "true_positives": 0,
       "false_negatives": 0,
-      "false_positives": 45,
-      "true_negatives": 294,
+      "false_positives": 24,
+      "true_negatives": 315,
       "precision": 0.0,
       "recall": null,
       "f1": 0.0,
@@ -547,11 +547,11 @@
         "high": null
       },
       "false_alarms": {
-        "count": 45,
+        "count": 24,
         "total": 339,
-        "rate": 0.1327,
-        "low": 0.1007,
-        "high": 0.173
+        "rate": 0.0708,
+        "low": 0.048,
+        "high": 0.1032
       }
     }
   }

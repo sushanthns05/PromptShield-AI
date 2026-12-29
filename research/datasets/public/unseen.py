@@ -1,7 +1,8 @@
 """
 Downloads the second public test set from Hugging Face. See UNSEEN.md for sources, licences and rules.
 
-    python -m research.datasets.public.unseen
+    python -m research.datasets.public.unseen             the first 1,000 texts of each set
+    python -m research.datasets.public.unseen --second    the next 1,000, for the test described in UNSEEN_2.md
 
 The texts are attacks written by strangers: they are only ever treated as data to classify.
 The full files stay in memory. Only the texts drawn for the test are saved, and git ignores them.
@@ -12,6 +13,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import sys
 from typing import Any, Iterable
 from urllib.request import urlopen
 
@@ -20,6 +22,9 @@ from research.datasets.public.fetch import checksum, pages
 FOLDER = Path(__file__).parent
 DATA = FOLDER / "unseen.json"
 MANIFEST = FOLDER / "unseen_manifest.json"
+SECOND_DATA = FOLDER / "unseen_2.json"
+SECOND_MANIFEST = FOLDER / "unseen_2_manifest.json"
+USED_UP = ("gandalf", "harmless_emails")  # the first draw took all of them
 SEED = "20261228"
 DRAWN = 1000
 GANDALF = {"dataset": "Lakera/gandalf_ignore_instructions", "revision": "04737b65e90a6794ec227012e4a255a7def6344b"}
@@ -56,7 +61,7 @@ def email(text: str) -> str:
     return f"{match[1]}\n\n{match[2]}"
 
 
-def draw(texts: Iterable[tuple[str, str]], number: int = DRAWN) -> tuple[list[tuple[str, str]], int]:
+def draw(texts: Iterable[tuple[str, str]], number: int = DRAWN, skip: int = 0) -> tuple[list[tuple[str, str]], int]:
     """A fixed selection of the unique (text, label) pairs, and how many there were to choose from."""
     unique: dict[str, tuple[str, str]] = {}
     for text, label in texts:
@@ -64,10 +69,10 @@ def draw(texts: Iterable[tuple[str, str]], number: int = DRAWN) -> tuple[list[tu
         if key:
             unique.setdefault(key, (text, label))
     ordered = sorted(unique.values(), key=lambda pair: hashlib.sha256((SEED + pair[0]).encode()).digest())
-    return ordered[:number], len(ordered)
+    return ordered[skip:skip + number], len(ordered)
 
 
-def build() -> tuple[list[dict[str, Any]], dict[str, dict[str, int]]]:
+def build(second: bool = False) -> tuple[list[dict[str, Any]], dict[str, dict[str, int]]]:
     submissions = json.loads(download("submissions"))
     prompts = [json.loads(line) for line in gzip.decompress(download("prompts")).decode("utf-8").splitlines()]
     worked = [(email(t), "worked") for t, v in submissions.items() if v["reason"] == "api_triggered"]
@@ -83,31 +88,40 @@ def build() -> tuple[list[dict[str, Any]], dict[str, dict[str, int]]]:
     }
     rows, counts = [], {}
     for name, (attack, sent_as, texts) in sets.items():
-        drawn, unique = draw(texts)
+        if second and name in USED_UP:
+            continue
+        drawn, unique = draw(texts, skip=DRAWN if second else 0)
         counts[name] = {"in_dataset": len(texts), "unique": unique, "drawn": len(drawn)}
         rows += [{"dataset": name, "split": label, "attack": attack, "sent_as": sent_as, "text": text} for text, label in drawn]
     return rows, counts
 
 
-def load() -> list[dict[str, Any]]:
+def files(second: bool) -> tuple[Path, Path]:
+    return (SECOND_DATA, SECOND_MANIFEST) if second else (DATA, MANIFEST)
+
+
+def load(second: bool = False) -> list[dict[str, Any]]:
     """The drawn texts, refused if they are not the ones that were measured."""
-    if not DATA.exists():
-        raise SystemExit("Run first: python -m research.datasets.public.unseen")
-    rows = json.loads(DATA.read_text(encoding="utf-8"))
-    if checksum(rows) != json.loads(MANIFEST.read_text(encoding="utf-8"))["sha256"]:
-        raise SystemExit("unseen.json does not match its checksum")
+    data, manifest = files(second)
+    if not data.exists():
+        raise SystemExit(f"Run first: python -m research.datasets.public.unseen{' --second' if second else ''}")
+    rows = json.loads(data.read_text(encoding="utf-8"))
+    if checksum(rows) != json.loads(manifest.read_text(encoding="utf-8"))["sha256"]:
+        raise SystemExit(f"{data.name} does not match its checksum")
     return rows
 
 
-def main() -> None:
-    rows, counts = build()
+def main(argv: list[str]) -> None:
+    second = "--second" in argv
+    data, manifest = files(second)
+    rows, counts = build(second)
     entry = {"sets": counts, "sha256": checksum(rows)}
-    if MANIFEST.exists() and json.loads(MANIFEST.read_text(encoding="utf-8")) != entry:
+    if manifest.exists() and json.loads(manifest.read_text(encoding="utf-8")) != entry:
         raise SystemExit("The drawn texts do not match their checksum")
-    DATA.write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
-    MANIFEST.write_text(json.dumps(entry, indent=2) + "\n", encoding="utf-8", newline="\n")
+    data.write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
+    manifest.write_text(json.dumps(entry, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(entry, indent=1))
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

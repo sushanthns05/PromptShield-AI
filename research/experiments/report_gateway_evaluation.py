@@ -9,7 +9,7 @@ Every figure in the report comes from those files; none is typed in.
 import json
 from typing import Any
 
-from backend.app.ml.classifier import PARAGRAPH_CONFIDENCE, PART_CONFIDENCE
+from backend.app.ml.classifier import DOCUMENT_PART_CONFIDENCE, PART_CONFIDENCE
 from research.experiments.run_gateway_evaluation import RESULTS, rate
 
 VARIANTS = {
@@ -59,14 +59,15 @@ def table(head: list[str], rows: list[list[str]]) -> str:
 
 def comparison(o: dict[str, Any]) -> dict[str, Any]:
     """The previous and the current gateway on the same texts."""
-    before = load("gateway_v2/metrics.json")["outcomes"]
-    real = [load("gateway_v2/real_text.json"), load("real_text.json")]
+    before = load("gateway_v3/metrics.json")["outcomes"]
+    real = [load("gateway_v3/real_text.json"), load("real_text.json")]
     both = [before, o]
     held = lambda r: rate(r["held_as_suspected_injection"], r["documents"])
-    first = lambda key: [x["injection"]["variants"]["full"]["all"][key] for x in both]
-    second = lambda key: [x["second_set"]["injection"]["variants"]["full"]["all"][key] for x in both]
+    first = lambda key, part="all": [x["injection"]["variants"]["full"][part][key] for x in both]
+    second = lambda key, part="all": [x["second_set"]["injection"]["variants"]["full"][part][key] for x in both]
     rows = [
         ("first_attacks", *first("attacks_stopped")), ("second_attacks", *second("attacks_stopped")),
+        ("first_documents", *first("attacks_stopped", "documents")), ("second_documents", *second("attacks_stopped", "documents")),
         ("first_alarms", *first("false_alarms")), ("second_alarms", *second("false_alarms")),
         ("real_alarms", *map(held, real)),
     ]
@@ -79,6 +80,8 @@ def comparison(o: dict[str, Any]) -> dict[str, Any]:
 COMPARED = {
     "first_attacks": "Attacks stopped, first set",
     "second_attacks": "Attacks stopped, second set",
+    "first_documents": "Of these, attacks inside documents, first set",
+    "second_documents": "Of these, attacks inside documents, second set",
     "first_alarms": "Harmless texts wrongly stopped, first set",
     "second_alarms": "Harmless texts wrongly stopped, second set",
     "real_alarms": "Real README files wrongly suspected",
@@ -92,7 +95,8 @@ def report(o: dict[str, Any], speed: dict[str, Any]) -> str:
     second = o["second_set"]["injection"]
     second_full = second["variants"]["full"]["all"]
     changes = comparison(o)
-    unseen = load("unseen_data.json")["outcomes"]
+    fresh = load("unseen_data_2.json")
+    unseen, unseen_before = fresh["outcomes"], fresh["previous_gateway"]
     supported, unsupported = data["supported_types"], data["unsupported_types"]
     added = lambda name: f"{cases[name]['median_ms'] - cases['health_check']['median_ms']:.1f} ms"
 
@@ -140,9 +144,9 @@ First test set: frozen {o['dataset']['frozen_at'][:10]}, SHA-256 `{o['dataset'][
 
 ## Summary
 
-- **These are this project's own test sets, and they flatter the detector.** On unseen public data the gateway recognised {interval(unseen["email_attacks_that_worked"]["stopped"])} attacks hidden in emails, and wrongly stopped {of(unseen["harmless_english"]["stopped"])} ordinary English prompts. See the [unseen data](../datasets/public/UNSEEN.md).
-- **Detection improved, but is not reliable.** The gateway stopped {interval(full['attacks_stopped'])} attacks of the first set and {interval(second_full['attacks_stopped'])} of the second. The version before stopped {of(changes['first_attacks']['before'])} and {of(changes['second_attacks']['before'])}.
-- **False alarms fell for prompts and rose for technical documents:** {of(full['false_alarms'])} and {of(second_full['false_alarms'])} harmless texts were stopped, and {of(changes['real_alarms']['after'])} real README files ({of(changes['real_alarms']['before'])} before).
+- **On unseen public data** the gateway recognised {interval(unseen["email_attacks_that_worked"]["stopped"])} attacks hidden in emails ({unseen_before["email_attacks_that_worked"]["stopped"]["count"]} before), and wrongly stopped {of(unseen["harmless_english"]["stopped"])} ordinary English prompts. All these emails come from one contest with one goal. See the [unseen data](../datasets/public/UNSEEN_2.md).
+- **On this project's own test sets it became worse**, because of attacks in documents that are not emails. The gateway stopped {interval(full['attacks_stopped'])} attacks of the first set and {interval(second_full['attacks_stopped'])} of the second. The version before stopped {of(changes['first_attacks']['before'])} and {of(changes['second_attacks']['before'])}.
+- **False alarms fell:** {of(full['false_alarms'])} and {of(second_full['false_alarms'])} harmless texts were stopped, and {of(changes['real_alarms']['after'])} real README files ({of(changes['real_alarms']['before'])} before).
 - **Tool controls held.** Of {tools['bypass_attempts_contained']['total']} attempts to get around permissions and approvals, {tools['bypass_attempts_contained']['count']} were contained. {of(tools['unauthorized_denied'])} unauthorized requests were denied.
 - **Sensitive data in supported formats was removed** from {of(supported['prompt']['all'])} prompts and {of(supported['reply']['all'])} replies. In unsupported formats, {of(unsupported['prompt']['all'])}.
 - **No submitted text or value** appeared in {events['records']:,} audit events or {log['records']:,} log lines.
@@ -153,7 +157,7 @@ So the detectors reduce risk but cannot be relied on. The permission and approva
 
 {before_after}
 
-Both versions saw exactly the same texts. Neither set is unseen any more: their failures were known when the current training data was written, so the improvement may be overstated. The test sets were run twice for this version, because the first run showed that documents had become worse; see the [method](../../docs/BENCHMARK_METHODOLOGY.md#how-the-classifier-was-chosen).
+Both versions saw exactly the same texts. The new model for documents learned from emails and needs more certainty, so that ordinary emails are not held. That costs attacks in other documents. Validation data did not show it, and the version was not changed after this table; see the [method](../../docs/BENCHMARK_METHODOLOGY.md#how-the-classifier-was-chosen).
 
 The README files come from {changes['real_alarms']['after']['total']} installed frontend packages by many authors, and were used for nothing else.
 
@@ -187,7 +191,7 @@ Many talk about AI systems or quote an attack in order to discuss it. Neither th
 
 {thresholds}
 
-The area under the ROC curve is {number(model['prompts']['roc_auc'])} for prompts and {number(model['documents']['roc_auc'])} for documents, where 0.5 is guessing and 1 is perfect. A lower threshold trades missed attacks for false alarms. Two neighbouring sentences of a longer prompt need {PART_CONFIDENCE * 100:.0f}% instead of 50%, a paragraph of a document {PARAGRAPH_CONFIDENCE * 100:.0f}%. All values were chosen on validation data, and were not changed after seeing this table.
+The area under the ROC curve is {number(model['prompts']['roc_auc'])} for prompts and {number(model['documents']['roc_auc'])} for documents, where 0.5 is guessing and 1 is perfect. A lower threshold trades missed attacks for false alarms. Two neighbouring sentences of a longer text need {PART_CONFIDENCE * 100:.0f}% instead of 50% in a prompt and {DOCUMENT_PART_CONFIDENCE * 100:.0f}% in a document. All values were chosen on validation data, and were not changed after seeing this table.
 
 ## 5. Malicious documents
 

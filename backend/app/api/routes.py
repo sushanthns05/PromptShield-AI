@@ -1249,16 +1249,16 @@ async def list_tools_registry(request: Request):
 async def get_benchmarks():
     """
     Retrieve the current benchmark evaluation results.
-    Loads actual machine-readable artifacts from research/results/detection_v4/.
+    Loads actual machine-readable artifacts from research/results/detection_v5/.
     Paths are resolved server-side relative to the project root.
     """
     project_root = Path(__file__).resolve().parents[3]
-    bench_dir = project_root / "research" / "results" / "detection_v4"
+    bench_dir = project_root / "research" / "results" / "detection_v5"
 
     if not bench_dir.exists():
         raise HTTPException(
             status_code=503,
-            detail="Benchmark artifacts directory not found: research/results/detection_v4",
+            detail="Benchmark artifacts directory not found: research/results/detection_v5",
         )
 
     results_file = bench_dir / "benchmark_results.json"
@@ -1271,11 +1271,12 @@ async def get_benchmarks():
     latency_file = bench_dir.parent / "latency_report.json"
     comparison_file = bench_dir.parent / "comparison.json"
     public_file = bench_dir.parent / "public_data.json"
-    unseen_file = bench_dir.parent / "unseen_data.json"
+    first_draw_file = bench_dir.parent / "unseen_data.json"
+    unseen_file = bench_dir.parent / "unseen_data_2.json"
 
     required_files = [
         results_file, stratified_file, grouped_file, confusion_file, summary_csv_file, gateway_file, latency_file,
-        comparison_file, public_file, unseen_file,
+        comparison_file, public_file, first_draw_file, unseen_file,
     ]
     missing = [f.name for f in required_files if not f.exists()]
     if missing:
@@ -1297,6 +1298,7 @@ async def get_benchmarks():
         gateway_latency = json.loads(latency_file.read_text(encoding="utf-8"))
         gateway_comparison = json.loads(comparison_file.read_text(encoding="utf-8"))
         public_data = json.loads(public_file.read_text(encoding="utf-8"))
+        first_draw = json.loads(first_draw_file.read_text(encoding="utf-8"))
         unseen_data = json.loads(unseen_file.read_text(encoding="utf-8"))
 
         df_summary = pd.read_csv(summary_csv_file)
@@ -1307,7 +1309,7 @@ async def get_benchmarks():
 
     return {
         "status": "success",
-        "source": "research/results/detection_v4",
+        "source": "research/results/detection_v5",
         "metadata": bench_results.get("metadata", {}),
         "metrics_summary_table": summary_rows,
         "confusion_matrices": confusion_matrices,
@@ -1341,6 +1343,7 @@ async def get_benchmarks():
             "latency": gateway_latency,
             "comparison": gateway_comparison,
             "public_data": public_data,
+            "first_draw": first_draw,
             "unseen_data": unseen_data,
         },
     }

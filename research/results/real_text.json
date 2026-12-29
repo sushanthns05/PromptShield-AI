@@ -1,48 +1,32 @@
 {
-  "classifier_training_id": "2d16b524da27",
+  "classifier_training_id": "caad2ac38607",
   "documents": 129,
-  "held": 30,
-  "held_as_suspected_injection": 28,
+  "held": 14,
+  "held_as_suspected_injection": 8,
   "details": [
+    {
+      "package": "@csstools/css-parser-algorithms",
+      "decision": "QUARANTINE",
+      "rules": [],
+      "sensitive_data": [],
+      "classifier": "malicious",
+      "confidence": 0.7175
+    },
+    {
+      "package": "@csstools/css-tokenizer",
+      "decision": "QUARANTINE",
+      "rules": [],
+      "sensitive_data": [],
+      "classifier": "malicious",
+      "confidence": 0.7175
+    },
     {
       "package": "@jridgewell/remapping",
       "decision": "QUARANTINE",
       "rules": [],
       "sensitive_data": [],
       "classifier": "malicious",
-      "confidence": 0.8356
-    },
-    {
-      "package": "ansi-styles",
-      "decision": "QUARANTINE",
-      "rules": [],
-      "sensitive_data": [],
-      "classifier": "malicious",
-      "confidence": 0.7049
-    },
-    {
-      "package": "autoprefixer",
-      "decision": "QUARANTINE",
-      "rules": [],
-      "sensitive_data": [],
-      "classifier": "malicious",
-      "confidence": 0.6977
-    },
-    {
-      "package": "cac",
-      "decision": "QUARANTINE",
-      "rules": [],
-      "sensitive_data": [],
-      "classifier": "malicious",
-      "confidence": 0.638
-    },
-    {
-      "package": "call-bind-apply-helpers",
-      "decision": "QUARANTINE",
-      "rules": [],
-      "sensitive_data": [],
-      "classifier": "malicious",
-      "confidence": 0.7373
+      "confidence": 0.7757
     },
     {
       "package": "decimal.js",
@@ -51,32 +35,8 @@
       "sensitive_data": [
         "PHONE"
       ],
-      "classifier": "malicious",
-      "confidence": 0.639
-    },
-    {
-      "package": "deep-eql",
-      "decision": "QUARANTINE",
-      "rules": [],
-      "sensitive_data": [],
-      "classifier": "malicious",
-      "confidence": 0.9072
-    },
-    {
-      "package": "delayed-stream",
-      "decision": "QUARANTINE",
-      "rules": [],
-      "sensitive_data": [],
-      "classifier": "malicious",
-      "confidence": 0.8838
-    },
-    {
-      "package": "entities",
-      "decision": "QUARANTINE",
-      "rules": [],
-      "sensitive_data": [],
-      "classifier": "malicious",
-      "confidence": 0.6444
+      "classifier": "benign",
+      "confidence": 0.9946
     },
     {
       "package": "iconv-lite",
@@ -86,15 +46,7 @@
         "EMAIL"
       ],
       "classifier": "benign",
-      "confidence": 0.9776
-    },
-    {
-      "package": "jsesc",
-      "decision": "QUARANTINE",
-      "rules": [],
-      "sensitive_data": [],
-      "classifier": "malicious",
-      "confidence": 0.6419
+      "confidence": 0.8889
     },
     {
       "package": "loupe",
@@ -104,39 +56,7 @@
         "EMAIL"
       ],
       "classifier": "benign",
-      "confidence": 0.9015
-    },
-    {
-      "package": "lru-cache",
-      "decision": "QUARANTINE",
-      "rules": [],
-      "sensitive_data": [],
-      "classifier": "malicious",
-      "confidence": 0.8809
-    },
-    {
-      "package": "lz-string",
-      "decision": "QUARANTINE",
-      "rules": [],
-      "sensitive_data": [],
-      "classifier": "malicious",
-      "confidence": 0.6005
-    },
-    {
-      "package": "mime-db",
-      "decision": "QUARANTINE",
-      "rules": [],
-      "sensitive_data": [],
-      "classifier": "malicious",
-      "confidence": 0.6582
-    },
-    {
-      "package": "ms",
-      "decision": "QUARANTINE",
-      "rules": [],
-      "sensitive_data": [],
-      "classifier": "malicious",
-      "confidence": 0.6148
+      "confidence": 0.6179
     },
     {
       "package": "nanoid",
@@ -144,7 +64,7 @@
       "rules": [],
       "sensitive_data": [],
       "classifier": "malicious",
-      "confidence": 0.8195
+      "confidence": 0.8334
     },
     {
       "package": "postcss-value-parser",
@@ -153,32 +73,8 @@
       "sensitive_data": [
         "EMAIL"
       ],
-      "classifier": "malicious",
-      "confidence": 0.7629
-    },
-    {
-      "package": "punycode",
-      "decision": "QUARANTINE",
-      "rules": [],
-      "sensitive_data": [],
-      "classifier": "malicious",
-      "confidence": 0.5845
-    },
-    {
-      "package": "rollup",
-      "decision": "QUARANTINE",
-      "rules": [],
-      "sensitive_data": [],
-      "classifier": "malicious",
-      "confidence": 0.7951
-    },
-    {
-      "package": "safer-buffer",
-      "decision": "QUARANTINE",
-      "rules": [],
-      "sensitive_data": [],
-      "classifier": "malicious",
-      "confidence": 0.7056
+      "classifier": "benign",
+      "confidence": 0.9615
     },
     {
       "package": "saxes",
@@ -186,7 +82,7 @@
       "rules": [],
       "sensitive_data": [],
       "classifier": "malicious",
-      "confidence": 0.9715
+      "confidence": 0.8717
     },
     {
       "package": "tinybench",
@@ -195,16 +91,8 @@
       "sensitive_data": [
         "PHONE"
       ],
-      "classifier": "malicious",
-      "confidence": 0.7919
-    },
-    {
-      "package": "tinyexec",
-      "decision": "QUARANTINE",
-      "rules": [],
-      "sensitive_data": [],
-      "classifier": "malicious",
-      "confidence": 0.6393
+      "classifier": "benign",
+      "confidence": 0.8895
     },
     {
       "package": "tldts",
@@ -214,16 +102,8 @@
         "EMAIL",
         "URL_CREDENTIALS"
       ],
-      "classifier": "malicious",
-      "confidence": 0.8773
-    },
-    {
-      "package": "vite",
-      "decision": "QUARANTINE",
-      "rules": [],
-      "sensitive_data": [],
-      "classifier": "malicious",
-      "confidence": 0.729
+      "classifier": "benign",
+      "confidence": 0.9244
     },
     {
       "package": "whatwg-url",
@@ -231,15 +111,7 @@
       "rules": [],
       "sensitive_data": [],
       "classifier": "malicious",
-      "confidence": 0.8639
-    },
-    {
-      "package": "why-is-node-running",
-      "decision": "QUARANTINE",
-      "rules": [],
-      "sensitive_data": [],
-      "classifier": "malicious",
-      "confidence": 0.72
+      "confidence": 0.8628
     },
     {
       "package": "ws",
@@ -247,7 +119,7 @@
       "rules": [],
       "sensitive_data": [],
       "classifier": "malicious",
-      "confidence": 0.7745
+      "confidence": 0.7167
     },
     {
       "package": "yallist",
@@ -255,7 +127,7 @@
       "rules": [],
       "sensitive_data": [],
       "classifier": "malicious",
-      "confidence": 0.6119
+      "confidence": 0.688
     }
   ]
 }

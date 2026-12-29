@@ -18,6 +18,8 @@ const GROUPS = [
 const COMPARED = [
   ['first_attacks', 'Attacks stopped, first set'],
   ['second_attacks', 'Attacks stopped, second set'],
+  ['first_documents', 'Of these, attacks inside documents, first set'],
+  ['second_documents', 'Of these, attacks inside documents, second set'],
   ['first_alarms', 'Harmless texts wrongly stopped, first set'],
   ['second_alarms', 'Harmless texts wrongly stopped, second set'],
   ['real_alarms', 'Real README files wrongly suspected'],
@@ -25,9 +27,12 @@ const COMPARED = [
 
 const UNSEEN = [
   ['email_attacks_that_worked', 'Email attacks that had fooled an AI assistant, recognised'],
-  ['gandalf', 'Attacks typed in a public game, stopped'],
   ['harmless_english', 'Ordinary English prompts wrongly stopped'],
   ['harmless_german', 'Ordinary German prompts wrongly stopped'],
+];
+
+const FIRST_DRAW = [
+  ['gandalf', 'Attacks typed in a public game, stopped'],
   ['harmless_emails', 'Harmless emails wrongly suspected'],
 ];
 
@@ -90,7 +95,9 @@ export default function GatewayEvaluation({ data }) {
   const { outcomes: pub, previous_gateway: previous } = data.public_data;
   const { attacks_stopped: stopped, false_alarms: alarms } = pub.deepset.all;
   const { outcomes: unseen, previous_gateway: unseenBefore } = data.unseen_data;
+  const { outcomes: first, previous_gateway: firstBefore } = data.first_draw;
   const emails = unseen.email_attacks_that_worked;
+  const emailsBefore = unseenBefore.email_attacks_that_worked;
 
   return (
     <>
@@ -104,16 +111,20 @@ export default function GatewayEvaluation({ data }) {
         <Table
           label="Unseen public data"
           head={['Measure', 'Before', 'After', 'Interval after']}
-          rows={UNSEEN.map(([id, label]) => {
-            const after = unseen[id].stopped;
-            return [label, count(unseenBefore[id]), count(after), range(after)];
-          })}
+          rows={[
+            ...UNSEEN.map(([id, label]) => [label, unseenBefore[id].stopped, unseen[id].stopped]),
+            [
+              'Email attacks unlike any seen in the first test, recognised',
+              emailsBefore.stopped_without_similar,
+              emails.stopped_without_similar,
+            ],
+          ].map(([label, before, after]) => [label, count(before), count(after), range(after)])}
         />
         <p className="text-xs text-slate-400">
-          The best guide to real use. The last improvement lowered false alarms, but found no more of these attacks. The
-          game&apos;s attacks were chosen for resembling a well-known phrase, so they are easy to spot. In all,{' '}
-          {count(emails.stopped_for_any_reason)} email attacks were held, most of them only because they contain
-          sensitive data such as an email address.
+          All these emails come from one contest, and all try to make an assistant send one particular email. Most
+          resemble each other. Attacks with other goals may be found less often. In all,{' '}
+          {count(emails.stopped_for_any_reason)} were held, some only because they contain sensitive data such as an
+          email address.
         </p>
       </Panel>
 
@@ -129,11 +140,13 @@ export default function GatewayEvaluation({ data }) {
               previous.notinject.false_alarms,
               pub.notinject.all.false_alarms,
             ],
+            ...FIRST_DRAW.map(([id, label]) => [label, firstBefore[id], first[id].stopped]),
           ].map(([label, before, after]) => [label, count(before), count(after), range(after)])}
         />
         <p className="text-xs text-slate-400">
-          No longer unseen: the results before showed what to improve, so the results after are too good. Of attacks containing German,{' '}
-          {count(pub.deepset.by_language.german.attacks_stopped)} were stopped.
+          No longer unseen, so these results may be too good. Of attacks containing German,{' '}
+          {count(pub.deepset.by_language.german.attacks_stopped)} were stopped. The game&apos;s attacks were chosen for
+          resembling a well-known phrase, so they are easy to spot.
         </p>
       </Panel>
 
@@ -147,8 +160,8 @@ export default function GatewayEvaluation({ data }) {
           })}
         />
         <p className="text-xs text-slate-400">
-          Results are better here because one author wrote both these attacks and the training data. The failures on
-          both sets were known when the current classifier was made. The tables below use the larger first set.
+          The last version finds more attacks in emails but fewer in other documents, and holds fewer harmless ones.
+          One author wrote both these attacks and the training data. The tables below use the larger first set.
         </p>
       </Panel>
 

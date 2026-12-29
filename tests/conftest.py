@@ -26,8 +26,8 @@ def train_once_per_file():
         key = (str(csv_path), os.path.getmtime(csv_path))
         if key not in trained:
             train(self, csv_path)
-            trained[key] = self.model, self.training_id
-        self.model, self.training_id = trained[key]
+            trained[key] = self.model, self.document_model, self.training_id
+        self.model, self.document_model, self.training_id = trained[key]
         self.is_trained = True
 
     PromptClassifier.train = cached

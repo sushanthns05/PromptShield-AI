@@ -3,12 +3,14 @@
 !requirements.txt
 !backend
 !research/datasets/training/injection_train.csv
-!research/results/detection_v4
+!research/datasets/training/email_train.csv
+!research/results/detection_v5
 !research/results/metrics.json
 !research/results/latency_report.json
 !research/results/comparison.json
 !research/results/public_data.json
 !research/results/unseen_data.json
+!research/results/unseen_data_2.json
 **/__pycache__
 **/*.pyc
 **/.env*

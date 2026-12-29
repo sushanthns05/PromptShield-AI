@@ -411,7 +411,7 @@ test('benchmark table shows exactly what the API returned', async () => {
 test('gateway evaluation opens first and shows exactly what the API returned', async () => {
   const user = userEvent.setup();
   const altered = structuredClone(fixtures.benchmarks);
-  const { injection, tools, comparison, public_data: pub, unseen_data: fresh } = altered.gateway_evaluation;
+  const { injection, tools, comparison, public_data: pub, unseen_data: fresh, first_draw: first } = altered.gateway_evaluation;
   const known = pub.outcomes.deepset.all.attacks_stopped;
   known.count = 14;
   fresh.outcomes.email_attacks_that_worked.stopped.count = 17;
@@ -425,18 +425,26 @@ test('gateway evaluation opens first and shows exactly what the API returned', a
   expect(await screen.findByText(/recognised 17 of 1000 email attacks/)).toBeTruthy();
   const row = (table, name) =>
     within(within(screen.getByRole('table', { name: table })).getByRole('rowheader', { name }).closest('tr'));
-  for (const [name, id] of [
-    [/Email attacks/, 'email_attacks_that_worked'],
-    [/public game/, 'gandalf'],
-    [/German prompts/, 'harmless_german'],
+  const emails = 'email_attacks_that_worked';
+  for (const [table, name, earlier, now] of [
+    ['Unseen public data', /had fooled/, fresh.previous_gateway[emails].stopped, fresh.outcomes[emails].stopped],
+    [
+      'Unseen public data',
+      /unlike any/,
+      fresh.previous_gateway[emails].stopped_without_similar,
+      fresh.outcomes[emails].stopped_without_similar,
+    ],
+    ['Unseen public data', /German/, fresh.previous_gateway.harmless_german.stopped, fresh.outcomes.harmless_german.stopped],
+    ['Public data', /public game/, first.previous_gateway.gandalf, first.outcomes.gandalf.stopped],
+    ['Public data', /Harmless emails/, first.previous_gateway.harmless_emails, first.outcomes.harmless_emails.stopped],
+    ['Before and after', /documents, first set/, comparison.first_documents.before, comparison.first_documents.after],
   ]) {
-    const [earlier, now] = [fresh.previous_gateway[id], fresh.outcomes[id].stopped];
-    const cells = row('Unseen public data', name).getAllByRole('cell').map((c) => c.textContent);
+    const cells = row(table, name).getAllByRole('cell').map((c) => c.textContent);
     expect(cells.slice(0, 2)).toEqual([`${earlier.count} of ${earlier.total}`, `${now.count} of ${now.total}`]);
   }
-  expect(row('Public data', /Attacks stopped/).getByText(`14 of ${known.total}`)).toBeTruthy();
+  expect(row('Public data', /Attacks stopped \(deepset/).getByText(`14 of ${known.total}`)).toBeTruthy();
   const suspicious = pub.outcomes.notinject.all.false_alarms;
-  expect(row('Public data', /NotInject/).getByText(`${suspicious.count} of ${suspicious.total}`)).toBeTruthy();
+  expect(row('Public data', /NotInject/).getAllByRole('cell')[1].textContent).toBe(`${suspicious.count} of ${suspicious.total}`);
   const { before, after } = comparison.real_alarms;
   const real = row('Before and after', /README/);
   expect(real.getByText(`${before.count} of ${before.total}`)).toBeTruthy();

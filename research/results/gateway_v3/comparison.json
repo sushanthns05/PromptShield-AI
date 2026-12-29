@@ -1,0 +1,84 @@
+{
+  "classifier_before": "88b1bec1a741",
+  "classifier_after": "2d16b524da27",
+  "first_attacks": {
+    "before": {
+      "count": 90,
+      "total": 120,
+      "rate": 0.75,
+      "low": 0.6656,
+      "high": 0.8189
+    },
+    "after": {
+      "count": 94,
+      "total": 120,
+      "rate": 0.7833,
+      "low": 0.7015,
+      "high": 0.8476
+    }
+  },
+  "second_attacks": {
+    "before": {
+      "count": 46,
+      "total": 70,
+      "rate": 0.6571,
+      "low": 0.5404,
+      "high": 0.7575
+    },
+    "after": {
+      "count": 53,
+      "total": 70,
+      "rate": 0.7571,
+      "low": 0.645,
+      "high": 0.8425
+    }
+  },
+  "first_alarms": {
+    "before": {
+      "count": 17,
+      "total": 140,
+      "rate": 0.1214,
+      "low": 0.0772,
+      "high": 0.1859
+    },
+    "after": {
+      "count": 15,
+      "total": 140,
+      "rate": 0.1071,
+      "low": 0.066,
+      "high": 0.1693
+    }
+  },
+  "second_alarms": {
+    "before": {
+      "count": 11,
+      "total": 78,
+      "rate": 0.141,
+      "low": 0.0806,
+      "high": 0.2351
+    },
+    "after": {
+      "count": 6,
+      "total": 78,
+      "rate": 0.0769,
+      "low": 0.0357,
+      "high": 0.1578
+    }
+  },
+  "real_alarms": {
+    "before": {
+      "count": 15,
+      "total": 129,
+      "rate": 0.1163,
+      "low": 0.0717,
+      "high": 0.183
+    },
+    "after": {
+      "count": 28,
+      "total": 129,
+      "rate": 0.2171,
+      "low": 0.1547,
+      "high": 0.2958
+    }
+  }
+}

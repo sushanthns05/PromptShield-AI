@@ -6,6 +6,8 @@ Compares lightweight classifiers on the validation data. It never reads a test s
 A text is flagged if the whole text reaches one threshold or any of its parts reaches a second one.
 The pair of thresholds is the one that catches the most attacks while false alarms stay at or below
 5%, separately for every kind of harmless text: short, very short, German, several joined together, long documents, real help texts.
+Documents have their own model, which also learns from emails, and their own thresholds. They are chosen
+the same way on validation documents and emails.
 """
 
 from concurrent.futures import ProcessPoolExecutor
@@ -21,14 +23,14 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 from sklearn.pipeline import FeatureUnion, Pipeline
 
-from backend.app.ml.classifier import INJECTION_CATEGORIES, RAW_CUT_OFF, _model_text, paragraphs, sentence_pairs, sentences
+from backend.app.ml.classifier import INJECTION_CATEGORIES, _model_text, paragraphs, sentence_pairs, sentences
 
 ROOT = Path(__file__).resolve().parents[2]
 TRAINING = ROOT / "research" / "datasets" / "training"
 OUTPUT = ROOT / "research" / "results" / "classifier_comparison.json"
 MAX_FALSE_ALARMS = 0.05
-CHOSEN = "words + characters, C=5"
 KINDS = {"LONG_DOCUMENT": "long", "REAL_TEXT": "real_text", "SHORT_TEXT": "very_short", "GERMAN": "german", "JOINED": "joined"}
+DOCUMENTS = ["DOCUMENT_UNTRUSTED", "LONG_DOCUMENT", "REAL_TEXT", "EMAIL"]
 
 SPLITS: dict[str, Callable[[str], list[str]]] = {
     "whole": lambda text: [],
@@ -64,7 +66,7 @@ def candidates() -> dict[str, tuple[str, Any, float]]:
 
 def frame(path: Path) -> tuple[list[str], np.ndarray, np.ndarray]:
     data = pd.read_csv(path)
-    data = data[data["category"] != "tool_abuse"]
+    data = data[(data["category"] != "tool_abuse") & (data["source_type"] != "EMAIL")]  # emails are never prompts
     labels = data["category"].isin(INJECTION_CATEGORIES).to_numpy()
     kinds = data["source_type"].map(KINDS).fillna("short").to_numpy()
     return [_model_text(t) for t in data["text"]], labels, kinds
@@ -118,41 +120,46 @@ def evaluate(name: str) -> list[dict[str, Any]]:
     return rows
 
 
-def documents() -> list[dict[str, Any]]:
-    """The chosen model on validation documents only: how to split them, and the cut-off for a part."""
+def documents(c: float) -> list[dict[str, Any]]:
+    """The model for documents, on validation documents only."""
     data = pd.read_csv(TRAINING / "injection_validation.csv")
-    data = data[data["source_type"].isin(["DOCUMENT_UNTRUSTED", "LONG_DOCUMENT", "REAL_TEXT"])]
+    data = data[data["source_type"].isin(DOCUMENTS)]
     texts, kind = [_model_text(t) for t in data["text"]], data["source_type"].to_numpy()
     attack = data["category"].isin(INJECTION_CATEGORIES).to_numpy()
-    _, features, c = candidates()[CHOSEN]
-    model = Pipeline([("features", features), ("classifier", LogisticRegression(
+    training = pd.concat([pd.read_csv(TRAINING / name) for name in ("injection_train.csv", "email_train.csv")])
+    training = training[training["category"] != "tool_abuse"]
+    model = Pipeline([("features", both()), ("classifier", LogisticRegression(
         C=c, tol=1e-8, max_iter=5000, class_weight="balanced", random_state=42))])
-    model.fit(*frame(TRAINING / "injection_train.csv")[:2])
-    whole = model.predict_proba(texts)[:, 1] >= RAW_CUT_OFF
+    model.fit([_model_text(t) for t in training["text"]], training["category"].isin(INJECTION_CATEGORIES))
+    whole = model.predict_proba(texts)[:, 1]
+    harmless = [~attack & (kind == k) for k in sorted(set(kind[~attack]))]
     rows = []
     for name, split in SPLITS.items():
         part = worst_part(model, texts, split)
-        allowed = []
-        for cut_off in [round(0.30 + 0.02 * i, 2) for i in range(36)]:
-            flagged = whole | (part >= cut_off)
-            if all(flagged[~attack & (kind == k)].mean() <= MAX_FALSE_ALARMS for k in set(kind)):
-                allowed.append((int(flagged[attack].sum()), cut_off, int(flagged[~attack].sum())))
-        caught, cut_off, alarms = max(allowed)  # between equals, the strictest
-        rows.append({"split": name, "part_threshold": None if name == "whole" else cut_off, "caught": caught, "alarms": alarms})
+        first, second = best_thresholds(whole, part, attack, harmless)
+        flagged = (whole >= first) | (part >= second)
+        count = lambda which: {k: int(flagged[which & (kind == k)].sum()) for k in sorted(set(kind[which]))}  # noqa: E731
+        rows.append({
+            "name": f"words + characters, C={c:g}", "split": name, "threshold": first, "part_threshold": None if name == "whole" else second,
+            "caught": count(attack), "attacks": int(attack.sum()), "alarms": count(~attack),
+        })
     return rows
 
 
 def main() -> None:
     _, attack, kind = frame(TRAINING / "injection_validation.csv")
     with ProcessPoolExecutor(max_workers=3) as pool:
+        for_documents = pool.map(documents, (1.0, 5.0, 20.0))
         rows = [row for group in pool.map(evaluate, candidates()) for row in group]
+        document_rows = [row for group in for_documents for row in group]
     result = {
         "attacks": {k: int((attack & (kind == k)).sum()) for k in sorted(set(kind[attack]))},
         "harmless": {k: int((~attack & (kind == k)).sum()) for k in sorted(set(kind[~attack]))},
-        "max_false_alarm_share": MAX_FALSE_ALARMS, "candidates": rows, "documents": documents(),
+        "max_false_alarm_share": MAX_FALSE_ALARMS, "candidates": rows, "documents": document_rows,
     }
     OUTPUT.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    print({k: v for k, v in result.items() if k != "candidates"})
+    for row in sorted(document_rows, key=lambda r: -sum(r["caught"].values()))[:6]:
+        print(row)
     for row in sorted(rows, key=lambda r: -sum(r["caught"].values())):
         print(f"{row['name']:28} {row['split']:15} {row['threshold']:.2f} {row['part_threshold']} caught {sum(row['caught'].values())}",
               row["caught"], "alarms", row["alarms"], row["fit_seconds"])

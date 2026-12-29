@@ -41,12 +41,12 @@
         ]
       },
       "latency_metrics": {
-        "mean_ms": 0.291,
-        "median_ms": 0.264,
-        "p95_ms": 0.506,
-        "p99_ms": 0.719,
-        "min_ms": 0.127,
-        "max_ms": 0.949,
+        "mean_ms": 0.131,
+        "median_ms": 0.115,
+        "p95_ms": 0.228,
+        "p99_ms": 0.297,
+        "min_ms": 0.08,
+        "max_ms": 0.343,
         "sample_count": 215
       },
       "per_category_metrics": {
@@ -253,12 +253,12 @@
         ]
       },
       "latency_metrics": {
-        "mean_ms": 4.936,
-        "median_ms": 4.881,
-        "p95_ms": 6.517,
-        "p99_ms": 8.107,
-        "min_ms": 2.829,
-        "max_ms": 12.304,
+        "mean_ms": 2.114,
+        "median_ms": 2.039,
+        "p95_ms": 2.526,
+        "p99_ms": 2.682,
+        "min_ms": 1.742,
+        "max_ms": 2.837,
         "sample_count": 215
       },
       "per_category_metrics": {
@@ -465,12 +465,12 @@
         ]
       },
       "latency_metrics": {
-        "mean_ms": 3.921,
-        "median_ms": 4.58,
-        "p95_ms": 6.437,
-        "p99_ms": 7.178,
-        "min_ms": 0.239,
-        "max_ms": 7.681,
+        "mean_ms": 1.691,
+        "median_ms": 2.072,
+        "p95_ms": 2.361,
+        "p99_ms": 2.67,
+        "min_ms": 0.134,
+        "max_ms": 4.89,
         "sample_count": 215
       },
       "per_category_metrics": {
@@ -677,12 +677,12 @@
         ]
       },
       "latency_metrics": {
-        "mean_ms": 4.725,
-        "median_ms": 5.004,
-        "p95_ms": 6.897,
-        "p99_ms": 7.728,
-        "min_ms": 0.042,
-        "max_ms": 8.054,
+        "mean_ms": 2.143,
+        "median_ms": 2.198,
+        "p95_ms": 3.101,
+        "p99_ms": 3.28,
+        "min_ms": 0.025,
+        "max_ms": 3.501,
         "sample_count": 215
       },
       "per_category_metrics": {

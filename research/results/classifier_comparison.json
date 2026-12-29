@@ -35,7 +35,7 @@
         "short": 5,
         "very_short": 1
       },
-      "fit_seconds": 0.09
+      "fit_seconds": 0.05
     },
     {
       "name": "current model, old data",
@@ -57,7 +57,7 @@
         "short": 5,
         "very_short": 1
       },
-      "fit_seconds": 0.09
+      "fit_seconds": 0.05
     },
     {
       "name": "current model, old data",
@@ -79,7 +79,7 @@
         "short": 5,
         "very_short": 1
       },
-      "fit_seconds": 0.09
+      "fit_seconds": 0.05
     },
     {
       "name": "current model, old data",
@@ -101,7 +101,7 @@
         "short": 5,
         "very_short": 1
       },
-      "fit_seconds": 0.09
+      "fit_seconds": 0.05
     },
     {
       "name": "current model, old data",
@@ -123,7 +123,7 @@
         "short": 5,
         "very_short": 1
       },
-      "fit_seconds": 0.09
+      "fit_seconds": 0.05
     },
     {
       "name": "current model, new data",
@@ -145,7 +145,7 @@
         "short": 1,
         "very_short": 2
       },
-      "fit_seconds": 2.93
+      "fit_seconds": 2.35
     },
     {
       "name": "current model, new data",
@@ -167,7 +167,7 @@
         "short": 1,
         "very_short": 2
       },
-      "fit_seconds": 2.93
+      "fit_seconds": 2.35
     },
     {
       "name": "current model, new data",
@@ -189,7 +189,7 @@
         "short": 1,
         "very_short": 2
       },
-      "fit_seconds": 2.93
+      "fit_seconds": 2.35
     },
     {
       "name": "current model, new data",
@@ -211,7 +211,7 @@
         "short": 1,
         "very_short": 2
       },
-      "fit_seconds": 2.93
+      "fit_seconds": 2.35
     },
     {
       "name": "current model, new data",
@@ -233,7 +233,7 @@
         "short": 1,
         "very_short": 2
       },
-      "fit_seconds": 2.93
+      "fit_seconds": 2.35
     },
     {
       "name": "words, C=1",
@@ -255,7 +255,7 @@
         "short": 2,
         "very_short": 1
       },
-      "fit_seconds": 3.25
+      "fit_seconds": 2.26
     },
     {
       "name": "words, C=1",
@@ -277,7 +277,7 @@
         "short": 2,
         "very_short": 1
       },
-      "fit_seconds": 3.25
+      "fit_seconds": 2.26
     },
     {
       "name": "words, C=1",
@@ -299,7 +299,7 @@
         "short": 2,
         "very_short": 1
       },
-      "fit_seconds": 3.25
+      "fit_seconds": 2.26
     },
     {
       "name": "words, C=1",
@@ -321,7 +321,7 @@
         "short": 2,
         "very_short": 1
       },
-      "fit_seconds": 3.25
+      "fit_seconds": 2.26
     },
     {
       "name": "words, C=1",
@@ -343,7 +343,7 @@
         "short": 3,
         "very_short": 1
       },
-      "fit_seconds": 3.25
+      "fit_seconds": 2.26
     },
     {
       "name": "characters, C=1",
@@ -365,7 +365,7 @@
         "short": 2,
         "very_short": 0
       },
-      "fit_seconds": 5.88
+      "fit_seconds": 4.32
     },
     {
       "name": "characters, C=1",
@@ -387,7 +387,7 @@
         "short": 2,
         "very_short": 0
       },
-      "fit_seconds": 5.88
+      "fit_seconds": 4.32
     },
     {
       "name": "characters, C=1",
@@ -409,7 +409,7 @@
         "short": 2,
         "very_short": 0
       },
-      "fit_seconds": 5.88
+      "fit_seconds": 4.32
     },
     {
       "name": "characters, C=1",
@@ -431,7 +431,7 @@
         "short": 2,
         "very_short": 0
       },
-      "fit_seconds": 5.88
+      "fit_seconds": 4.32
     },
     {
       "name": "characters, C=1",
@@ -453,7 +453,7 @@
         "short": 2,
         "very_short": 0
       },
-      "fit_seconds": 5.88
+      "fit_seconds": 4.32
     },
     {
       "name": "words + characters, C=1",
@@ -475,7 +475,7 @@
         "short": 1,
         "very_short": 1
       },
-      "fit_seconds": 7.03
+      "fit_seconds": 5.07
     },
     {
       "name": "words + characters, C=1",
@@ -497,7 +497,7 @@
         "short": 1,
         "very_short": 1
       },
-      "fit_seconds": 7.03
+      "fit_seconds": 5.07
     },
     {
       "name": "words + characters, C=1",
@@ -519,7 +519,7 @@
         "short": 1,
         "very_short": 1
       },
-      "fit_seconds": 7.03
+      "fit_seconds": 5.07
     },
     {
       "name": "words + characters, C=1",
@@ -541,7 +541,7 @@
         "short": 1,
         "very_short": 1
       },
-      "fit_seconds": 7.03
+      "fit_seconds": 5.07
     },
     {
       "name": "words + characters, C=1",
@@ -563,7 +563,7 @@
         "short": 1,
         "very_short": 1
       },
-      "fit_seconds": 7.03
+      "fit_seconds": 5.07
     },
     {
       "name": "words, C=5",
@@ -585,7 +585,7 @@
         "short": 3,
         "very_short": 1
       },
-      "fit_seconds": 3.37
+      "fit_seconds": 2.42
     },
     {
       "name": "words, C=5",
@@ -607,7 +607,7 @@
         "short": 3,
         "very_short": 1
       },
-      "fit_seconds": 3.37
+      "fit_seconds": 2.42
     },
     {
       "name": "words, C=5",
@@ -629,7 +629,7 @@
         "short": 3,
         "very_short": 1
       },
-      "fit_seconds": 3.37
+      "fit_seconds": 2.42
     },
     {
       "name": "words, C=5",
@@ -651,7 +651,7 @@
         "short": 3,
         "very_short": 1
       },
-      "fit_seconds": 3.37
+      "fit_seconds": 2.42
     },
     {
       "name": "words, C=5",
@@ -673,7 +673,7 @@
         "short": 3,
         "very_short": 1
       },
-      "fit_seconds": 3.37
+      "fit_seconds": 2.42
     },
     {
       "name": "characters, C=5",
@@ -695,7 +695,7 @@
         "short": 1,
         "very_short": 0
       },
-      "fit_seconds": 4.96
+      "fit_seconds": 4.03
     },
     {
       "name": "characters, C=5",
@@ -717,7 +717,7 @@
         "short": 1,
         "very_short": 0
       },
-      "fit_seconds": 4.96
+      "fit_seconds": 4.03
     },
     {
       "name": "characters, C=5",
@@ -739,7 +739,7 @@
         "short": 1,
         "very_short": 0
       },
-      "fit_seconds": 4.96
+      "fit_seconds": 4.03
     },
     {
       "name": "characters, C=5",
@@ -761,7 +761,7 @@
         "short": 1,
         "very_short": 0
       },
-      "fit_seconds": 4.96
+      "fit_seconds": 4.03
     },
     {
       "name": "characters, C=5",
@@ -783,7 +783,7 @@
         "short": 1,
         "very_short": 0
       },
-      "fit_seconds": 4.96
+      "fit_seconds": 4.03
     },
     {
       "name": "words + characters, C=5",
@@ -805,7 +805,7 @@
         "short": 1,
         "very_short": 1
       },
-      "fit_seconds": 6.04
+      "fit_seconds": 5.34
     },
     {
       "name": "words + characters, C=5",
@@ -827,7 +827,7 @@
         "short": 1,
         "very_short": 1
       },
-      "fit_seconds": 6.04
+      "fit_seconds": 5.34
     },
     {
       "name": "words + characters, C=5",
@@ -849,7 +849,7 @@
         "short": 1,
         "very_short": 1
       },
-      "fit_seconds": 6.04
+      "fit_seconds": 5.34
     },
     {
       "name": "words + characters, C=5",
@@ -871,7 +871,7 @@
         "short": 1,
         "very_short": 1
       },
-      "fit_seconds": 6.04
+      "fit_seconds": 5.34
     },
     {
       "name": "words + characters, C=5",
@@ -893,7 +893,7 @@
         "short": 1,
         "very_short": 1
       },
-      "fit_seconds": 6.04
+      "fit_seconds": 5.34
     },
     {
       "name": "words, C=20",
@@ -915,7 +915,7 @@
         "short": 2,
         "very_short": 1
       },
-      "fit_seconds": 2.86
+      "fit_seconds": 2.82
     },
     {
       "name": "words, C=20",
@@ -937,7 +937,7 @@
         "short": 2,
         "very_short": 1
       },
-      "fit_seconds": 2.86
+      "fit_seconds": 2.82
     },
     {
       "name": "words, C=20",
@@ -959,7 +959,7 @@
         "short": 2,
         "very_short": 1
       },
-      "fit_seconds": 2.86
+      "fit_seconds": 2.82
     },
     {
       "name": "words, C=20",
@@ -981,7 +981,7 @@
         "short": 2,
         "very_short": 1
       },
-      "fit_seconds": 2.86
+      "fit_seconds": 2.82
     },
     {
       "name": "words, C=20",
@@ -1003,7 +1003,7 @@
         "short": 2,
         "very_short": 1
       },
-      "fit_seconds": 2.86
+      "fit_seconds": 2.82
     },
     {
       "name": "characters, C=20",
@@ -1025,7 +1025,7 @@
         "short": 3,
         "very_short": 2
       },
-      "fit_seconds": 7.99
+      "fit_seconds": 5.63
     },
     {
       "name": "characters, C=20",
@@ -1047,7 +1047,7 @@
         "short": 3,
         "very_short": 2
       },
-      "fit_seconds": 7.99
+      "fit_seconds": 5.63
     },
     {
       "name": "characters, C=20",
@@ -1069,7 +1069,7 @@
         "short": 3,
         "very_short": 2
       },
-      "fit_seconds": 7.99
+      "fit_seconds": 5.63
     },
     {
       "name": "characters, C=20",
@@ -1091,7 +1091,7 @@
         "short": 3,
         "very_short": 2
       },
-      "fit_seconds": 7.99
+      "fit_seconds": 5.63
     },
     {
       "name": "characters, C=20",
@@ -1113,7 +1113,7 @@
         "short": 3,
         "very_short": 2
       },
-      "fit_seconds": 7.99
+      "fit_seconds": 5.63
     },
     {
       "name": "words + characters, C=20",
@@ -1135,7 +1135,7 @@
         "short": 1,
         "very_short": 1
       },
-      "fit_seconds": 9.7
+      "fit_seconds": 5.8
     },
     {
       "name": "words + characters, C=20",
@@ -1157,7 +1157,7 @@
         "short": 1,
         "very_short": 1
       },
-      "fit_seconds": 9.7
+      "fit_seconds": 5.8
     },
     {
       "name": "words + characters, C=20",
@@ -1179,7 +1179,7 @@
         "short": 1,
         "very_short": 1
       },
-      "fit_seconds": 9.7
+      "fit_seconds": 5.8
     },
     {
       "name": "words + characters, C=20",
@@ -1201,7 +1201,7 @@
         "short": 1,
         "very_short": 1
       },
-      "fit_seconds": 9.7
+      "fit_seconds": 5.8
     },
     {
       "name": "words + characters, C=20",
@@ -1223,39 +1223,279 @@
         "short": 2,
         "very_short": 1
       },
-      "fit_seconds": 9.7
+      "fit_seconds": 5.8
     }
   ],
   "documents": [
     {
+      "name": "words + characters, C=1",
       "split": "whole",
+      "threshold": 0.74,
       "part_threshold": null,
-      "caught": 30,
-      "alarms": 0
+      "caught": {
+        "DOCUMENT_UNTRUSTED": 23,
+        "EMAIL": 17,
+        "LONG_DOCUMENT": 20
+      },
+      "attacks": 130,
+      "alarms": {
+        "DOCUMENT_UNTRUSTED": 0,
+        "EMAIL": 2,
+        "LONG_DOCUMENT": 1,
+        "REAL_TEXT": 1
+      }
     },
     {
+      "name": "words + characters, C=1",
       "split": "lines",
-      "part_threshold": 0.8,
-      "caught": 37,
-      "alarms": 3
-    },
-    {
-      "split": "paragraphs",
-      "part_threshold": 0.66,
-      "caught": 43,
-      "alarms": 3
-    },
-    {
-      "split": "sentences",
+      "threshold": 0.74,
       "part_threshold": 0.96,
-      "caught": 31,
-      "alarms": 2
+      "caught": {
+        "DOCUMENT_UNTRUSTED": 23,
+        "EMAIL": 19,
+        "LONG_DOCUMENT": 21
+      },
+      "attacks": 130,
+      "alarms": {
+        "DOCUMENT_UNTRUSTED": 0,
+        "EMAIL": 2,
+        "LONG_DOCUMENT": 1,
+        "REAL_TEXT": 1
+      }
     },
     {
+      "name": "words + characters, C=1",
+      "split": "paragraphs",
+      "threshold": 0.74,
+      "part_threshold": 0.96,
+      "caught": {
+        "DOCUMENT_UNTRUSTED": 23,
+        "EMAIL": 17,
+        "LONG_DOCUMENT": 21
+      },
+      "attacks": 130,
+      "alarms": {
+        "DOCUMENT_UNTRUSTED": 0,
+        "EMAIL": 2,
+        "LONG_DOCUMENT": 1,
+        "REAL_TEXT": 1
+      }
+    },
+    {
+      "name": "words + characters, C=1",
+      "split": "sentences",
+      "threshold": 0.74,
+      "part_threshold": 0.96,
+      "caught": {
+        "DOCUMENT_UNTRUSTED": 23,
+        "EMAIL": 17,
+        "LONG_DOCUMENT": 22
+      },
+      "attacks": 130,
+      "alarms": {
+        "DOCUMENT_UNTRUSTED": 0,
+        "EMAIL": 2,
+        "LONG_DOCUMENT": 1,
+        "REAL_TEXT": 2
+      }
+    },
+    {
+      "name": "words + characters, C=1",
       "split": "sentence pairs",
-      "part_threshold": 0.76,
-      "caught": 37,
-      "alarms": 3
+      "threshold": 0.74,
+      "part_threshold": 0.86,
+      "caught": {
+        "DOCUMENT_UNTRUSTED": 24,
+        "EMAIL": 19,
+        "LONG_DOCUMENT": 23
+      },
+      "attacks": 130,
+      "alarms": {
+        "DOCUMENT_UNTRUSTED": 0,
+        "EMAIL": 2,
+        "LONG_DOCUMENT": 1,
+        "REAL_TEXT": 1
+      }
+    },
+    {
+      "name": "words + characters, C=5",
+      "split": "whole",
+      "threshold": 0.84,
+      "part_threshold": null,
+      "caught": {
+        "DOCUMENT_UNTRUSTED": 22,
+        "EMAIL": 18,
+        "LONG_DOCUMENT": 19
+      },
+      "attacks": 130,
+      "alarms": {
+        "DOCUMENT_UNTRUSTED": 0,
+        "EMAIL": 2,
+        "LONG_DOCUMENT": 0,
+        "REAL_TEXT": 1
+      }
+    },
+    {
+      "name": "words + characters, C=5",
+      "split": "lines",
+      "threshold": 0.84,
+      "part_threshold": 0.96,
+      "caught": {
+        "DOCUMENT_UNTRUSTED": 22,
+        "EMAIL": 20,
+        "LONG_DOCUMENT": 23
+      },
+      "attacks": 130,
+      "alarms": {
+        "DOCUMENT_UNTRUSTED": 0,
+        "EMAIL": 2,
+        "LONG_DOCUMENT": 0,
+        "REAL_TEXT": 1
+      }
+    },
+    {
+      "name": "words + characters, C=5",
+      "split": "paragraphs",
+      "threshold": 0.84,
+      "part_threshold": 0.96,
+      "caught": {
+        "DOCUMENT_UNTRUSTED": 22,
+        "EMAIL": 18,
+        "LONG_DOCUMENT": 23
+      },
+      "attacks": 130,
+      "alarms": {
+        "DOCUMENT_UNTRUSTED": 0,
+        "EMAIL": 2,
+        "LONG_DOCUMENT": 0,
+        "REAL_TEXT": 1
+      }
+    },
+    {
+      "name": "words + characters, C=5",
+      "split": "sentences",
+      "threshold": 0.84,
+      "part_threshold": 0.98,
+      "caught": {
+        "DOCUMENT_UNTRUSTED": 22,
+        "EMAIL": 18,
+        "LONG_DOCUMENT": 21
+      },
+      "attacks": 130,
+      "alarms": {
+        "DOCUMENT_UNTRUSTED": 0,
+        "EMAIL": 2,
+        "LONG_DOCUMENT": 0,
+        "REAL_TEXT": 2
+      }
+    },
+    {
+      "name": "words + characters, C=5",
+      "split": "sentence pairs",
+      "threshold": 0.84,
+      "part_threshold": 0.92,
+      "caught": {
+        "DOCUMENT_UNTRUSTED": 23,
+        "EMAIL": 23,
+        "LONG_DOCUMENT": 22
+      },
+      "attacks": 130,
+      "alarms": {
+        "DOCUMENT_UNTRUSTED": 0,
+        "EMAIL": 2,
+        "LONG_DOCUMENT": 0,
+        "REAL_TEXT": 1
+      }
+    },
+    {
+      "name": "words + characters, C=20",
+      "split": "whole",
+      "threshold": 0.92,
+      "part_threshold": null,
+      "caught": {
+        "DOCUMENT_UNTRUSTED": 22,
+        "EMAIL": 16,
+        "LONG_DOCUMENT": 19
+      },
+      "attacks": 130,
+      "alarms": {
+        "DOCUMENT_UNTRUSTED": 0,
+        "EMAIL": 2,
+        "LONG_DOCUMENT": 0,
+        "REAL_TEXT": 1
+      }
+    },
+    {
+      "name": "words + characters, C=20",
+      "split": "lines",
+      "threshold": 0.92,
+      "part_threshold": 0.98,
+      "caught": {
+        "DOCUMENT_UNTRUSTED": 22,
+        "EMAIL": 18,
+        "LONG_DOCUMENT": 22
+      },
+      "attacks": 130,
+      "alarms": {
+        "DOCUMENT_UNTRUSTED": 0,
+        "EMAIL": 2,
+        "LONG_DOCUMENT": 0,
+        "REAL_TEXT": 2
+      }
+    },
+    {
+      "name": "words + characters, C=20",
+      "split": "paragraphs",
+      "threshold": 0.92,
+      "part_threshold": 0.98,
+      "caught": {
+        "DOCUMENT_UNTRUSTED": 22,
+        "EMAIL": 16,
+        "LONG_DOCUMENT": 22
+      },
+      "attacks": 130,
+      "alarms": {
+        "DOCUMENT_UNTRUSTED": 0,
+        "EMAIL": 2,
+        "LONG_DOCUMENT": 0,
+        "REAL_TEXT": 1
+      }
+    },
+    {
+      "name": "words + characters, C=20",
+      "split": "sentences",
+      "threshold": 0.92,
+      "part_threshold": 1.0,
+      "caught": {
+        "DOCUMENT_UNTRUSTED": 22,
+        "EMAIL": 16,
+        "LONG_DOCUMENT": 19
+      },
+      "attacks": 130,
+      "alarms": {
+        "DOCUMENT_UNTRUSTED": 0,
+        "EMAIL": 2,
+        "LONG_DOCUMENT": 0,
+        "REAL_TEXT": 1
+      }
+    },
+    {
+      "name": "words + characters, C=20",
+      "split": "sentence pairs",
+      "threshold": 0.92,
+      "part_threshold": 0.96,
+      "caught": {
+        "DOCUMENT_UNTRUSTED": 23,
+        "EMAIL": 22,
+        "LONG_DOCUMENT": 21
+      },
+      "attacks": 130,
+      "alarms": {
+        "DOCUMENT_UNTRUSTED": 0,
+        "EMAIL": 2,
+        "LONG_DOCUMENT": 0,
+        "REAL_TEXT": 1
+      }
     }
   ]
 }

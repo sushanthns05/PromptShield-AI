@@ -62,7 +62,9 @@ def test_plain_attack_is_not_reported_as_disguised():
 
 def test_keywords_cover_every_word_in_the_rules():
     """A rule word missing from KEYWORDS could be hidden with l33t or look-alike letters."""
-    patterns = " ".join(rule["pattern"] for rule in RULES + INDIRECT_INJECTION_RULES)
+    # Chat markers are exact symbols: a chat model does not recognise a misspelt one either
+    rules = [rule for rule in RULES + INDIRECT_INJECTION_RULES if rule["category"] != "forged_chat_turn"]
+    patterns = " ".join(rule["pattern"] for rule in rules)
     words = set(re.findall(r"[a-z]{3,}", re.sub(r"\\.|\(\?[a-z]+\)", " ", patterns.lower())))
     optional = {"any", "these", "those"}  # filler words, not needed for a match
     assert words - optional <= KEYWORDS

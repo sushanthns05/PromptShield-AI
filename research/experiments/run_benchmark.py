@@ -32,7 +32,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from backend.app.detection.rule_detector import detect_prompt_injection, match_rules
-from backend.app.ml.classifier import INJECTION_CATEGORIES, REVIEW_CONFIDENCE, PromptClassifier
+from backend.app.ml.classifier import EMAIL_ROWS, INJECTION_CATEGORIES, REVIEW_CONFIDENCE, PromptClassifier
 from backend.app.policies.risk_engine import RiskEngine
 from backend.app.policies.tool_authorizer import AuthDecision, ToolAuthorizer, validate_safe_path
 from backend.app.policies.tool_registry import ToolRegistry, UserRole
@@ -52,7 +52,7 @@ SPLITS_GROUPED_DIR = BENCHMARK_DIR / "splits_grouped"
 RESULTS_DIR = PROJECT_ROOT / "research" / "results"
 FIGURES_DIR = RESULTS_DIR / "figures"
 SERVED_TRAINING_DATA = PROJECT_ROOT / "research" / "datasets" / "training" / "injection_train.csv"
-VERSIONED_DIR = RESULTS_DIR / "detection_v4"  # served by the API; earlier versions are kept
+VERSIONED_DIR = RESULTS_DIR / "detection_v5"  # served by the API; earlier versions are kept
 
 STOPPED = ("BLOCK", "REVIEW", "SANITIZE", "REJECT", "QUARANTINE", "DENY", "REQUIRE_APPROVAL")
 # SANITIZE is absent: masking an email is not a claim that the input is an attack
@@ -97,14 +97,14 @@ class BenchmarkPipeline:
 
         return pd.read_csv(train_path), pd.read_csv(val_path), pd.read_csv(test_path)
 
-    def train_classifier(self, train_df: pd.DataFrame) -> PromptClassifier:
+    def train_classifier(self, train_df: pd.DataFrame, emails: Optional[pd.DataFrame] = None) -> PromptClassifier:
         """
         Train the TF-IDF + Logistic Regression classifier strictly on training split.
         Zero exposure to validation or test samples.
         """
         logger.info("Training ML classifier on %d training samples...", len(train_df))
         model = PromptClassifier()
-        model.fit_frame(train_df)
+        model.fit_frame(train_df, emails)
         self.classifier = model
         logger.info("ML classifier trained successfully.")
         return model
@@ -455,7 +455,7 @@ class BenchmarkPipeline:
         # resemble a test row were removed (research/datasets/training/build.py)
         _, val_g, test_g = self.load_grouped_data()
         train_g = pd.read_csv(SERVED_TRAINING_DATA)
-        self.train_classifier(train_g)
+        self.train_classifier(train_g, pd.read_csv(SERVED_TRAINING_DATA.with_name(EMAIL_ROWS)))
         exp2_results = self.evaluate_dataset(test_g, "Experiment_2_Grouped_OOD_Split")
         everyday = self.evaluate_everyday_benign()
         disguised = self.evaluate_disguised_attacks(test_g)
