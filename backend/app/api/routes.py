@@ -1,12 +1,14 @@
 from contextlib import nullcontext
+import csv
 from dataclasses import asdict
 from enum import Enum
+import io
 import json
 import logging
 from pathlib import Path
-from typing import Annotated, Any, Optional
+from typing import Annotated, Any, Literal, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 import pandas as pd
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator
 
@@ -28,6 +30,7 @@ from backend.app.policies.tool_registry import ToolRegistry
 from backend.app.rag.context_analyzer import ContextAnalyzer, SourceType
 from backend.app.rag.context_policy import ContextPolicy
 from backend.app.rag.document_scanner import DocumentScanner
+from backend.app.risk_policy import active_policy
 
 logger = logging.getLogger("promptshield.api")
 
@@ -1157,6 +1160,9 @@ def dashboard_overview(request: Request):
     return event_store.get_overview_statistics(pending_approvals_count=pending_count)
 
 
+RiskLevel = Literal["low", "medium", "high", "critical"]
+
+
 @router.get("/api/v1/dashboard/events", tags=["Dashboard"], dependencies=[Depends(require_admin)])
 def list_dashboard_events(
     request: Request,
@@ -1165,6 +1171,7 @@ def list_dashboard_events(
     category: Optional[str] = Query(default=None, description="Filter by event category"),
     event_type: Optional[str] = Query(default=None, description="Filter by event type"),
     decision: Optional[str] = Query(default=None, description="Filter by decision"),
+    risk_level: Optional[RiskLevel] = Query(default=None, description="Filter by risk level"),
 ):
     """
     Paginated audit log of sanitized security gateway events.
@@ -1181,6 +1188,7 @@ def list_dashboard_events(
         category=category,
         event_type=event_type,
         decision=decision,
+        risk_range=active_policy().score_range(risk_level) if risk_level else None,
     )
 
     return {
@@ -1190,6 +1198,66 @@ def list_dashboard_events(
         "offset": offset,
         "storage": event_store.storage,
         "session_only": event_store.storage == EventStore.storage,
+    }
+
+
+EXPORT_FIELDS = (
+    "timestamp", "event_id", "request_id", "category", "event_type", "decision", "risk_score", "requester_id",
+    "latency_ms", "metadata",
+)
+MAX_EXPORTED_EVENTS = 10_000
+
+
+def _spreadsheet_safe(value: Any) -> Any:
+    """Spreadsheets run text that starts like a formula, and callers choose names such as requester_id."""
+    if isinstance(value, dict):
+        value = json.dumps(value, ensure_ascii=False)
+    return f"'{value}" if isinstance(value, str) and value.lstrip()[:1] in ("=", "+", "-", "@") else value
+
+
+@router.get("/api/v1/dashboard/events/export", tags=["Dashboard"], response_class=Response)
+def export_dashboard_events(
+    request: Request,
+    category: Optional[str] = Query(default=None, description="Filter by event category"),
+    decision: Optional[str] = Query(default=None, description="Filter by decision"),
+    risk_level: Optional[RiskLevel] = Query(default=None, description="Filter by risk level"),
+    principal: Optional[Principal] = Depends(require_admin),
+):
+    """
+    The newest matching audit events as a CSV file, at most 10,000. It has the same fields as the list,
+    so it contains no prompts, documents, tool arguments or secrets.
+    """
+    events, total = request.app.state.event_store.get_events(
+        limit=MAX_EXPORTED_EVENTS,
+        category=category,
+        decision=decision,
+        risk_range=active_policy().score_range(risk_level) if risk_level else None,
+    )
+    file = io.StringIO()
+    rows = csv.writer(file)
+    rows.writerow(EXPORT_FIELDS)
+    rows.writerows([_spreadsheet_safe(event[name]) for name in EXPORT_FIELDS] for event in events)
+    logger.info("Exported %d of %d audit events for %s", len(events), total, principal.id if principal else ANONYMOUS_ID)
+    return Response(
+        file.getvalue(),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="promptshield-events.csv"', "Cache-Control": "no-store"},
+    )
+
+
+@router.get("/api/v1/security/policies", tags=["Dashboard"], dependencies=[Depends(require_principal)])
+def show_policies(request: Request):
+    """
+    The active policies, for reading only. They are files on the server and cannot be changed through the API.
+    Any valid key may read them. Without one they stay hidden, because they would help an attacker to tune a text.
+    """
+    return {
+        "risk": active_policy().to_dict(),
+        "output": request.app.state.output_scanner.policy.to_dict(),
+        "limits_per_minute": {
+            name: getattr(request.app.state.rate_limiter.settings, name) for name in ("scans", "requests", "failed_keys")
+        },
+        "retention_days": getattr(request.app.state.database, "retention_days", None),
     }
 
 

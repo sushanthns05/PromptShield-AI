@@ -78,6 +78,9 @@ class OutputPolicy:
         source = path or Path(os.getenv("PROMPTSHIELD_OUTPUT_POLICY_PATH") or DEFAULT_POLICY_PATH)
         return cls(json.loads(source.read_text(encoding="utf-8")))
 
+    def to_dict(self) -> dict[str, str]:
+        return dict(self._actions)
+
     def action_for(self, finding_type: str, group: str) -> str:
         return self._actions.get(finding_type, self._actions[group])
 

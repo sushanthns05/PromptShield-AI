@@ -83,7 +83,7 @@ function describeError(data, status) {
   return `The gateway returned HTTP ${status}`;
 }
 
-async function request(path, { method = 'GET', body, baseUrl = getBackendUrl(), apiKey = getApiKey() } = {}) {
+async function request(path, { method = 'GET', body, type = 'application/json', baseUrl = getBackendUrl(), apiKey = getApiKey() } = {}) {
   const headers = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
@@ -99,8 +99,11 @@ async function request(path, { method = 'GET', body, baseUrl = getBackendUrl(), 
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: controller.signal,
     });
-    if ((res.headers.get('content-type') || '').includes('application/json')) {
+    const received = res.headers.get('content-type') || '';
+    if (received.includes('application/json')) {
       data = await res.json();
+    } else if (res.ok && received.includes(type)) {
+      data = await res.text();
     }
   } catch {
     throw new ApiError(
@@ -130,6 +133,8 @@ export const api = {
   whoami: (options) => request('/api/v1/auth/whoami', options),
   getOverview: () => request('/api/v1/dashboard/overview'),
   getEvents: (params = {}) => request(withQuery('/api/v1/dashboard/events', params)),
+  exportEvents: (params = {}) => request(withQuery('/api/v1/dashboard/events/export', params), { type: 'text/csv' }),
+  getPolicies: () => request('/api/v1/security/policies'),
   getApprovals: (params = {}) => request(withQuery('/api/v1/dashboard/approvals', params)),
   getTools: () => request('/api/v1/tools/registry'),
   getBenchmarks: () => request('/api/v1/benchmarks'),

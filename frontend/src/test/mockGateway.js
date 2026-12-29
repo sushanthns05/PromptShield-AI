@@ -11,6 +11,9 @@ const DEFAULT_ROUTES = {
   'GET /api/v1/auth/whoami': fixtures.whoami,
   'GET /api/v1/dashboard/overview': fixtures.overview,
   'GET /api/v1/dashboard/events': fixtures.events,
+  'GET /api/v1/dashboard/events/export': () =>
+    new Response(fixtures.eventsCsv, { headers: { 'content-type': 'text/csv; charset=utf-8' } }),
+  'GET /api/v1/security/policies': fixtures.policies,
   'GET /api/v1/dashboard/approvals': fixtures.approvals,
   'GET /api/v1/tools/registry': fixtures.tools,
   'GET /api/v1/benchmarks': fixtures.benchmarks,

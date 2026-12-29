@@ -2,6 +2,8 @@ import re
 from typing import Any, Container
 import unicodedata
 
+from backend.app.risk_policy import active_policy
+
 
 BENIGN_LOOKALIKE_WORDS = {
     "learn", "model", "image", "pipeline", "stream", "bundle", "cluster",
@@ -392,8 +394,7 @@ def replace_findings(text: str, findings: list[dict[str, Any]]) -> str:
     return redacted_text
 
 
-_CATEGORY_RISK = {"SECRET": 25, "PII": 15}
-_MAX_SENSITIVE_RISK = 40  # sensitive data alone is a privacy issue, not an attack
+_POINTS = {"SECRET": "secret", "PII": "personal_data"}  # names in the risk policy
 
 
 def assess_sensitive_data(text: str) -> tuple[list[dict[str, Any]], int]:
@@ -412,8 +413,10 @@ def assess_sensitive_data(text: str) -> tuple[list[dict[str, Any]], int]:
         }
         for finding in detect_sensitive_data(text)
     ]
-    risk = sum(_CATEGORY_RISK[finding["category"]] for finding in findings)
-    return findings, min(_MAX_SENSITIVE_RISK, risk)
+    points = active_policy().points
+    risk = sum(points[_POINTS[finding["category"]]] for finding in findings)
+    # Limited, because sensitive data alone is a privacy issue, not an attack
+    return findings, min(points["sensitive_data_at_most"], risk)
 
 
 def describe_types(findings: list[dict[str, Any]]) -> str:

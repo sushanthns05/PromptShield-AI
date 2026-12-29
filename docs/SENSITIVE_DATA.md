@@ -33,6 +33,6 @@ Invisible and full-width characters are ignored when searching, so they cannot h
 - About 1 in 10 random numbers grouped 4-4-4 and starting with 2 to 9 pass the Aadhaar check digit, so some reference numbers will be redacted.
 - Not covered: names, street addresses, bank accounts, payment cards, passport and driving-licence numbers, and national IDs outside India.
 - Values split up with spaces, or encoded in base64, are not found.
-- Policy is the same for every type and is set in code.
+- For prompts and documents, the reaction is the same for every type. Only the risk points can be set, in the [risk policy](ARCHITECTURE.md#policies). For replies, each type can have its own action.
 - Measured on made-up values in the [gateway evaluation](../research/results/benchmark_report.md): 60 of 60 values of the types above were removed from prompts and 60 of 60 from replies. Of the types not covered, 1 of 16 was removed from prompts and 0 of 16 from replies.
 - Code that reads a password from the environment, such as `password = os.environ["DB_PASSWORD"]`, is left alone. A default value written in that code is not checked.

@@ -65,9 +65,12 @@ class DatabaseEventStore(EventStore):
         category: Optional[str] = None,
         event_type: Optional[str] = None,
         decision: Optional[str] = None,
+        risk_range: Optional[tuple[int, int]] = None,
     ) -> tuple[list[dict[str, Any]], int]:
         filters = {"category": category, "event_type": event_type, "decision": decision}
         where = [audit_events.c[name] == value.strip().upper() for name, value in filters.items() if value]
+        if risk_range:
+            where.append(audit_events.c.risk_score.between(*risk_range))
         newest_first = select(audit_events).where(*where).order_by(audit_events.c.id.desc())
         with self._db.transaction() as connection:
             total = connection.scalar(select(func.count()).select_from(audit_events).where(*where))

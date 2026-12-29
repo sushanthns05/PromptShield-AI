@@ -25,7 +25,8 @@ Use development mode only on your own machine: every caller can claim to be an a
 | `/api/v1/auth/whoami` | Any valid key; returns its identity and role |
 | `/api/v1/tools/authorize`, `/api/v1/tools/execute` | Any valid key; the tool's allowed roles then apply |
 | `/api/v1/tools/approvals/{id}/decision` | `ADMIN`, and not the requester |
-| `/api/v1/dashboard/events`, `/api/v1/dashboard/approvals` | `ADMIN` |
+| `/api/v1/dashboard/events`, `/api/v1/dashboard/events/export`, `/api/v1/dashboard/approvals` | `ADMIN` |
+| `/api/v1/security/policies` | Any valid key |
 
 A missing or unknown key gives `401`; a valid key without the needed role gives `403`. An invalid key is rejected on the open analysis endpoints too, not treated as anonymous.
 

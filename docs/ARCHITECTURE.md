@@ -81,6 +81,14 @@ The score runs from 0 to 100 and explains a decision. Injection evidence, not th
 
 Injection points of 60 or more block. Any weaker injection signal means review. The classifier alone can never reach 60.
 
+### Policies
+
+The points and thresholds above are in `backend/app/risk_policy.json`, and what happens to findings in replies is in `backend/app/output/output_policy.json`. `PROMPTSHIELD_RISK_POLICY_PATH` and `PROMPTSHIELD_OUTPUT_POLICY_PATH` name other files. The gateway does not start with an incomplete or contradictory one.
+
+- **Fixed in code, whatever the file says:** a high-severity rule always blocks, a medium one or a suspicious classifier always asks for a review, and documents are never trusted. Tool roles and approvals are in code too, so that no setting can switch them off.
+- **Read-only:** the dashboard shows the [active policies](images/policies.png) to anyone with a key. Changing them needs access to the server.
+- **The published results belong to the supplied file.** Other values need a new measurement. `/health` identifies the classifier, not the policy.
+
 ## Trust
 
 | Label | Given to |
@@ -90,7 +98,7 @@ Injection points of 60 or more block. Any weaker injection signal means review. 
 | `DOCUMENT_UNTRUSTED` | Retrieved documents |
 | `TOOL_UNTRUSTED` | Tool output |
 
-A source with an unknown name is refused. Text never becomes trusted because of what it says. System and developer sources share one trusted label. The label is only useful if the application keeps untrusted text apart from its instructions, for example in a separate message; PromptShield cannot check that.
+A source with an unknown name is refused. Text never becomes trusted because of what it says. System and developer sources share one trusted label. The label is only useful if the application keeps untrusted text apart from its instructions, for example in a separate message; PromptShield cannot check that. [`examples/protected_assistant.py`](../examples/protected_assistant.py) shows one way.
 
 ## Tool calls
 

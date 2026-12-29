@@ -11,6 +11,7 @@ from backend.app.policies.approval_manager import ApprovalManager, ApprovalStatu
 from backend.app.policies.canonicalization import hash_arguments
 from backend.app.policies.tool_registry import ToolRegistry, ToolRiskLevel, UserRole
 from backend.app.rag.context_analyzer import TrustLevel
+from backend.app.risk_policy import active_policy
 
 logger = logging.getLogger("promptshield.tool_authorizer")
 
@@ -345,7 +346,7 @@ class ToolAuthorizer:
             )
 
         # 6. PromptShield Risk Score Enforcement
-        if risk_score >= 70:
+        if risk_score >= active_policy().tool_deny_score:
             reasons.append(f"Denied: Elevated PromptShield risk score ({risk_score}/100) prohibits tool invocation")
             return AuthorizationResult(
                 decision=AuthDecision.DENY,

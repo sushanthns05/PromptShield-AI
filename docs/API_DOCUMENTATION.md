@@ -19,10 +19,14 @@ The running service describes itself: `/docs` is an interactive page and `/opena
 | `GET /api/v1/tools/registry` | Open | Tools, roles and argument rules |
 | `GET /api/v1/dashboard/overview` | Open | Totals |
 | `GET /api/v1/dashboard/events` | Administrator | Audit events, with filters and pages |
+| `GET /api/v1/dashboard/events/export` | Administrator | The same events as a CSV file |
+| `GET /api/v1/security/policies` | Any key | Active policies, for reading only |
 | `GET /api/v1/dashboard/approvals` | Administrator | Approval requests |
 | `GET /api/v1/benchmarks` | Open | Published offline results |
 | `GET /api/v1/auth/whoami` | Any key | Name and role of the key |
 | `GET /health` | Open | State of the service, classifier and storage |
+
+A complete client is in [`examples/protected_assistant.py`](../examples/protected_assistant.py).
 
 Field details of the dashboard endpoints are in [DASHBOARD_API.md](DASHBOARD_API.md), and of reply scanning in [OUTPUT_SCANNING.md](OUTPUT_SCANNING.md).
 

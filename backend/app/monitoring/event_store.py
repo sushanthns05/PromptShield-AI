@@ -260,6 +260,7 @@ class EventStore:
         category: Optional[str] = None,
         event_type: Optional[str] = None,
         decision: Optional[str] = None,
+        risk_range: Optional[tuple[int, int]] = None,
     ) -> tuple[list[dict[str, Any]], int]:
         """
         Retrieve paginated, filtered security events in reverse chronological order.
@@ -277,6 +278,10 @@ class EventStore:
         if decision:
             dec_norm = decision.strip().upper()
             filtered = [e for e in filtered if e.decision == dec_norm]
+
+        if risk_range:
+            lowest, highest = risk_range
+            filtered = [e for e in filtered if e.risk_score is not None and lowest <= e.risk_score <= highest]
 
         total = len(filtered)
         # Reverse chronological ordering (newest first)

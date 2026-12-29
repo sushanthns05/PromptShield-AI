@@ -1,0 +1,25 @@
+{
+  "points": {
+    "high_severity_rule": 80,
+    "medium_severity_rule": 25,
+    "classifier_at_most": 30,
+    "secret": 25,
+    "personal_data": 15,
+    "sensitive_data_at_most": 40
+  },
+  "levels": {
+    "medium": 30,
+    "high": 60,
+    "critical": 80
+  },
+  "prompt": {
+    "block_injection_points": 60
+  },
+  "document": {
+    "quarantine_score": 35,
+    "reject_score": 70
+  },
+  "tool": {
+    "deny_score": 70
+  }
+}

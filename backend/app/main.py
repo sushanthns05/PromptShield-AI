@@ -34,6 +34,7 @@ from backend.app.policies.tool_registry import ToolRegistry
 from backend.app.rag.context_analyzer import ContextAnalyzer
 from backend.app.rag.context_policy import ContextPolicy
 from backend.app.rag.document_scanner import DocumentScanner
+from backend.app.risk_policy import active_policy
 
 logging.basicConfig(
     level=logging.INFO,
@@ -77,7 +78,9 @@ async def lifespan(app: FastAPI):
             "Set PROMPTSHIELD_API_KEYS before exposing this service."
         )
 
-    # Invalid limits or an invalid output policy also abort startup
+    # Invalid limits or an invalid policy also abort startup
+    active_policy.cache_clear()
+    active_policy()
     app.state.rate_limiter = RateLimiter(LimitSettings.from_env())
     app.state.output_scanner = OutputScanner()
 

@@ -5,6 +5,7 @@ from typing import Any, Optional
 from backend.app.ml.classifier import needs_review
 from backend.app.rag.context_analyzer import ContextObject, TrustLevel
 from backend.app.rag.document_scanner import ScanResult
+from backend.app.risk_policy import active_policy
 
 
 class ContextDecision(str, Enum):
@@ -54,6 +55,7 @@ class ContextPolicy:
         scan_result: ScanResult,
         context: Optional[ContextObject] = None,
     ) -> PolicyAssessment:
+        policy = active_policy()
         reasons = list(scan_result.reasons)
 
         # High-severity threats
@@ -73,10 +75,10 @@ class ContextPolicy:
         ml_review = needs_review(scan_result.ml_prediction)
 
         # Policy decision enforcement
-        if has_high_severity or scan_result.risk_score >= 70:
+        if has_high_severity or scan_result.risk_score >= policy.reject_score:
             decision = ContextDecision.REJECT
             reasons.append("Document rejected due to high-severity injection or critical risk")
-        elif has_sensitive_data or has_medium_threats or ml_review or scan_result.risk_score >= 35:
+        elif has_sensitive_data or has_medium_threats or ml_review or scan_result.risk_score >= policy.quarantine_score:
             decision = ContextDecision.QUARANTINE
             if has_sensitive_data:
                 reasons.append("Document quarantined: contains sensitive data or credentials")

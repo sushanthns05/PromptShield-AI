@@ -168,7 +168,7 @@ export default function ApprovalsQueue({ session, onApprovalUpdated, onOpenSetti
         </div>
 
         {/* Approver identity switcher */}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {session ? (
             <span className="text-xs text-slate-300 font-mono">
               Reviewing as {session.id} ({session.role})
@@ -216,7 +216,7 @@ export default function ApprovalsQueue({ session, onApprovalUpdated, onOpenSetti
       <LoadError error={actionError} onOpenSettings={onOpenSettings} />
 
       {/* Filter Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-800/80 pb-3">
+      <div className="flex flex-wrap items-center gap-2 border-b border-slate-800/80 pb-3">
         {['ALL', 'PENDING', 'APPROVED', 'REJECTED', 'CONSUMED', 'EXPIRED'].map((st) => (
           <button
             key={st}
@@ -257,7 +257,7 @@ export default function ApprovalsQueue({ session, onApprovalUpdated, onOpenSetti
               >
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="space-y-1">
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
                       <span className="font-mono text-sm font-bold text-white">
                         {req.approval_id}
                       </span>

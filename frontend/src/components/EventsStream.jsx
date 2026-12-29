@@ -7,6 +7,7 @@ import {
   ShieldX, 
   ChevronDown, 
   ChevronUp, 
+  Download,
   Lock
 } from 'lucide-react';
 import { api } from '../api';
@@ -27,6 +28,8 @@ const DECISIONS = [
   'REQUIRE_APPROVAL', 'DENY', 'FORBIDDEN', 'SUCCESS', 'FAILED', 'APPROVED', 'REJECTED',
 ];
 
+const RISK_LEVELS = ['ALL', 'low', 'medium', 'high', 'critical'];
+
 const PAGE_SIZE = 25;
 
 export default function EventsStream({ onOpenSettings }) {
@@ -36,13 +39,14 @@ export default function EventsStream({ onOpenSettings }) {
   const [loading, setLoading] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [decision, setDecision] = useState('ALL');
+  const [riskLevel, setRiskLevel] = useState('ALL');
   const [offset, setOffset] = useState(0);
   const [error, setError] = useState(null);
   const [expandedId, setExpandedId] = useState(null);
 
   useEffect(() => {
     loadEvents();
-  }, [selectedCategory, decision, offset]);
+  }, [selectedCategory, decision, riskLevel, offset]);
 
   async function loadEvents() {
     setLoading(true);
@@ -51,6 +55,7 @@ export default function EventsStream({ onOpenSettings }) {
       const data = await api.getEvents({
         category: selectedCategory,
         decision,
+        risk_level: riskLevel,
         limit: PAGE_SIZE,
         offset,
       });
@@ -63,6 +68,21 @@ export default function EventsStream({ onOpenSettings }) {
       setError(err);
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function exportEvents() {
+    setError(null);
+    try {
+      const csv = await api.exportEvents({ category: selectedCategory, decision, risk_level: riskLevel });
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'promptshield-events.csv';
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setError(err);
     }
   }
 
@@ -112,14 +132,25 @@ export default function EventsStream({ onOpenSettings }) {
           </p>
         </div>
 
-        <button
-          onClick={loadEvents}
-          disabled={loading}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          Refresh Stream
-        </button>
+        <div className="flex gap-2">
+          <button
+            onClick={exportEvents}
+            disabled={loading || total === 0}
+            title="Download the events that match the filters. They contain no prompts, documents or secrets."
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors disabled:opacity-40"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Export CSV
+          </button>
+          <button
+            onClick={loadEvents}
+            disabled={loading}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            Refresh Stream
+          </button>
+        </div>
       </div>
 
       <LoadError error={error} onOpenSettings={onOpenSettings} />
@@ -155,6 +186,21 @@ export default function EventsStream({ onOpenSettings }) {
           >
             {DECISIONS.map((d) => (
               <option key={d}>{d}</option>
+            ))}
+          </select>
+        </label>
+        <label className="text-xs text-slate-400 flex items-center gap-2">
+          Risk
+          <select
+            value={riskLevel}
+            onChange={(e) => {
+              setRiskLevel(e.target.value);
+              setOffset(0);
+            }}
+            className="bg-slate-900 border border-slate-800 text-slate-200 px-2 py-1 rounded font-mono"
+          >
+            {RISK_LEVELS.map((level) => (
+              <option key={level} value={level}>{level.toUpperCase()}</option>
             ))}
           </select>
         </label>
@@ -206,9 +252,9 @@ export default function EventsStream({ onOpenSettings }) {
                         </td>
                         <td className="py-3 px-4 whitespace-nowrap">
                           {ev.risk_score === null ? '–' : <span className={`${
-                            ev.risk_score >= 70
+                            ev.risk_score >= 60
                               ? 'text-rose-400'
-                              : ev.risk_score >= 40
+                              : ev.risk_score >= 30
                               ? 'text-amber-400'
                               : 'text-emerald-400'
                           }`}>

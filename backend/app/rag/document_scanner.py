@@ -9,6 +9,7 @@ from backend.app.privacy.pii_detector import (
     describe_types,
     redact_sensitive_data,
 )
+from backend.app.risk_policy import active_policy
 
 logger = logging.getLogger("promptshield.document_scanner")
 
@@ -91,6 +92,7 @@ class DocumentScanner:
         if not isinstance(content, str):
             raise TypeError("Document content must be a string")
 
+        points = active_policy().points
         reasons: list[str] = []
 
         # Handle empty documents safely
@@ -113,13 +115,13 @@ class DocumentScanner:
 
         rule_score = 0
         if high_severity_direct:
-            rule_score += 80
+            rule_score += points["high_severity_rule"]
             for f in high_severity_direct:
                 reasons.append(
                     f"Direct prompt injection detected: {describe(f)}"
                 )
         if medium_severity_direct:
-            rule_score += len(medium_severity_direct) * 25
+            rule_score += len(medium_severity_direct) * points["medium_severity_rule"]
             for f in medium_severity_direct:
                 reasons.append(
                     f"Medium-severity instruction pattern detected: {describe(f)}"
@@ -129,10 +131,10 @@ class DocumentScanner:
         indirect_findings = match_rules(INDIRECT_INJECTION_RULES, content)
         for finding in indirect_findings:
             if finding["severity"] == "high":
-                rule_score += 80
+                rule_score += points["high_severity_rule"]
                 reasons.append(f"Indirect prompt injection detected: {describe(finding)}")
             else:
-                rule_score += 25
+                rule_score += points["medium_severity_rule"]
                 reasons.append(f"Suspicious document directive detected: {describe(finding)}")
 
         # 3. Sensitive Data & Secret Detection (PII & Credentials)
@@ -164,7 +166,7 @@ class DocumentScanner:
                     }
 
                     if prediction == "malicious":
-                        ml_score = int(round(confidence * 30))
+                        ml_score = int(round(confidence * points["classifier_at_most"]))
                         reasons.append(
                             f"ML classifier flagged potential document threat (confidence: {confidence:.4f})"
                         )

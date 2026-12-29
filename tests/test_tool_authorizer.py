@@ -347,7 +347,7 @@ def test_null_byte_path_traversal_denied(authorizer):
         assert any("Null byte" in r for r in res.reasons)
 
 
-def test_symlink_escape_denied(authorizer, tmp_path):
+def test_symlink_escape_denied(tmp_path):
     # Create an outside target and a symlink inside the workspace
     outside_dir = tmp_path / "outside_secret"
     outside_dir.mkdir()
@@ -361,7 +361,8 @@ def test_symlink_escape_denied(authorizer, tmp_path):
 
     # Validate safe path with explicit allowed base
     from backend.app.policies.tool_authorizer import validate_safe_path
-    is_safe, err = validate_safe_path(str(symlink_path), allowed_base=inside_dir)
+    # A relative path, because a full Windows path is refused for its drive letter before links are looked at
+    is_safe, err = validate_safe_path(symlink_path.name, allowed_base=inside_dir)
     assert not is_safe
     assert "escapes allowed base directory" in err
 

@@ -24,13 +24,13 @@ The most important points first. Each topic document has a longer list for its o
 - **Approvers do not see everything.** Hidden secrets and text after 10,000 characters are announced but not shown, and the call can still be approved.
 - **Tools are simulated.** No email is sent and no real file is read.
 - **There is no screen for releasing a held prompt**, because prompts are not stored.
-- **Policy is only partly configurable.** Reply rules are in a file. Tool rules and risk points are in code.
+- **Policies cannot be changed in the dashboard.** Risk points, thresholds and reply rules are files on the server. Tool rules are in code.
 
 ## Operation
 
 - API keys do not expire and have no scopes.
 - Rate limits are counted for each server process, and do not stop a flood from many addresses.
-- The free hosting sleeps when idle, and its processor is much slower than a laptop. The first request afterwards has taken between one and three minutes. Loading the trained models instead of training them at startup shortens this, provided the build command includes that [step](DEPLOYMENT_RENDER.md). Starting Python and its libraries still takes time.
+- The free hosting sleeps when idle, and its processor is much slower than a laptop. Before the trained models were saved during the build, the first request afterwards took between one and three minutes. The live service now loads them, which should shorten this, but its new wake-up time has not been measured. Starting Python and its libraries still takes time. A service whose build command lacks this [step](DEPLOYMENT_RENDER.md) trains at every start.
 - Someone with full access to the database can change audit events.
 
 ## Evidence

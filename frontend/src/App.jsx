@@ -6,6 +6,7 @@ import {
   Clock, 
   Activity, 
   Award, 
+  ScrollText, 
   Settings, 
   ExternalLink 
 } from 'lucide-react';
@@ -15,13 +16,14 @@ import Playground from './components/Playground';
 import ApprovalsQueue from './components/ApprovalsQueue';
 import EventsStream from './components/EventsStream';
 import Benchmarks from './components/Benchmarks';
+import Policies from './components/Policies';
 import SettingsModal from './components/SettingsModal';
 import { api, getApiKey, getBackendUrl, setApiKey } from './api';
 
 const HEALTH_INTERVAL_MS = 60_000;
 
 export default function App() {
-  const [currentTab, setCurrentTab] = useState('overview'); // 'overview' | 'playground' | 'approvals' | 'events' | 'benchmarks'
+  const [currentTab, setCurrentTab] = useState('overview'); // 'overview' | 'playground' | 'approvals' | 'events' | 'policies' | 'benchmarks'
   const [overview, setOverview] = useState(null);
   const [gateway, setGateway] = useState({ status: 'checking', health: null, checkedAt: null });
   const [session, setSession] = useState(null); // { id, role } of the signed-in key
@@ -111,14 +113,14 @@ export default function App() {
                   GATEWAY
                 </span>
               </div>
-              <span className="text-[10px] text-slate-500 block md:hidden xl:block leading-none font-mono">
+              <span className="text-[10px] text-slate-500 block lg:hidden xl:block leading-none font-mono">
                 Adaptive Runtime Security
               </span>
             </div>
           </div>
 
           {/* Navigation Tabs */}
-          <nav className="hidden md:flex shrink-0 items-center gap-1 bg-slate-900/60 p-1 rounded-xl border border-slate-800/80">
+          <nav className="hidden lg:flex shrink-0 items-center gap-1 bg-slate-900/60 p-1 rounded-xl border border-slate-800/80">
             <button
               onClick={() => setCurrentTab('overview')}
               className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
@@ -173,6 +175,18 @@ export default function App() {
             </button>
 
             <button
+              onClick={() => setCurrentTab('policies')}
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                currentTab === 'policies'
+                  ? 'bg-slate-800 text-sky-400 shadow-sm'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <ScrollText className="w-3.5 h-3.5" />
+              Policies
+            </button>
+
+            <button
               onClick={() => setCurrentTab('benchmarks')}
               className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 currentTab === 'benchmarks'
@@ -207,7 +221,7 @@ export default function App() {
         </div>
 
         {/* Mobile Sub-Navigation Bar */}
-        <div className="md:hidden flex items-center justify-around border-t border-slate-800/60 py-2 px-2 bg-slate-950 text-xs">
+        <div className="lg:hidden flex flex-wrap items-center justify-around border-t border-slate-800/60 py-2 px-2 bg-slate-950 text-xs">
           <button
             onClick={() => setCurrentTab('overview')}
             className={`px-2 py-1 rounded ${currentTab === 'overview' ? 'text-cyan-400 font-bold' : 'text-slate-400'}`}
@@ -231,6 +245,12 @@ export default function App() {
             className={`px-2 py-1 rounded ${currentTab === 'events' ? 'text-purple-400 font-bold' : 'text-slate-400'}`}
           >
             Events
+          </button>
+          <button
+            onClick={() => setCurrentTab('policies')}
+            className={`px-2 py-1 rounded ${currentTab === 'policies' ? 'text-sky-400 font-bold' : 'text-slate-400'}`}
+          >
+            Policies
           </button>
           <button
             onClick={() => setCurrentTab('benchmarks')}
@@ -274,6 +294,10 @@ export default function App() {
 
         {currentTab === 'events' && (
           <EventsStream key={sessionKey} onOpenSettings={openSettings} />
+        )}
+
+        {currentTab === 'policies' && (
+          <Policies key={sessionKey} onOpenSettings={openSettings} />
         )}
 
         {currentTab === 'benchmarks' && (

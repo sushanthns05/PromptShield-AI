@@ -86,8 +86,8 @@ class DashboardASGIClient:
         if raw_bytes:
             try:
                 parsed_json = json.loads(raw_bytes.decode("utf-8"))
-            except Exception:
-                parsed_json = None
+            except ValueError:
+                parsed_json = raw_bytes.decode("utf-8")  # for example a CSV file
         return status_code, parsed_json, resp_headers
 
     def get(self, path: str, headers: Optional[dict[str, str]] = None):

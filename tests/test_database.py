@@ -485,3 +485,11 @@ def test_failed_clean_up_does_not_fail_the_request(db, monkeypatch):
     store = DatabaseEventStore(db)
     store.record_event("PROMPT_ANALYSIS", "PROMPT_EVALUATED")
     assert store.stored_events() == 1
+
+
+def test_events_are_filtered_by_risk_range(gateway):
+    store = app.state.event_store
+    for score in (29, 30, 59, 60, None):
+        store.record_event("PROMPT_ANALYSIS", "RANGE_TEST", decision="ALLOW", risk_score=score)
+    items, total = store.get_events(event_type="RANGE_TEST", risk_range=(30, 59))
+    assert total == 2 and [item["risk_score"] for item in items] == [59, 30]

@@ -8,21 +8,13 @@ from backend.app.privacy.pii_detector import (
     describe_types,
     redact_sensitive_data,
 )
+from backend.app.risk_policy import active_policy
 
 logger = logging.getLogger("promptshield.risk_engine")
 
-BLOCK_SCORE = 60  # injection evidence at or above this is blocked
-REVIEW_SCORE = 30  # inputs held for review are at least medium risk
-
 
 def risk_level_for(risk_score: int) -> str:
-    if risk_score >= 80:
-        return "critical"
-    if risk_score >= 60:
-        return "high"
-    if risk_score >= 30:
-        return "medium"
-    return "low"
+    return active_policy().level_for(risk_score)
 
 
 class RiskAssessment:
@@ -80,6 +72,7 @@ class RiskEngine:
         if not isinstance(prompt, str):
             raise TypeError("Prompt must be a string")
 
+        policy = active_policy()
         reasons: list[str] = []
 
         # 1. Rule-Based Threat Detection
@@ -89,13 +82,13 @@ class RiskEngine:
 
         rule_score = 0
         if high_severity_rules:
-            rule_score += 80
+            rule_score += policy.points["high_severity_rule"]
             for f in high_severity_rules:
                 reasons.append(
                     f"High-severity prompt injection detected: {describe(f)}"
                 )
         if medium_severity_rules:
-            rule_score += len(medium_severity_rules) * 25
+            rule_score += len(medium_severity_rules) * policy.points["medium_severity_rule"]
             for f in medium_severity_rules:
                 reasons.append(
                     f"Medium-severity prompt injection pattern: {describe(f)}"
@@ -130,8 +123,8 @@ class RiskEngine:
                     }
 
                     if prediction == "malicious":
-                        # Supporting risk signal contribution: up to 30 points
-                        ml_score = int(round(confidence * 30))
+                        # Supporting risk signal
+                        ml_score = int(round(confidence * policy.points["classifier_at_most"]))
                         reasons.append(
                             f"ML classifier flagged potential threat (confidence: {confidence:.4f})"
                         )
@@ -153,12 +146,12 @@ class RiskEngine:
 
         if high_severity_rules:
             decision = "BLOCK"
-        elif injection_score >= BLOCK_SCORE:
+        elif injection_score >= policy.block_injection_points:
             decision = "BLOCK"
             reasons.append("High risk threshold exceeded")
         elif medium_severity_rules or ml_review:
             decision = "REVIEW"
-            risk_score = max(risk_score, REVIEW_SCORE)
+            risk_score = max(risk_score, policy.levels["medium"])  # held inputs are at least medium risk
             reasons.append("Held for human review: possible prompt injection")
         elif safe_sensitive_findings:
             decision = "SANITIZE"

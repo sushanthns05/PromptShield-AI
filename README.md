@@ -56,7 +56,8 @@ The application calls the gateway at each step and must follow its answer. Promp
 | [Reply scanning](docs/OUTPUT_SCANNING.md) | Redacts or withholds leaked secrets, system prompts and hidden image requests |
 | [Access and limits](docs/AUTHENTICATION.md) | API keys with roles, [size and rate limits](docs/REQUEST_LIMITS.md), request IDs |
 | [Audit events](docs/DATABASE.md) | Kept in PostgreSQL without prompts, documents or secrets |
-| Dashboard | Live overview, playground, approvals, events and measured results |
+| [Policies](docs/ARCHITECTURE.md#policies) | Risk points, thresholds and reply rules are checked files, visible in the dashboard and changed only on the server |
+| Dashboard | Live overview, playground, approvals, events with export, policies and measured results |
 
 ## Measured results
 
@@ -133,6 +134,8 @@ curl -X POST http://localhost:8000/api/v1/analyze -H "Content-Type: application/
 
 The answer contains `"decision": "BLOCK"`, a risk score, the reasons and an `analysis_id`, which a tool request needs. All endpoints are listed in [API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md), and interactively at http://localhost:8000/docs.
 
+**See the whole flow:** with the gateway running, `python examples/protected_assistant.py` plays a small help desk assistant with a stand-in model that obeys every document. Two of its attacks get past detection. One ends at the approval step and the other in the reply check. The code shows how an application keeps instructions and documents apart.
+
 ## Test it
 
 ```
@@ -155,13 +158,13 @@ Python, FastAPI, scikit-learn, SQLAlchemy and Alembic, PostgreSQL, React, Vite, 
 | Topic | Document |
 |---|---|
 | Design | [Architecture](docs/ARCHITECTURE.md), [threat model](docs/THREAT_MODEL.md), [security design](docs/SECURITY_DESIGN.md), [limitations](docs/LIMITATIONS.md) |
-| Research | [Report](docs/RESEARCH_REPORT.md), [methodology](docs/BENCHMARK_METHODOLOGY.md), [results](research/results/benchmark_report.md), [earlier results](research/RESULTS.md) |
+| Research | [Report](docs/RESEARCH_REPORT.md), [research method](docs/RESEARCH_METHODOLOGY.md), [benchmark rules](docs/BENCHMARK_METHODOLOGY.md), [results](research/results/benchmark_report.md), [earlier results](research/RESULTS.md) |
 | Use | [API](docs/API_DOCUMENTATION.md), [testing](docs/TESTING.md), [deployment](docs/DEPLOYMENT.md) |
 | Presentation | [Demo script](docs/DEMO.md), [interview questions](docs/INTERVIEW.md) |
 | History | [Project audit](docs/PROJECT_AUDIT.md): what was broken, and what was fixed |
 
 ## Future work
 
-1. Improve detection in other languages and of attacks that follow harmless text, then test on public data not used so far.
-2. Attach a real model and measure which attacks succeed, not only which texts are stopped.
+1. Attach a real model and measure which attacks succeed, not only which texts are stopped.
+2. Test documents with attacks written by other people, which this project has only for emails.
 3. Try a small multilingual model for the languages that TF-IDF handles poorly.

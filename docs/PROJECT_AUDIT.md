@@ -172,7 +172,8 @@ Well covered: approvals, tool authorization, intent binding, event sanitization.
 | Test on unseen public data | **Measured and deployed** (commit `ee4f1ee`). 341 of 1,000 working email attacks recognised (330 before), 888 of 999 game attacks stopped (894 before). False alarms on ordinary prompts: 38 of 1,000 English (58 before) and 29 of 1,000 German (115 before). That improvement did not find more new attacks. See [UNSEEN.md](../research/datasets/public/UNSEEN.md) |
 | Detection of attacks hidden in emails | **Implemented and deployed** (commit `47bacc7`). A second model for documents, trained on emails. Unseen working email attacks recognised: 352 of 1,000 before, 815 after. README files suspected: 28 of 129 before, 8 after. Attacks in this project's other documents got worse: 54 of 76 before, 37 after. See [UNSEEN_2.md](../research/datasets/public/UNSEEN_2.md) |
 | Detection of attacks in other documents | **Implemented and deployed** (commit `54b2685`). The model for documents also learns from wiki pages, tickets, code and a manual. Attacks in newly written documents stopped: 11 of 58 before, 21 after (19 two versions ago). In the older documents: 37 of 76 before, 49 after. README files suspected: 8 of 129 before, 7 after. Email attacks got worse: 815 of 1,000 before, 751 after. Startup took longer until the next item. See [THIRD_SET.md](../research/datasets/gateway/THIRD_SET.md) |
-| Faster startup | **Implemented and tested, not deployed yet.** The models are trained during the build and loaded at startup, with training as the fallback. On a laptop: ready after 4 instead of 21 seconds, peak memory 212 instead of 415 MB, identical scores. See [DETECTION.md](DETECTION.md) |
+| Faster startup | **Implemented and deployed** (commit `2b6ecfd`). The models are trained during the build and loaded at startup, with training as the fallback. On a laptop: ready after 4 instead of 21 seconds, peak memory 212 instead of 415 MB, identical scores. The live service reports `"classifier_source": "saved"`. See [DETECTION.md](DETECTION.md) |
+| Risk policy, event export, example application | **Implemented and tested.** Risk points and thresholds are a checked file, visible in the dashboard. Events can be filtered by risk level and exported as CSV. An example application with a stand-in model shows the whole flow. No published result changed |
 | 9: README, research report, demo script | **Written and deployed** (commit `82fcbd1`). [README](../README.md), [RESEARCH_REPORT.md](RESEARCH_REPORT.md), [DEMO.md](DEMO.md) and [INTERVIEW.md](INTERVIEW.md), plus security design, limitations, API, testing and deployment documents. The architecture and threat model now describe what was built instead of the first plan |
 
 **S11 (High), found and fixed during item 3:** three patterns (email, `IND003`, `IND004`) took time proportional to the square of the input size. A 125 KB request took 80 seconds, so one caller could stall the server. The same input now takes 0.3 seconds. Request size limits (S5) followed in item 6.
@@ -200,3 +201,39 @@ Tests after these changes: 544 backend tests (543 passed; the one failure is the
 **S10 (Medium), fixed:** approvers saw only the tool, requester and risk. They now see the arguments (table above).
 
 Tests after S10 was fixed: 651 backend tests (650 passed; the same Windows-only failure) and 33 frontend tests (all passed).
+
+## 11. Final acceptance
+
+Checked on 2026-12-29 against the list in the project specification. "Yes" means that automated tests cover it, or that the source in the last column shows it.
+
+| Criterion | Met | Evidence |
+|---|---|---|
+| Repository audit | Yes | This document |
+| Threat model documented | Yes | [THREAT_MODEL.md](THREAT_MODEL.md) |
+| Rule-based detection works | Yes, for known phrasings | 1 of 120 attacks in new wording is stopped by rules alone ([report](RESEARCH_REPORT.md)) |
+| ML classifier works | Yes, with clear limits | 21 of 58 attacks in new documents, 751 of 1,000 public email attacks |
+| PII and secret detection works | Yes, for supported formats | [SENSITIVE_DATA.md](SENSITIVE_DATA.md) |
+| Risk scoring works | Yes | [Policy file](ARCHITECTURE.md#policies), `test_risk_policy` |
+| FastAPI gateway works | Yes | [API_DOCUMENTATION.md](API_DOCUMENTATION.md) |
+| RAG trust boundaries enforced | Partly | Labels are enforced. Whether an application respects them cannot be |
+| Policy enforcement, tool authorization, approvals | Yes | 34 of 34 unauthorized requests denied, 22 of 22 attempts to get around approvals failed |
+| Output scanning works | Yes | [OUTPUT_SCANNING.md](OUTPUT_SCANNING.md) |
+| Privacy-preserving audit events | Yes | None of the submitted text in 2,814 events |
+| PostgreSQL | Yes | Used by the live service, and tested on GitHub |
+| Dashboard uses the real API | Yes | `test_frontend_contract` |
+| Health monitoring, event history | Yes | Dashboard tests |
+| Benchmark is reproducible; precision, recall, F1, false alarms, delay and blocking measured | Yes | [benchmark_report.md](../research/results/benchmark_report.md) |
+| Backend tests pass | Yes, on Windows and Linux | Pytest, on every push |
+| Frontend tests pass | Yes | Vitest, on every push |
+| Docker configuration works | Yes, on GitHub | Not tried on the development computer, which has no Docker |
+| Deployment verified | Yes | Firebase and Render, checked after each deployment |
+| Documentation | Yes | [README](../README.md) |
+| Demonstration ready | Yes | [DEMO.md](DEMO.md) |
+
+**Not done:**
+
+- No real language model was attached, so it is not known how many attacks would have succeeded. This was optional in the specification.
+- Policies can be read but not edited in the dashboard.
+- Events can be filtered by kind, decision and risk level, but not by the rule that matched.
+- Nobody independent has reviewed or attacked the system.
+- The repository has no licence. Without one, others may read the code but not reuse it. The owner has to choose.

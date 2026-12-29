@@ -23,6 +23,13 @@ FRONTEND = Path(__file__).resolve().parents[1] / "frontend" / "src"
 FIXTURES = FRONTEND / "test" / "fixtures.json"
 
 
+def app_csv(client) -> str:
+    """The header and one row, because the dashboard only passes the file on."""
+    status, body, _ = client.get("/api/v1/dashboard/events/export")
+    assert status == 200
+    return "\n".join(body.splitlines()[:2]) + "\n"
+
+
 def capture() -> dict:
     """Drive the real API through the dashboard's main flow and return its responses."""
 
@@ -91,6 +98,8 @@ def capture() -> dict:
     )
     out["execute"] = post("/api/v1/tools/execute", {**call, "approval_id": approval_id})
     out["events"] = get("/api/v1/dashboard/events")
+    out["eventsCsv"] = app_csv(client)
+    out["policies"] = get("/api/v1/security/policies")
     out["overview"] = get("/api/v1/dashboard/overview")
     out["tools"] = get("/api/v1/tools/registry")
     benchmarks = get("/api/v1/benchmarks")

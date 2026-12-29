@@ -17,6 +17,7 @@
 | `PROMPTSHIELD_RETENTION_DAYS` | No | Days to keep records, 30 by default |
 | `PROMPTSHIELD_ALLOWED_ORIGINS` | If the dashboard moves | Web addresses that may call the service from a browser |
 | `PROMPTSHIELD_RATE_LIMIT_SCANS` and others | No | [REQUEST_LIMITS.md](REQUEST_LIMITS.md) |
+| `PROMPTSHIELD_RISK_POLICY_PATH`, `PROMPTSHIELD_OUTPUT_POLICY_PATH` | No | Other policy files ([ARCHITECTURE.md](ARCHITECTURE.md#policies)) |
 
 ## After every deployment
 

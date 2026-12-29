@@ -1,5 +1,5 @@
 import React from 'react';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
@@ -251,6 +251,68 @@ test('events are listed, filtered and paged', async () => {
   await waitFor(() => expect(last()).toMatchObject({ category: 'TOOL_EXECUTION', offset: '0' }));
   await user.selectOptions(screen.getByLabelText('Decision'), 'DENY');
   await waitFor(() => expect(last()).toMatchObject({ category: 'TOOL_EXECUTION', decision: 'DENY' }));
+});
+
+test('events are filtered by risk level and exported with the same filters', async () => {
+  const user = userEvent.setup();
+  const calls = mockGateway();
+  const files = [];
+  vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: (blob) => files.push(blob) && 'blob:x', revokeObjectURL: () => {} }));
+  const saved = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  render(<App />);
+  await openTab(user, 'Audit Events');
+  await screen.findByText('PROMPT_EVALUATED', { selector: 'tr:last-child td' });
+  await user.selectOptions(screen.getByLabelText('Risk'), 'critical');
+  await waitFor(() => expect(calls.filter((c) => c.path.endsWith('/events')).at(-1).query).toMatchObject({ risk_level: 'critical' }));
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Export CSV' }).disabled).toBe(false));
+  await user.click(screen.getByRole('button', { name: 'Export CSV' }));
+  await waitFor(() => expect(saved).toHaveBeenCalledOnce());
+  expect(calls.at(-1)).toMatchObject({ path: '/api/v1/dashboard/events/export', query: { risk_level: 'critical' } });
+  expect(files[0].size).toBe(new Blob([fixtures.eventsCsv]).size);
+});
+
+test('a refused export shows an error and saves nothing', async () => {
+  const user = userEvent.setup();
+  mockGateway({ 'GET /api/v1/dashboard/events/export': () => json({ detail: 'ADMIN role required' }, 403) });
+  const saved = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  render(<App />);
+  await openTab(user, 'Audit Events');
+  await screen.findByText('PROMPT_EVALUATED', { selector: 'tr:last-child td' });
+  await user.click(screen.getByRole('button', { name: 'Export CSV' }));
+  expect(await screen.findByText(/ADMIN role required/)).toBeTruthy();
+  expect(saved).not.toHaveBeenCalled();
+});
+
+// --- Policies ---
+
+test('policies show what the gateway uses and offer no way to change it', async () => {
+  const user = userEvent.setup();
+  const policies = structuredClone(fixtures.policies);
+  policies.risk.points.secret = 27;
+  policies.risk.document.reject_score = 66;
+  mockGateway({ 'GET /api/v1/security/policies': policies });
+  render(<App />);
+  await openTab(user, 'Policies');
+  const cells = async (table, row) =>
+    within(within(await screen.findByRole('table', { name: table })).getByRole('row', { name: new RegExp(row) }))
+      .getAllByRole('cell').map((c) => c.textContent);
+  expect(await cells('Risk points', 'Secret, each')).toEqual(['27']);
+  expect(await cells('Thresholds', 'Document rejected')).toEqual(['66']);
+  expect(await cells('Tools', 'send_email')).toEqual(['HIGH', 'ADMIN, DEVELOPER', 'Needed']);
+  expect((await cells('Tools', 'execute_command'))[2]).toBe('Switched off');
+  expect(await cells('Model replies', '^Secrets')).toEqual(['BLOCK']);
+  const main = within(screen.getByRole('main'));
+  expect(main.queryAllByRole('textbox')).toHaveLength(0);
+  expect(main.queryAllByRole('button')).toHaveLength(0);
+});
+
+test('policies ask for sign-in when the gateway requires it', async () => {
+  const user = userEvent.setup();
+  mockGateway({ 'GET /api/v1/security/policies': () => json({ detail: 'A valid API key is required' }, 401) });
+  render(<App />);
+  await openTab(user, 'Policies');
+  expect(await screen.findByText(/API key/i, { selector: 'main *' })).toBeTruthy();
+  expect(screen.queryByRole('table', { name: 'Risk points' })).toBeNull();
 });
 
 test('an event shows its time taken and request ID', async () => {

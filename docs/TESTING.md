@@ -16,8 +16,6 @@ The database tests start a small PostgreSQL of their own. To use another server,
 
 GitHub runs all of these except the public data on every push, the backend on Python 3.11 and 3.12.
 
-**Known failure on Windows:** `test_symlink_escape_denied` expects one refusal message and gets another. The path is refused either way. The test passes on Linux.
-
 ## What is covered
 
 | Area | Test files |
@@ -30,6 +28,8 @@ GitHub runs all of these except the public data on every push, the backend on Py
 | Replies | `test_output_scanner` |
 | Keys, roles, limits | `test_authentication`, `test_limits` |
 | Endpoints and audit events | `test_api`, `test_dashboard_api` |
+| Risk policy, risk filter, export | `test_risk_policy` |
+| Example application | `test_example` |
 | Storage, migrations, simultaneous use | `test_database` |
 | Dashboard and service agree | `test_frontend_contract` and `frontend/src/App.test.jsx` |
 | Benchmark code and data | `test_benchmark_*`, `test_evaluator`, `test_gateway_evaluation`, `test_public_data`, `test_unseen_data`, `test_third_set` |

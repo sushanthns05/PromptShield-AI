@@ -237,6 +237,9 @@ Paginated audit log of sanitized security gateway events in reverse-chronologica
 - `category` (optional string, e.g., `PROMPT_ANALYSIS`, `DOCUMENT_SCAN`, `OUTPUT_SCAN`, `TOOL_AUTHORIZATION`, `TOOL_EXECUTION`, `APPROVAL`)
 - `event_type` (optional string, e.g., `PROMPT_EVALUATED`, `TOOL_AUTHORIZED`, `TOOL_DENIED`)
 - `decision` (optional string, e.g., `ALLOW`, `SANITIZE`, `REVIEW`, `BLOCK`, `DENY`)
+- `risk_level` (optional: `low`, `medium`, `high` or `critical`, by the thresholds of the risk policy)
+
+`GET /api/v1/dashboard/events/export` returns the newest 10,000 matching events as a CSV file. It takes `category`, `decision` and `risk_level`, needs an administrator, and has the same fields as the list. Names that a spreadsheet would run as a formula start with an apostrophe.
 
 **Response (HTTP 200)**:
 ```json
@@ -419,6 +422,11 @@ System health check indicating ML classifier status and storage status. `storage
   "recent_event_count": 270
 }
 ```
+
+---
+
+### 3.10 `GET /api/v1/security/policies`
+The active policies: `risk` (points and thresholds), `output` (what happens to findings in replies), `limits_per_minute` and `retention_days` (null without a database). Any valid key may read them. There is no way to change them through the API.
 
 ---
 
